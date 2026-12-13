@@ -34,7 +34,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   <form id="lform" autocomplete="on">
     <img src="../img/logo.png" alt="QUQUMAV">
     <h1>Yönetim paneli</h1>
-    <p>Yeniçeri ve Sledge Smash istatistikleri, reklam ve duyuru ayarları.</p>
+    <p>Yeniçeri, Sledge Smash ve Block Core istatistikleri, reklam ve duyuru ayarları.</p>
     <label for="lu">Kullanıcı adı</label><input id="lu" name="username" autocomplete="username" required>
     <label for="lp">Şifre</label><input id="lp" name="password" type="password" autocomplete="current-password" required>
     <button type="submit" id="lbtn">Giriş yap</button>
@@ -59,7 +59,7 @@ main{max-width:1240px;margin:auto;padding:18px 16px 60px}
 <div id="app" class="hidden">
 <header class="bar"><div class="in">
   <img src="../img/logo.png" alt="QUQUMAV">
-  <div class="gsw" id="gsw"><button data-g="yeniceri" class="on">Yeniçeri</button><button data-g="sledgesmash">Sledge Smash</button></div>
+  <div class="gsw" id="gsw"><button data-g="yeniceri" class="on">Yeniçeri</button><button data-g="sledgesmash">Sledge Smash</button><button data-g="blockcore">Block Core</button></div>
   <div class="sp"></div>
   <select id="range" aria-label="Tarih aralığı"><option value="7">Son 7 gün</option><option value="30" selected>Son 30 gün</option><option value="90">Son 90 gün</option></select>
   <button class="out" id="logout">Çıkış</button>
@@ -166,10 +166,10 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
       <div class="f2">
         <label>Önce denenecek reklam ağı<select id="a-pri"><option value="unity">Unity Ads (yoksa AdMob)</option><option value="admob">AdMob (yoksa Unity Ads)</option></select><span class="hint">AdMob hesabın onaylanınca AdMob'u seçerek karşılaştırabilirsin.</span></label>
         <label>Geçiş reklamları arası en az süre (saniye)<input id="a-gap" type="number" min="15" max="600" step="5"></label>
-        <label id="l-every">Kaç bölümde bir geçiş reklamı<input id="a-every" type="number" min="1" max="20" step="1"></label>
+        <label id="l-every"><span id="t-every">Kaç bölümde bir geçiş reklamı</span><input id="a-every" type="number" min="1" max="20" step="1"></label>
       </div>
       <label class="tg"><input type="checkbox" id="a-it"> Geçiş reklamları açık</label>
-      <label class="tg" id="l-ban"><input type="checkbox" id="a-ban"> Üstteki banner reklam açık <span class="hint">(oyunun bir sonraki açılışında geçerli olur)</span></label>
+      <label class="tg" id="l-ban"><input type="checkbox" id="a-ban"> Banner reklam açık <span class="hint">(oyunun bir sonraki açılışında geçerli olur)</span></label>
       <label class="tg"><input type="checkbox" id="a-free"> Reklam bulunamazsa ödülü yine de ver <span class="hint">(reklam doluluğu düşükken oyuncu kaybetmesin)</span></label>
       <div class="btns"><button class="btn p" id="s-ads">Reklam ayarlarını kaydet</button><span class="saved" id="ok-ads"></span></div>
     </div></div>
@@ -197,7 +197,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <div><div class="hint" style="margin-bottom:6px">Önizleme</div><div class="prev"><div class="qb"><h3 id="pv-t">Başlık</h3><p id="pv-x">Metin</p><div class="qr"><span id="pv-b">Tamam</span></div></div></div></div>
     </div></div>
 
-  <div class="box"><h2>Altın etkinliği</h2><p class="d">Belirli tarihler arasında oyuncuların kazandığı altını katla (ör. hafta sonu 2×). Yeniçeri'de Kızıl Elma'yı etkilemez. Bir duyuruyla haber vermen iyi olur.</p>
+  <div class="box"><h2>Altın etkinliği</h2><p class="d">Belirli tarihler arasında oyuncuların kazandığı altını katla (ör. hafta sonu 2×). Yeniçeri'de Kızıl Elma'yı, Block Core'da sonsuz modu etkilemez. Bir duyuruyla haber vermen iyi olur.</p>
     <div class="form">
       <label class="tg"><input type="checkbox" id="e-on"> Etkinlik açık</label>
       <div class="f2"><label>Altın çarpanı<select id="e-mul"><option>1.5</option><option selected>2</option><option>3</option></select></label><label>Başlangıç<input id="e-from" type="datetime-local"></label><label>Bitiş<input id="e-to" type="datetime-local"></label></div>
@@ -243,8 +243,10 @@ const nf=n=>Number(n||0).toLocaleString('tr-TR');
 const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
 const DOM='@panel.ququmav.com';
 const GAMES={yeniceri:{name:'Yeniçeri',gap:45,every:null,banner:false,ios:'https://apps.apple.com/app/id6816697161',and:'https://play.google.com/store/apps/details?id=com.ququmav.yeniceri'},
-  sledgesmash:{name:'Sledge Smash',gap:90,every:3,banner:true,ios:'https://apps.apple.com/app/id6818124188',and:'https://play.google.com/store/apps/details?id=com.ququmav.sledgesmash'}};
-const ADN={boon:'Kızıl Elma lütfu',envelope:'Paşa zarfı',revive:'Canlanma',daily:'Günlük hediye',reroll:'Görev değiştirme',potion:'Ücretsiz şerbet',double:'2× altın',dbl:'2× altın',ad:'Bölüm içi (geri al, ipucu, hamle)',result:'Sonuç ekranı (2× altın, devam)',market:'Market',menu:'Menü',levels:'Bölümler',intro:'Bölüm girişi',x:'Diğer'};
+  sledgesmash:{name:'Sledge Smash',gap:90,every:3,banner:true,ios:'https://apps.apple.com/app/id6818124188',and:'https://play.google.com/store/apps/details?id=com.ququmav.sledgesmash'},
+  blockcore:{name:'Block Core',gap:15,every:1,everyLbl:'Kaç oyun sonunda bir geçiş reklamı',banner:true,ios:'https://apps.apple.com/app/id6815804056',and:'https://play.google.com/store/apps/details?id=com.ququmav.blockcore'}};
+const BEST={yeniceri:{k:'kizil',title:'Kızıl Elma rekorları',d:'Oyuncuların ulaştığı en yüksek dalga.',top:'En yüksek dalga',mid:'Ortanca dalga'},blockcore:{k:'endless',title:'Sonsuz mod rekorları',d:'Sonsuz modda ulaşılan en yüksek puan.',top:'En yüksek puan',mid:'Ortanca puan'}};
+const ADN={boon:'Kızıl Elma lütfu',envelope:'Paşa zarfı',revive:'Canlanma',daily:'Günlük hediye',reroll:'Görev değiştirme',potion:'Ücretsiz şerbet',double:'2× altın',dbl:'2× altın',ad:'Bölüm içi (geri al, ipucu, hamle)',result:'Sonuç ekranı (2× altın, devam)',market:'Market',menu:'Menü',levels:'Bölümler',intro:'Bölüm girişi',x:'Diğer',gold2:'Bölüm sonu 2× altın',pw_bomb:'Güç: bomba',pw_rocket:'Güç: roket',pw_laser:'Güç: lazer',pw_move:'Güç: taşıma',pw_shuffle:'Güç: karıştırma',over:'Oyun sonu'};
 let G='yeniceri',RANGE=30,DATA=null,onRef=null,tab='ov';
 
 // ---------- login ----------
@@ -315,15 +317,15 @@ function render(){const D=DATA,days=D.days,today=days[days.length-1];
   const sesAll=S.reduce((a,x)=>a+x.ses,0);
   $('r-ses').innerHTML=row('Toplam oturum',100,nf(sesAll))+row('Oturum başı süre',100,dur(sesAll?secAll/sesAll:0))+row('Günde oyuncu başı oturum',100,(dauAvg?(sesAll/days.length/dauAvg):0).toFixed(1));
   // levels
-  const lv={};let best=[];days.forEach(d=>Object.values(D.day[d]||{}).forEach(x=>{for(const k in x.lv||{}){const a=x.lv[k],o=lv[k]||(lv[k]={s:0,w:0,l:0});o.s+=a.s|0;o.w+=a.w|0;o.l+=a.l|0;}if(x.bs&&x.bs.kizil)best.push(x.bs.kizil);}));
-  const L=Object.entries(lv),lname=k=>k==='kizil'?'Kızıl Elma':(G==='yeniceri'&&+k>100&&+k<110?'Boss '+(k-100):'Bölüm '+k);
+  const lv={};let best=[];days.forEach(d=>Object.values(D.day[d]||{}).forEach(x=>{for(const k in x.lv||{}){const a=x.lv[k],o=lv[k]||(lv[k]={s:0,w:0,l:0});o.s+=a.s|0;o.w+=a.w|0;o.l+=a.l|0;}const bk=BEST[G]&&BEST[G].k;if(bk&&x.bs&&x.bs[bk])best.push(x.bs[bk]);}));
+  const L=Object.entries(lv),lname=k=>k==='kizil'?'Kızıl Elma':k==='endless'?'Sonsuz mod':(G==='yeniceri'&&+k>100&&+k<110?'Boss '+(k-100):'Bölüm '+k);
   const st=L.reduce((a,[,o])=>a+o.s,0),wn=L.reduce((a,[,o])=>a+o.w,0),ls=L.reduce((a,[,o])=>a+o.l,0);
   $('k-lv').innerHTML=kpi('Başlatılan bölüm',nf(st),'son '+RANGE+' gün')+kpi('Kazanılan',nf(wn),pct(wn,wn+ls)+' kazanma')+kpi('Kaybedilen',nf(ls),'')+kpi('Oynanan farklı bölüm',nf(L.length),'');
   const lt=(arr)=>arr.length?'<tr><th>Bölüm</th><th class="n">Başlatma</th><th class="n">Kazanma</th><th class="n">Kaybetme</th><th class="n">Kazanma oranı</th></tr>'+arr.map(([k,o])=>`<tr><td>${esc(lname(k))}</td><td class="n">${nf(o.s)}</td><td class="n">${nf(o.w)}</td><td class="n">${nf(o.l)}</td><td class="n">${pct(o.w,o.w+o.l)}</td></tr>`).join(''):'<tr><td class="empty">Henüz veri yok.</td></tr>';
   $('tb-lv').innerHTML=lt(L.sort((a,b)=>b[1].s-a[1].s).slice(0,25));
-  $('tb-hard').innerHTML=lt(L.filter(([k,o])=>k!=='kizil'&&o.w+o.l>=5).sort((a,b)=>a[1].w/(a[1].w+a[1].l)-b[1].w/(b[1].w+b[1].l)).slice(0,15));
-  $('b-kizil').classList.toggle('hidden',G!=='yeniceri');
-  best.sort((a,b)=>b-a);{const md=best[Math.floor(best.length/2)]||0;$('r-kizil').innerHTML=best.length?row('En yüksek dalga',100,nf(best[0]))+row('Ortanca dalga',best[0]?md/best[0]*100:0,nf(md))+row('Kaç kez oynandı',100,nf(best.length)+' (kişi × gün)'):'<div class="empty">Henüz veri yok.</div>';}
+  $('tb-hard').innerHTML=lt(L.filter(([k,o])=>k!=='kizil'&&k!=='endless'&&o.w+o.l>=5).sort((a,b)=>a[1].w/(a[1].w+a[1].l)-b[1].w/(b[1].w+b[1].l)).slice(0,15));
+  const BB=BEST[G];$('b-kizil').classList.toggle('hidden',!BB);if(BB){$('b-kizil').querySelector('h2').textContent=BB.title;$('b-kizil').querySelector('.d').textContent=BB.d;}
+  best.sort((a,b)=>b-a);{const md=best[Math.floor(best.length/2)]||0;$('r-kizil').innerHTML=best.length?row(BB?BB.top:'En yüksek',100,nf(best[0]))+row(BB?BB.mid:'Ortanca',best[0]?md/best[0]*100:0,nf(md))+row('Kaç kez oynandı',100,nf(best.length)+' (kişi × gün)'):'<div class="empty">Henüz veri yok.</div>';}
   // ads
   $('k-ad').innerHTML=kpi('Ödüllü reklam isteği',nf(rwS),'butona basma')+kpi('Sonuna kadar izlenen',nf(rwC),pct(rwC,rwS)+' tamamlama')+kpi('Geçiş reklamı',nf(itS),'gösterim')+kpi('Reklamsız verilen ödül',nf(free),'reklam bulunamadığında')+kpi('Oyuncu başı reklam',(dauAvg?((rwC+itS)/days.length/dauAvg):0).toFixed(1),'günlük ortalama');
   bars('c-ad',days,[adDay.map(x=>x[0]),adDay.map(x=>x[1])],['var(--br)','#8a8378']);
@@ -356,7 +358,7 @@ const tsIn=t=>{if(!t)return'';const d=new Date(t);return new Date(d-d.getTimezon
 const inTs=v=>v?new Date(v).getTime():null;
 function fillCfg(){const c=DATA.cfg||{},a=c.ads||{},g=GAMES[G],n=c.ann||{},e=c.event||{},u=c.update||{};
   $('a-pri').value=a.primary||'unity';$('a-gap').value=a.itGap||g.gap;$('a-it').checked=a.interstitial!==false;$('a-free').checked=a.freeOnNoFill===true;
-  $('l-every').classList.toggle('hidden',!g.every);$('a-every').value=a.itEvery||g.every||'';$('l-ban').classList.toggle('hidden',!g.banner);$('a-ban').checked=a.banner!==false;
+  $('l-every').classList.toggle('hidden',!g.every);$('t-every').textContent=g.everyLbl||'Kaç bölümde bir geçiş reklamı';$('a-every').value=a.itEvery||g.every||'';$('l-ban').classList.toggle('hidden',!g.banner);$('a-ban').checked=a.banner!==false;
   $('n-on').checked=!!n.on;$('n-tt').value=(n.title||{}).tr||'';$('n-te').value=(n.title||{}).en||'';$('n-xt').value=(n.text||{}).tr||'';$('n-xe').value=(n.text||{}).en||'';$('n-link').value=n.link||'';$('n-lt').value=(n.linkText||{}).tr||'';
   $('n-p').value=n.p||'all';$('n-once').value=n.once===false?'0':'1';$('n-from').value=tsIn(n.from);$('n-to').value=tsIn(n.to);prev();
   $('e-on').checked=!!e.on;$('e-mul').value=String(e.goldMul||2);$('e-from').value=tsIn(e.from);$('e-to').value=tsIn(e.to);
