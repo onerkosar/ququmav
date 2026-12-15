@@ -197,6 +197,12 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <div><div class="hint" style="margin-bottom:6px">Önizleme</div><div class="prev"><div class="qb"><h3 id="pv-t">Başlık</h3><p id="pv-x">Metin</p><div class="qr"><span id="pv-b">Tamam</span></div></div></div></div>
     </div></div>
 
+
+  <div class="box" id="wk-box"><h2>Hafta sonu etkinliği (Yeniçeri)</h2><p class="d">Cumartesi–Pazar açılır. 5 harita: sefer (1–20), bölüm (1–50), zorluk, düşman türleri. Bu haftaya kayıt yapmazsan oyun geçilebilir 5 haritayı kendisi seçer.</p>
+    <div class="form"><div class="f2"><label>Hafta kimliği<input id="wk-id" placeholder="2026-51"></label><label>Başlık<input id="wk-tt" placeholder="Hafta Sonu Seferi"></label></div>
+      <div id="wk-rows"></div>
+      <div class="btns"><button class="btn p" id="s-wk">Etkinliği gönder</button><button class="btn" id="x-wk">Temizle (otomatik)</button><span class="saved" id="ok-wk"></span></div>
+    </div></div>
   <div class="box"><h2>Altın etkinliği</h2><p class="d">Belirli tarihler arasında oyuncuların kazandığı altını katla (ör. hafta sonu 2×). Yeniçeri'de Kızıl Elma'yı, Block Core'da sonsuz modu etkilemez. Bir duyuruyla haber vermen iyi olur.</p>
     <div class="form">
       <label class="tg"><input type="checkbox" id="e-on"> Etkinlik açık</label>
@@ -363,7 +369,7 @@ function fillCfg(){const c=DATA.cfg||{},a=c.ads||{},g=GAMES[G],n=c.ann||{},e=c.e
   $('n-p').value=n.p||'all';$('n-once').value=n.once===false?'0':'1';$('n-from').value=tsIn(n.from);$('n-to').value=tsIn(n.to);prev();
   $('e-on').checked=!!e.on;$('e-mul').value=String(e.goldMul||2);$('e-from').value=tsIn(e.from);$('e-to').value=tsIn(e.to);
   $('u-ios').value=((u.min||{}).ios)||'';$('u-and').value=((u.min||{}).android)||'';$('u-force').checked=!!u.force;$('u-uios').value=((u.url||{}).ios)||g.ios;$('u-uand').value=((u.url||{}).android)||g.and;
-  ['ok-ads','ok-ann','ok-ev','ok-up','ok-clean'].forEach(i=>$(i).textContent='');}
+  ['ok-ads','ok-ann','ok-ev','ok-up','ok-clean','ok-wk'].forEach(i=>$(i).textContent='');try{wkFill();}catch(_){}}
 function prev(){$('pv-t').textContent=$('n-tt').value||'Başlık';$('pv-x').textContent=$('n-xt').value||'Metin';$('pv-b').textContent=$('n-link').value?($('n-lt').value||'Aç'):'Tamam';}
 ['n-tt','n-xt','n-link','n-lt'].forEach(i=>$(i).addEventListener('input',prev));
 const ok=(id,t)=>{$(id).textContent=t||'Kaydedildi ✓';setTimeout(()=>$(id).textContent='',4000);};
@@ -377,6 +383,15 @@ $('s-ann').onclick=()=>{const t=$('n-tt').value.trim(),x=$('n-xt').value.trim();
   $('n-on').checked=true;W('ann',v,'ok-ann');};
 $('x-ann').onclick=()=>{const v=Object.assign({},DATA.cfg.ann||{},{on:false});$('n-on').checked=false;W('ann',v,'ok-ann');};
 $('s-ev').onclick=()=>W('event',{on:$('e-on').checked,goldMul:+$('e-mul').value,from:inTs($('e-from').value),to:inTs($('e-to').value)},'ok-ev');
+
+const wkId=()=>{const d=new Date(),t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),dy=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-dy);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+'-'+Math.ceil(((t-y)/864e5+1)/7);};
+const ENS=[['sword','Kılıçlı'],['archer','Okçu'],['cav','Süvari'],['dog','Köpek']];
+function wkFill(){const b=$('wk-box');b.classList.toggle('hidden',G!=='yeniceri');const w=(DATA.cfg||{}).wkev||{};const ms=w.maps||[];$('wk-id').value=w.id||wkId();$('wk-tt').value=((w.title||{}).tr)||'';
+ $('wk-rows').innerHTML=[0,1,2,3,4].map(i=>{const m=ms[i]||{k:0,n:1+i*3,diff:2,en:ENS.map(e=>e[0])};return '<div class="f2" style="border-top:1px solid rgba(255,255,255,.08);padding-top:6px"><label>'+(i+1)+'. Ad<input id="wk-nm'+i+'" value="'+(m.name||('Harita '+(i+1)))+'"></label><label>Sefer<input id="wk-k'+i+'" type="number" min="1" max="20" value="'+((m.k|0)+1)+'"></label><label>Bölüm<input id="wk-n'+i+'" type="number" min="1" max="50" value="'+(m.n|0)+'"></label><label>Zorluk<select id="wk-d'+i+'">'+[[1,'Kolay'],[2,'Orta'],[3,'Zor']].map(o=>'<option value="'+o[0]+'"'+((m.diff|0)===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label><div>'+ENS.map(e=>'<label class="tg"><input type="checkbox" id="wk-e'+i+e[0]+'"'+((m.en||[]).includes(e[0])?' checked':'')+'> '+e[1]+'</label>').join(' ')+'</div></div>';}).join('');}
+$('s-wk').onclick=()=>{const maps=[];for(let i=0;i<5;i++){const en=ENS.map(e=>e[0]).filter(t=>$('wk-e'+i+t).checked);if(!en.length){alert((i+1)+'. haritada en az bir düşman türü seç.');return;}
+  maps.push({name:$('wk-nm'+i).value.trim()||('Harita '+(i+1)),k:Math.max(0,Math.min(19,(+$('wk-k'+i).value|0)-1)),n:Math.max(1,Math.min(50,+$('wk-n'+i).value|0)),diff:+$('wk-d'+i).value,en});}
+  const t=$('wk-tt').value.trim()||'Hafta Sonu Seferi';W('wkev',{id:$('wk-id').value.trim()||wkId(),title:{tr:t,en:t},maps},'ok-wk');};
+$('x-wk').onclick=()=>{W('wkev',null,'ok-wk');setTimeout(wkFill,50);};
 const vok=v=>!v||/^\d+(\.\d+){0,3}$/.test(v);
 $('s-up').onclick=()=>{const i=$('u-ios').value.trim(),a=$('u-and').value.trim();if(!vok(i)||!vok(a)){alert('Sürüm 1.1.2 gibi yazılmalı.');return;}
   const ui=$('u-uios').value.trim(),ua=$('u-uand').value.trim();if((ui&&!/^https:\/\//.test(ui))||(ua&&!/^https:\/\//.test(ua))){alert('Mağaza bağlantıları https:// ile başlamalı.');return;}
