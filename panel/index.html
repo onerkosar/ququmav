@@ -61,13 +61,33 @@ main{max-width:1240px;margin:auto;padding:18px 16px 60px}
   <img src="../img/logo.png" alt="QUQUMAV">
   <div class="gsw" id="gsw"><button data-g="yeniceri" class="on">Yeniçeri</button><button data-g="sledgesmash">Sledge Smash</button><button data-g="blockcore">Block Core</button></div>
   <div class="sp"></div>
-  <select id="range" aria-label="Tarih aralığı"><option value="7">Son 7 gün</option><option value="30" selected>Son 30 gün</option><option value="90">Son 90 gün</option></select>
+  <select id="range" aria-label="Tarih aralığı"><option value="1">Bugün</option><option value="y">Dün</option><option value="7" selected>Son 7 gün</option><option value="14">Son 14 gün</option><option value="30">Son 30 gün</option><option value="90">Son 90 gün</option><option value="custom">Özel aralık</option></select>
   <button class="out" id="logout">Çıkış</button>
 </div></header>
 <div class="tabwrap"><nav class="tabs" id="tabs">
   <button data-t="ov" class="on"><span class="tl">Genel bakış</span><span class="ts">Genel</span></button><button data-t="pl"><span class="tl">Oyuncular</span><span class="ts">Oyuncu</span></button><button data-t="lv"><span class="tl">Bölümler</span><span class="ts">Bölüm</span></button><button data-t="ad"><span class="tl">Reklamlar</span><span class="ts">Reklam</span></button><button data-t="er"><span class="tl">Hatalar</span><span class="ts">Hata</span></button><button data-t="cf"><span class="tl">Ayarlar ve duyurular</span><span class="ts">Ayarlar</span></button><button data-t="st"><span class="tl">Mağaza verileri</span><span class="ts">Mağaza</span></button>
 </nav></div>
 <main>
+<style>
+#period{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 16px}
+#period button,#period input{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:7px 12px;font-weight:600;cursor:pointer}
+#period button[aria-pressed="true"],#period button[type=submit]{background:var(--br);border-color:var(--br);color:white}
+#period small{font-size:13px;color:var(--mut)}
+#interval{display:flex;align-items:end;gap:8px;flex-wrap:wrap;width:100%}
+#interval label{display:grid;gap:4px;font-size:13px;min-width:0}
+#interval input{max-width:100%;min-width:0}
+#period strong{font-size:15px;margin-right:auto}
+#period .choices{display:flex;gap:5px;flex-wrap:wrap}
+#period [role=status]{flex-basis:100%}
+main.busy>section:not(#t-cf){display:none}
+@media(max-width:700px){#interval label{flex:1 1 40%}#period button{padding:6px 10px}#period .choices{width:100%}#period .choices button{flex:1;white-space:nowrap}}
+</style>
+<div id="period">
+ <div class="choices"><button data-days="1">Bugün</button><button data-days="y">Dün</button><button data-days="7">7 gün</button><button data-days="30">30 gün</button></div>
+ <strong id="dates"></strong><button id="reload">Yenile</button>
+ <form class="hidden" id="interval"><label>Başlangıç<input id="from" type="date" required></label><label>Bitiş<input id="to" type="date" required></label><button type="submit">Uygula</button></form>
+ <small role="status" id="summary"></small>
+</div>
 
 <style>
 .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:12px;margin-bottom:16px}
@@ -105,19 +125,19 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   </div>
   <div class="grid2">
     <div class="box"><h2>Platform</h2><p class="d">Seçili aralıkta en az bir kez oynayan cihazlar.</p><div class="rows" id="r-plat"></div></div>
-    <div class="box"><h2>Oyuncuyu tutma</h2><p class="d">İlk açtıktan sonra ertesi gün (1. gün) ve bir hafta sonra (7. gün) tekrar açanların oranı.</p><div class="rows" id="r-ret"></div></div>
+    <div class="box"><h2>Oyuncuyu tutma</h2><p class="d">Dönemde ilk kez oynayanlardan 1 veya 7 gün sonra geri gelenler. Takip günü tamamlanmayanlar hesaba katılmaz.</p><div class="rows" id="r-ret"></div></div>
   </div>
 </section>
 
 <section id="t-pl" class="hidden">
-  <div class="box"><h2><span class="live" style="background:var(--br)"></span>Şu an oynayanlar</h2><p class="d">Son 2,5 dakikada oyundan sinyal gelen cihazlar. Kendiliğinden güncellenir.</p><div class="scroll"><table id="tb-on"></table></div></div>
+  <div class="box" id="online"><h2><span class="live" style="background:var(--br)"></span>Şu an oynayanlar</h2><p class="d">Son 2,5 dakikada oyundan sinyal gelen cihazlar. Kendiliğinden güncellenir.</p><div class="scroll"><table id="tb-on"></table></div></div>
   <div class="kpis" id="k-pl"></div>
   <div class="grid2">
-    <div class="box"><h2>Sürümler</h2><p class="d">Son 30 günde görülen cihazların oyun sürümü.</p><div class="rows" id="r-ver"></div></div>
+    <div class="box"><h2>Sürümler</h2><p class="d">Seçilen dönemde her cihazın son görülen oyun sürümü.</p><div class="rows" id="r-ver"></div></div>
     <div class="box"><h2>Diller</h2><p class="d">Telefonun dil ayarı (ülke değil).</p><div class="rows" id="r-lang"></div></div>
   </div>
   <div class="grid2">
-    <div class="box"><h2>İşletim sistemi</h2><p class="d">iOS ya da Android ana sürümü.</p><div class="rows" id="r-os"></div></div>
+    <div class="box"><h2>İşletim sistemi</h2><p class="d">Dönemde aktif cihazların bilinen son iOS veya Android sürümü.</p><div class="rows" id="r-os"></div></div>
     <div class="box"><h2>Oturumlar</h2><p class="d">Seçili aralıkta.</p><div class="rows" id="r-ses"></div></div>
   </div>
 </section>
@@ -137,7 +157,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 </section>
 
 <section id="t-er" class="hidden">
-  <div class="box"><h2>Oyun hataları</h2><p class="d">Oyunda oluşan JavaScript hataları (oturum başına en fazla 5). Aynı mesaj birleştirildi.</p><div class="scroll"><table id="tb-er"></table></div></div>
+  <div class="kpis" id="k-er"></div><p id="err-note" class="note hidden">30 günden eski hata kayıtları temizlenmiş olabilir.</p><div class="box"><h2>Oyun hataları</h2><p class="d">Oyunda oluşan JavaScript hataları (oturum başına en fazla 5). Aynı mesaj birleştirildi.</p><div class="scroll"><table id="tb-er"></table></div></div>
 </section>
 
 <style>
@@ -224,7 +244,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <div class="box"><h2>Unity Ads</h2><p class="d">Reklam geliri, eCPM, doluluk ve ülke kırılımı.</p><div class="btns"><a class="btn p" href="https://cloud.unity.com/" target="_blank" rel="noopener">Unity panelini aç</a></div></div>
     <div class="box"><h2>Google Ads</h2><p class="d">Reklam kampanyalarından gelen yüklemeler ve yükleme başına maliyet.</p><div class="btns"><a class="btn p" href="https://ads.google.com/" target="_blank" rel="noopener">Google Ads'i aç</a></div></div>
   </div>
-  <div class="box"><h2>Bu paneldeki tahminler</h2><div class="rows" id="r-est"></div><p class="d" style="margin-top:10px">"Muhtemelen sildi ya da bıraktı": 30 günden uzun süredir oyunu hiç açmayan cihazlar. Kesin silme sayısı için mağaza panellerine bak.</p></div>
+  <div class="box"><h2>Seçili dönemde cihazlar</h2><div class="rows" id="r-est"></div><p class="d">Toplam cihaz, dönem sonuna kadar oyunu açmış bilinen cihazları gösterir. Dönemde açmayanlar oyunu silmiş olmayabilir. Mağaza raporlarında tarih ayrıca seçilir.</p></div>
 </section>
 </main>
 </div>
@@ -247,7 +267,7 @@ const GAMES={yeniceri:{name:'Yeniçeri',gap:45,every:null,banner:false,ios:'http
   blockcore:{name:'Block Core',gap:15,every:1,everyLbl:'Kaç oyun sonunda bir geçiş reklamı',banner:true,ios:'https://apps.apple.com/app/id6815804056',and:'https://play.google.com/store/apps/details?id=com.blockcore.app'}};
 const BEST={yeniceri:{k:'kizil',title:'Kızıl Elma rekorları',d:'Oyuncuların ulaştığı en yüksek dalga.',top:'En yüksek dalga',mid:'Ortanca dalga'},blockcore:{k:'endless',title:'Sonsuz mod rekorları',d:'Sonsuz modda ulaşılan en yüksek puan.',top:'En yüksek puan',mid:'Ortanca puan'}};
 const ADN={boon:'Kızıl Elma lütfu',envelope:'Paşa zarfı',revive:'Canlanma',daily:'Günlük hediye',reroll:'Görev değiştirme',potion:'Ücretsiz şerbet',double:'2× altın',dbl:'2× altın',ad:'Bölüm içi (geri al, ipucu, hamle)',result:'Sonuç ekranı (2× altın, devam)',market:'Market',menu:'Menü',levels:'Bölümler',intro:'Bölüm girişi',x:'Diğer',gold2:'Bölüm sonu 2× altın',pw_bomb:'Güç: bomba',pw_rocket:'Güç: roket',pw_laser:'Güç: lazer',pw_move:'Güç: taşıma',pw_shuffle:'Güç: karıştırma',over:'Oyun sonu'};
-let G='yeniceri',RANGE=30,DATA=null,onRef=null,tab='ov';
+let G='yeniceri',requestId=0,DATA=null,onRef=null,tab='ov';
 
 // ---------- login ----------
 setPersistence(auth,browserLocalPersistence).catch(()=>{});
@@ -256,35 +276,91 @@ $('lform').addEventListener('submit',async e=>{e.preventDefault();$('lerr').text
   try{await signInWithEmailAndPassword(auth,em,$('lp').value);}catch(err){$('lerr').textContent='Kullanıcı adı ya da şifre yanlış.';}
   $('lbtn').disabled=false;});
 $('logout').onclick=()=>signOut(auth);
-onAuthStateChanged(auth,u=>{$('login').classList.toggle('hidden',!!u);$('app').classList.toggle('hidden',!u);if(u)load();else if(onRef){off(onRef);onRef=null;}});
+onAuthStateChanged(auth,u=>{$('login').classList.toggle('hidden',!!u);$('app').classList.toggle('hidden',!u);if(u)load();else{requestId++;DATA=null;if(onRef)off(onRef);onRef=null;}});
 
 // ---------- navigation ----------
 $('gsw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;G=b.dataset.g;[...$('gsw').children].forEach(x=>x.classList.toggle('on',x===b));load();});
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;[...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b));try{b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});scrollTo(0,0)}catch(_){}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;$('period').classList.toggle('hidden',tab==='cf');[...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b));try{b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});scrollTo(0,0)}catch(_){}
   document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='t-'+tab));});
-$('range').onchange=()=>{RANGE=+$('range').value;load();};
+
 
 // ---------- data ----------
 const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const daysBack=n=>{const a=[],t=new Date();for(let i=n-1;i>=0;i--){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-i);a.push(dstr(d));}return a;};
 const isTest=id=>/^test/.test(id);
-async function load(){$('loading').classList.remove('hidden');
+const shift=(day,n)=>{
+  const date=new Date(day+'T12:00:00');
+  date.setDate(date.getDate()+n);
+  return dstr(date);
+};
+const pretty=d=>new Date(d+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'});
+let period='7',custom;
+function selectedDays(){
+  if(period==='y')return [daysBack(2)[0]];
+  if(period!=='custom')return daysBack(+period);
+  const dates=[];
+  for(let d=custom.from;d<=custom.to;d=shift(d,1))dates.push(d);
+  return dates;
+}
+function selectRange(value){
+  $('range').value=value;
+  $('interval').classList.toggle('hidden',value!=='custom');
+  if(value==='custom'){
+    const days=selectedDays();
+    for(const id of ['from','to']){
+      $(id).min=daysBack(121)[0];$(id).max=dstr(new Date());
+      $(id).value=custom?.[id]||(id==='from'?days[0]:days.at(-1));
+    }
+    return;
+  }
+  period=value;load();
+}
+$('range').onchange=e=>selectRange(e.target.value);
+document.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>selectRange(b.dataset.days));
+$('reload').onclick=()=>{if($('range').value==='custom')$('interval').requestSubmit();else load();};
+$('interval').onsubmit=e=>{
+  e.preventDefault();
+  const from=$('from').value,to=$('to').value;
+  if(from>to){alert('Başlangıç, bitiş tarihinden sonra olamaz.');return;}
+  custom={from,to};period='custom';load();
+};
+async function load(){
+  const id=++requestId,game=G,days=selectedDays(),from=days[0],to=days.at(-1),today=dstr(new Date());
+  const label=period==='custom'?'Özel aralık':period==='y'?'Dün':period==='1'?'Bugün':'Son '+days.length+' gün';
+  $('dates').textContent=label+' · '+pretty(from)+(from===to?'':' – '+pretty(to));
+  document.querySelectorAll('[data-days]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.days===period)));
+  $('summary').textContent='Veriler yükleniyor…';
+  document.querySelector('main').classList.add('busy');
+  $('loading').classList.remove('hidden');
+  if(onRef){off(onRef);onRef=null;}
+  const changeGame=DATA?.game!==game;
+  $('t-cf').inert=changeGame;
   try{
-    const days=daysBack(RANGE),from=daysBack(Math.max(RANGE,8)+1)[0];
+    const read=(path,end)=>get(query(ref(db,'g/'+game+'/'+path),orderByKey(),startAt(from),endAt(end)));
+    // Follow-up days are used only for retention.
     const [dayS,devS,errS,cfgS]=await Promise.all([
-      get(query(ref(db,'g/'+G+'/day'),orderByKey(),startAt(from))),
-      get(ref(db,'g/'+G+'/dev')),
-      get(query(ref(db,'g/'+G+'/err'),orderByKey(),startAt(daysBack(14)[0]))),
-      get(ref(db,'g/'+G+'/cfg'))]);
+      read('day',shift(to,7)<today?shift(to,7):today),
+      get(ref(db,'g/'+game+'/dev')),read('err',to),
+      changeGame?get(ref(db,'g/'+game+'/cfg')):null]);
+    if(id!==requestId)return;
     const day=dayS.val()||{},dev=devS.val()||{};
-    for(const d in day)for(const id in day[d])if(isTest(id))delete day[d][id];
-    for(const id in dev)if(isTest(id))delete dev[id];
-    DATA={days,day,dev,err:errS.val()||{},cfg:cfgS.val()||{}};
-    render();fillCfg();live();
-  }catch(e){console.error(e);alert('Veriler okunamadı: '+(e.message||e));}
-  $('loading').classList.add('hidden');}
+    for(const d in day)for(const key in day[d])if(isTest(key))delete day[d][key];
+    for(const key in dev)if(isTest(key))delete dev[key];
+    DATA={game,days,day,dev,label,err:errS.val()||{},cfg:changeGame?cfgS.val()||{}:DATA.cfg};
+    document.querySelector('main').classList.remove('busy');
+    render();
+    if(changeGame)fillCfg();
+    $('t-cf').inert=false;
+    if(to===today)live();
+  }catch(e){
+    if(id!==requestId)return;
+    document.querySelector('main').classList.add('busy');
+    $('summary').textContent='Veriler okunamadı. Yenile düğmesiyle tekrar dene.';
+    console.error(e);
+  }finally{if(id===requestId)$('loading').classList.add('hidden');}
+}
 
-function live(){if(onRef)off(onRef);onRef=ref(db,'g/'+G+'/on');onValue(onRef,s=>{const v=s.val()||{},now=Date.now(),L=Object.entries(v).filter(([id,o])=>!isTest(id)&&o&&o.t>now-150000);
+function live(){const id=requestId;if(onRef)off(onRef);onRef=ref(db,'g/'+G+'/on');onValue(onRef,s=>{if(id!==requestId)return;const v=s.val()||{},now=Date.now(),L=Object.entries(v).filter(([id,o])=>!isTest(id)&&o&&o.t>now-150000);
   const k=$('kon');if(k)k.textContent=nf(L.length);
   $('tb-on').innerHTML=L.length?'<tr><th>Cihaz</th><th>Platform</th><th>Sürüm</th><th>Ekran</th><th class="n">Son sinyal</th></tr>'+L.sort((a,b)=>b[1].t-a[1].t).map(([id,o])=>`<tr><td>${esc(id.slice(0,6))}…</td><td><span class="pill ${esc(o.p)}">${esc(o.p)}</span></td><td>${esc(o.v)}</td><td>${esc(scn(o.s))}</td><td class="n">${Math.max(0,Math.round((now-o.t)/1000))} sn önce</td></tr>`).join(''):'<tr><td class="empty">Şu an oynayan yok.</td></tr>';});}
 const SC={menu:'Ana menü',play:'Oyunda','null':'Oyunda',pasha:'Paşa',win:'Kazandı',lose:'Kaybetti',map:'Harita',shop:'Çarşı',market:'Market',settings:'Ayarlar',daily:'Görevler',result:'Sonuç',intro:'Bölüm girişi',levels:'Bölümler',pause:'Duraklatıldı',ad:'Reklamda',help:'Yardım'};
@@ -292,35 +368,61 @@ const scn=s=>SC[s]||s||'—';
 
 // ---------- render ----------
 function sumDay(d){const r=Object.values(DATA.day[d]||{});return{n:r.length,nw:r.filter(x=>x.n).length,sec:r.reduce((a,x)=>a+(+x.sec||0),0),ses:r.reduce((a,x)=>a+(+x.ses||0),0)};}
-function render(){const D=DATA,days=D.days,today=days[days.length-1];
-  const S=days.map(sumDay),act=new Set();days.forEach(d=>Object.keys(D.day[d]||{}).forEach(id=>act.add(id)));
-  const T=S[S.length-1],secAll=S.reduce((a,x)=>a+x.sec,0),dauAvg=S.reduce((a,x)=>a+x.n,0)/days.length;
-  const devs=Object.entries(D.dev),now=Date.now(),D30=now-30*864e5,D7=now-7*864e5;
-  const act30=devs.filter(([,o])=>o.l>D30).length,lost=devs.filter(([,o])=>o.l&&o.l<D30).length;
+function render(){
+  const D=DATA,days=D.days,today=dstr(new Date()),hasToday=days.at(-1)===today;
+  const S=days.map(sumDay),act=new Map(),fresh=new Map();
+  for(const day of days)for(const [id,x] of Object.entries(D.day[day]||{})){
+    const device=D.dev[id]||{};
+    act.set(id,{p:x.p||device.p,v:x.v||device.v,lg:x.l||device.lg,o:x.o||device.o});
+    if(x.n&&!fresh.has(id))fresh.set(id,day);
+  }
+  const secAll=S.reduce((a,x)=>a+x.sec,0),dauAvg=S.reduce((a,x)=>a+x.n,0)/days.length;
+  const returning=act.size-fresh.size;
+  const end=days.at(-1);
+  const inactive=Object.entries(D.dev).filter(([id,o])=>!act.has(id)&&o.f&&dstr(new Date(o.f))<=end).length;
+  const known=inactive+act.size;
+  $('summary').textContent=GAMES[G].name+' · '+(act.size?nf(act.size)+' farklı cihaz':'Oyun kaydı yok')+
+    (hasToday?' · Bugünün verileri gün içinde değişir. Canlı sayaç anlıktır.':' · Tamamlanmış günler');
+  $('online').classList.toggle('hidden',!hasToday);
   // ads
   let rwC=0,rwS=0,itS=0,free=0;const plc={},adDay=days.map(d=>{let r=0,i=0;for(const x of Object.values(D.day[d]||{}))for(const k in x.ad||{}){const a=x.ad[k];if(k.startsWith('rw_')){r+=a.c|0;rwC+=a.c|0;rwS+=a.s|0;free+=a.free|0;const p=k.slice(3);const P=plc[p]||(plc[p]={s:0,c:0,f:0,free:0});P.s+=a.s|0;P.c+=a.c|0;P.f+=a.f|0;P.free+=a.free|0;}else if(k.startsWith('it_')){i+=a.s|0;itS+=a.s|0;}}return[r,i];});
-  $('k-ov').innerHTML=kpi('<span class="live"></span>Şu an oynayan','<i id="kon" style="font-style:normal">…</i>','canlı',true)+kpi('Bugün oynayan',nf(T.n),'farklı cihaz')+kpi('Bugün yeni',nf(T.nw),'ilk kez açan')+kpi('Günlük ortalama',nf(Math.round(dauAvg)),'son '+RANGE+' gün')+kpi('Oyuncu başı süre',dur(T.n?T.sec/T.n:0),'bugün, ortalama')+kpi('Toplam oynama',nf(Math.round(secAll/3600))+' sa','son '+RANGE+' gün')+kpi('Telefonunda olan (tahmini)',nf(act30),'son 30 günde açan cihaz')+kpi('İzlenen ödüllü reklam',nf(rwC),'son '+RANGE+' gün');
+  $('k-ov').innerHTML=(hasToday?kpi('<span class="live"></span>Şu an oynayan','<i id="kon" style="font-style:normal">…</i>','canlı',true):'')+
+    kpi('Aktif oyuncu',nf(act.size),'farklı cihaz',!hasToday)+kpi('Yeni oyuncu',nf(fresh.size),'ilk kez açan')+
+    (days.length>1?kpi('Günlük ortalama',nf(Math.round(dauAvg)),'aktif cihaz'):'')+
+    kpi('Oyuncu başı süre',dur(act.size?secAll/act.size:0),'dönem ortalaması')+
+    kpi('Toplam oynama',dur(secAll),D.label)+kpi('İzlenen ödüllü reklam',nf(rwC),D.label);
   bars('c-dau',days,[S.map(x=>x.n),S.map(x=>x.nw)],['var(--br)','#ffb38f'],true);
-  bars('c-min',days,[S.map(x=>Math.round(x.sec/360)/10)],['var(--br)']);
-  const pl={ios:0,android:0,web:0};act.forEach(id=>{const p=(D.dev[id]||{}).p||lastP(id)||'web';pl[p]=(pl[p]||0)+1;});
-  rows('r-plat',Object.entries(pl).filter(([k,v])=>v&&k!=='web').map(([k,v])=>[k==='ios'?'iOS':'Android',v]),true);
+  bars('c-min',days,[S.map(x=>Math.round(x.sec/3.6)/1000)],['var(--br)']);
+  const pl={ios:0,android:0,web:0};
+  for(const o of act.values())pl[o.p==='ios'||o.p==='android'?o.p:'web']++;
+  rows('r-plat',Object.entries(pl).filter(([k,v])=>v).map(([k,v])=>[k==='ios'?'iOS':k==='android'?'Android':'Diğer',v]),true);
   // retention
-  const ret=(n)=>{let c=0,b=0;for(const [id,o] of devs){if(!o.f)continue;const f=dstr(new Date(o.f)),t=new Date(o.f);const nx=dstr(new Date(t.getFullYear(),t.getMonth(),t.getDate()+n));if(!days.includes(f)||nx>today)continue;b++;if(D.day[nx]&&D.day[nx][id])c++;}return[c,b];};
-  const [r1c,r1b]=ret(1),[r7c,r7b]=ret(7);
-  $('r-ret').innerHTML=row('1. gün',r1b?r1c/r1b*100:0,pct(r1c,r1b)+' <span class="hint">('+r1c+'/'+r1b+')</span>')+row('7. gün',r7b?r7c/r7b*100:0,pct(r7c,r7b)+' <span class="hint">('+r7c+'/'+r7b+')</span>');
+  const retention=n=>{
+    let eligible=0,back=0;
+    for(const [id,first] of fresh){
+      const date=shift(first,n);
+      if(date>=today)continue;
+      eligible++;if(D.day[date]?.[id])back++;
+    }
+    return row(n+'. gün',eligible?100*back/eligible:0,eligible?pct(back,eligible)+' ('+back+'/'+eligible+')':fresh.size?'Henüz erken':'Yeni oyuncu yok');
+  };
+  $('r-ret').innerHTML=retention(1)+retention(7);
   // players tab
-  const seen30=devs.filter(([,o])=>o.l>D30);
-  $('k-pl').innerHTML=kpi('Toplam cihaz',nf(devs.length),'oyunu en az bir kez açan')+kpi('Son 7 günde açan',nf(devs.filter(([,o])=>o.l>D7).length),'')+kpi('Son 30 günde açan',nf(act30),'')+kpi('Muhtemelen sildi / bıraktı',nf(lost),'30+ gündür açmayan');
-  rows('r-ver',count(seen30.map(([,o])=>((o.p==='ios'?'iOS ':o.p==='android'?'Android ':'')+(o.v||'?')))));
-  rows('r-lang',count(seen30.map(([,o])=>langName(o.lg))));
-  rows('r-os',count(seen30.map(([,o])=>(o.p==='ios'?'iOS ':o.p==='android'?'Android ':'')+(o.o||'?'))));
+  const active=[...act.entries()];
+  $('k-pl').innerHTML=kpi('Aktif cihaz',nf(act.size),D.label)+kpi('İlk kez açan',nf(fresh.size),D.label)+
+    kpi('Önceden oynayan',nf(returning),D.label)+kpi('Toplam oynama',dur(secAll),D.label)+
+    kpi('Toplam cihaz',nf(known),pretty(end)+' sonuna kadar')+
+    kpi('Dönemde açmayan',nf(inactive),'bilinen cihazlar arasında');
+  rows('r-ver',count(active.map(([,o])=>((o.p==='ios'?'iOS ':o.p==='android'?'Android ':'')+(o.v||'?')))));
+  rows('r-lang',count(active.map(([,o])=>langName(o.lg))));
+  rows('r-os',count(active.map(([,o])=>(o.p==='ios'?'iOS ':o.p==='android'?'Android ':'')+(o.o||'?'))));
   const sesAll=S.reduce((a,x)=>a+x.ses,0);
   $('r-ses').innerHTML=row('Toplam oturum',100,nf(sesAll))+row('Oturum başı süre',100,dur(sesAll?secAll/sesAll:0))+row('Günde oyuncu başı oturum',100,(dauAvg?(sesAll/days.length/dauAvg):0).toFixed(1));
   // levels
   const lv={};let best=[];days.forEach(d=>Object.values(D.day[d]||{}).forEach(x=>{for(const k in x.lv||{}){const a=x.lv[k],o=lv[k]||(lv[k]={s:0,w:0,l:0});o.s+=a.s|0;o.w+=a.w|0;o.l+=a.l|0;}const bk=BEST[G]&&BEST[G].k;if(bk&&x.bs&&x.bs[bk])best.push(x.bs[bk]);}));
   const L=Object.entries(lv),lname=k=>k==='kizil'?'Kızıl Elma':k==='endless'?'Sonsuz mod':(G==='yeniceri'&&+k>100&&+k<110?'Boss '+(k-100):'Bölüm '+k);
   const st=L.reduce((a,[,o])=>a+o.s,0),wn=L.reduce((a,[,o])=>a+o.w,0),ls=L.reduce((a,[,o])=>a+o.l,0);
-  $('k-lv').innerHTML=kpi('Başlatılan bölüm',nf(st),'son '+RANGE+' gün')+kpi('Kazanılan',nf(wn),pct(wn,wn+ls)+' kazanma')+kpi('Kaybedilen',nf(ls),'')+kpi('Oynanan farklı bölüm',nf(L.length),'');
+  $('k-lv').innerHTML=kpi('Başlatılan bölüm',nf(st),D.label)+kpi('Kazanılan',nf(wn),pct(wn,wn+ls)+' kazanma')+kpi('Kaybedilen',nf(ls),'')+kpi('Oynanan farklı bölüm',nf(L.length),'');
   const lt=(arr)=>arr.length?'<tr><th>Bölüm</th><th class="n">Başlatma</th><th class="n">Kazanma</th><th class="n">Kaybetme</th><th class="n">Kazanma oranı</th></tr>'+arr.map(([k,o])=>`<tr><td>${esc(lname(k))}</td><td class="n">${nf(o.s)}</td><td class="n">${nf(o.w)}</td><td class="n">${nf(o.l)}</td><td class="n">${pct(o.w,o.w+o.l)}</td></tr>`).join(''):'<tr><td class="empty">Henüz veri yok.</td></tr>';
   $('tb-lv').innerHTML=lt(L.sort((a,b)=>b[1].s-a[1].s).slice(0,25));
   $('tb-hard').innerHTML=lt(L.filter(([k,o])=>k!=='kizil'&&k!=='endless'&&o.w+o.l>=5).sort((a,b)=>a[1].w/(a[1].w+a[1].l)-b[1].w/(b[1].w+b[1].l)).slice(0,15));
@@ -332,17 +434,18 @@ function render(){const D=DATA,days=D.days,today=days[days.length-1];
   const P=Object.entries(plc).sort((a,b)=>b[1].s-a[1].s);
   $('tb-ad').innerHTML=P.length?'<tr><th>Yer</th><th class="n">İstek</th><th class="n">İzlendi</th><th class="n">Olmadı</th><th class="n">Reklamsız ödül</th><th class="n">Tamamlama</th></tr>'+P.map(([k,o])=>`<tr><td>${esc(ADN[k]||k)}</td><td class="n">${nf(o.s)}</td><td class="n">${nf(o.c)}</td><td class="n">${nf(o.f)}</td><td class="n">${nf(o.free)}</td><td class="n">${pct(o.c,o.s)}</td></tr>`).join(''):'<tr><td class="empty">Henüz veri yok.</td></tr>';
   // errors
-  const E={};for(const d in D.err)for(const e of Object.values(D.err[d]||{})){if(isTest(e.d||''))continue;const k=e.m+'|'+e.s+':'+e.ln;const o=E[k]||(E[k]={m:e.m,s:e.s,ln:e.ln,n:0,v:new Set(),p:new Set(),t:0});o.n++;o.v.add(e.v);o.p.add(e.p);o.t=Math.max(o.t,e.t||0);}
+  const E={};for(const d of days)for(const e of Object.values(D.err[d]||{})){if(isTest(e.d||''))continue;const k=e.m+'|'+e.s+':'+e.ln;const o=E[k]||(E[k]={m:e.m,s:e.s,ln:e.ln,n:0,v:new Set(),p:new Set(),t:0});o.n++;o.v.add(e.v);o.p.add(e.p);o.t=Math.max(o.t,e.t||0);}
   const EL=Object.values(E).sort((a,b)=>b.n-a.n);
-  $('tb-er').innerHTML=EL.length?'<tr><th>Hata</th><th>Yer</th><th class="n">Sayı</th><th>Sürüm</th><th>Platform</th><th>Son</th></tr>'+EL.map(o=>`<tr><td style="white-space:normal;max-width:420px">${esc(o.m)}</td><td>${esc(o.s)}:${o.ln|0}</td><td class="n">${nf(o.n)}</td><td>${esc([...o.v].join(', '))}</td><td>${esc([...o.p].join(', '))}</td><td>${o.t?new Date(o.t).toLocaleString('tr-TR'):''}</td></tr>`).join(''):'<tr><td class="empty">Son 14 günde hata yok.</td></tr>';
-  // store estimates
-  $('r-est').innerHTML=row('Toplam cihaz',100,nf(devs.length))+row('Son 30 günde açan',devs.length?act30/devs.length*100:0,nf(act30))+row('Muhtemelen sildi / bıraktı',devs.length?lost/devs.length*100:0,nf(lost));
+  $('tb-er').innerHTML=EL.length?'<tr><th>Hata</th><th>Yer</th><th class="n">Sayı</th><th>Sürüm</th><th>Platform</th><th>Son</th></tr>'+EL.map(o=>`<tr><td style="white-space:normal;max-width:420px">${esc(o.m)}</td><td>${esc(o.s)}:${o.ln|0}</td><td class="n">${nf(o.n)}</td><td>${esc([...o.v].join(', '))}</td><td>${esc([...o.p].join(', '))}</td><td>${o.t?new Date(o.t).toLocaleString('tr-TR'):''}</td></tr>`).join(''):'<tr><td class="empty">Seçilen dönemde kayıtlı hata yok.</td></tr>';
+  $('err-note').classList.toggle('hidden',days[0]>=daysBack(31)[0]);
+  $('k-er').innerHTML=kpi('Hata kaydı',nf(EL.reduce((sum,o)=>sum+o.n,0)),D.label)+kpi('Farklı hata',nf(EL.length),D.label);
+  $('r-est').innerHTML=row('Aktif cihaz',100,nf(act.size))+row('İlk kez açan',act.size?100*fresh.size/act.size:0,nf(fresh.size))+row('Önceden oynayan',act.size?100*returning/act.size:0,nf(returning))+
+    row('Toplam cihaz',100,nf(known))+row('Dönemde açmayan',known?100*inactive/known:0,nf(inactive));
 }
-function lastP(id){for(const d of DATA.days)if(DATA.day[d]&&DATA.day[d][id])return DATA.day[d][id].p;return null;}
 const kpi=(l,v,s,hot)=>`<div class="kpi${hot?' hot':''}"><span>${l}</span><b>${v}</b><small>${esc(s)}</small></div>`;
 const row=(l,w,v)=>`<div class="row"><span>${esc(l)}</span><div class="tr"><i style="width:${Math.max(0,Math.min(100,w))}%"></i></div><em>${v}</em></div>`;
 function rows(id,list,pctShow){const tot=list.reduce((a,x)=>a+x[1],0),mx=Math.max(1,...list.map(x=>x[1]));$(id).innerHTML=list.length?list.slice(0,10).map(([l,v])=>row(l,v/mx*100,nf(v)+(pctShow||1?' <span class="hint">'+pct(v,tot)+'</span>':''))).join(''):'<div class="empty">Henüz veri yok.</div>';}
-function count(a){const m={};a.forEach(x=>m[x]=(m[x]||0)+1);return Object.entries(m).sort((x,y)=>y[1]-x[1]);}
+function count(a){const m=Object.create(null);a.forEach(x=>m[x]=(m[x]||0)+1);return Object.entries(m).sort((x,y)=>y[1]-x[1]);}
 const LN={tr:'Türkçe',en:'İngilizce',de:'Almanca',es:'İspanyolca',fr:'Fransızca',pt:'Portekizce',it:'İtalyanca',ru:'Rusça',ar:'Arapça',id:'Endonezce',az:'Azerice',ja:'Japonca',zh:'Çince',ko:'Korece',nl:'Hollandaca',pl:'Lehçe',uk:'Ukraynaca',fa:'Farsça',hi:'Hintçe'};
 const langName=l=>LN[String(l||'').slice(0,2).toLowerCase()]||(l||'?');
 const dur=s=>{s=Math.round(s||0);if(s<60)return s+' sn';const m=Math.floor(s/60);return m<60?m+' dk '+(s%60?s%60+' sn':''):Math.floor(m/60)+' sa '+(m%60)+' dk';};
@@ -350,7 +453,7 @@ function bars(id,days,series,cols,overlay){const svg=$(id);const draw=()=>{const
   const bw=(W-pl)/n,gw=overlay?bw*.7:bw*.8/series.length;let h='';
   for(let i=0;i<=2;i++){const y=pt+(H-pb-pt)*(1-i/2);h+=`<line x1="${pl}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pl-6}" y="${y+4}" font-size="11" text-anchor="end" fill="var(--mut)">${nf(Math.round(top*i/2*10)/10)}</text>`;}
   days.forEach((d,i)=>{series.forEach((s,j)=>{const v=s[i]||0,bh=(H-pb-pt)*v/top,x=pl+i*bw+(overlay?bw*.15:bw*.1+j*gw);h+=`<rect x="${x}" y="${H-pb-bh}" width="${Math.max(1,gw-1)}" height="${bh}" rx="2" fill="${cols[j]}"><title>${d}: ${nf(v)}</title></rect>`;});
-    if(n<=10||(n-1-i)%Math.ceil(n/8)===0)h+=`<text x="${pl+i*bw+bw/2}" y="${H-6}" font-size="11" text-anchor="middle" fill="var(--mut)">${d.slice(8)}.${d.slice(5,7)}</text>`;});
+    if((n-1-i)%Math.max(1,Math.ceil(n/Math.max(1,Math.floor((W-pl)/46))))===0)h+=`<text x="${pl+i*bw+bw/2}" y="${H-6}" font-size="11" text-anchor="middle" fill="var(--mut)">${d.slice(8)}.${d.slice(5,7)}</text>`;});
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=h;};svg._draw=draw;draw();if(!svg._ro){svg._ro=new ResizeObserver(()=>svg._draw&&svg._draw());svg._ro.observe(svg);}}
 
 // ---------- config ----------
