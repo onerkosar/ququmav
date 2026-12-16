@@ -66,7 +66,7 @@ main{max-width:1240px;margin:auto;padding:18px 16px 60px}
 </div></header>
 <div class="tabwrap"><nav class="tabs" id="tabs">
   <a href="/panel/yeniceri/" style="flex:none;align-self:center;color:var(--ink);font-weight:700;text-decoration:none;padding:12px 14px">Bölüm kontrolü</a>
-  <button data-t="ov" class="on"><span class="tl">Genel bakış</span><span class="ts">Genel</span></button><button data-t="pl"><span class="tl">Oyuncular</span><span class="ts">Oyuncu</span></button><button data-t="lv"><span class="tl">Bölümler</span><span class="ts">Bölüm</span></button><button data-t="ad"><span class="tl">Reklamlar</span><span class="ts">Reklam</span></button><button data-t="er"><span class="tl">Hatalar</span><span class="ts">Hata</span></button><button data-t="cf"><span class="tl">Ayarlar ve duyurular</span><span class="ts">Ayarlar</span></button><button data-t="st"><span class="tl">Mağaza verileri</span><span class="ts">Mağaza</span></button>
+  <button data-t="ov" class="on"><span class="tl">Genel bakış</span><span class="ts">Genel</span></button><button data-t="pl"><span class="tl">Oyuncular</span><span class="ts">Oyuncu</span></button><button data-t="lv"><span class="tl">Bölümler</span><span class="ts">Bölüm</span></button><button data-t="ad"><span class="tl">Reklamlar</span><span class="ts">Reklam</span></button><button data-t="er"><span class="tl">Hatalar</span><span class="ts">Hata</span></button><button data-t="bl" id="tab-bl"><span class="tl">Güç, bakım ve fiyatlar</span><span class="ts">Güç</span></button><button data-t="cf"><span class="tl">Ayarlar ve duyurular</span><span class="ts">Ayarlar</span></button><button data-t="st"><span class="tl">Mağaza verileri</span><span class="ts">Mağaza</span></button>
 </nav></div>
 <main>
 <style>
@@ -80,7 +80,7 @@ main{max-width:1240px;margin:auto;padding:18px 16px 60px}
 #period strong{font-size:15px;margin-right:auto}
 #period .choices{display:flex;gap:5px;flex-wrap:wrap}
 #period [role=status]{flex-basis:100%}
-main.busy>section:not(#t-cf){display:none}
+main.busy>section:not(#t-cf):not(#t-bl){display:none}
 @media(max-width:700px){#interval label{flex:1 1 40%}#period button{padding:6px 10px}#period .choices{width:100%}#period .choices button{flex:1;white-space:nowrap}}
 </style>
 <div id="period">
@@ -179,6 +179,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .prev .qb{background:#fff8ea;color:#2a1810;border-radius:16px;max-width:340px;width:100%;padding:16px;border:3px solid #2a1810;font-family:system-ui,sans-serif}
 .prev h3{margin:0 0 6px;font-size:18px}.prev p{margin:0 0 12px;white-space:pre-wrap}.prev .qr{display:flex;justify-content:flex-end;gap:8px}.prev .qr span{background:#d9a441;border-radius:10px;padding:8px 14px;font-weight:600}
 </style>
+<section id="t-bl" class="hidden"><div id="ycayar"></div></section>
 <section id="t-cf" class="hidden">
   <p class="note">Buradaki ayarlar oyunlara güncelleme atmadan uygulanır. Oyun ayarları açılışta ve her 15 dakikada bir alır; internet yoksa son bildiği ayarla çalışır. Uzaktan kod gönderilmez, sadece ayar değerleri gönderilir; bu yüzden App Store ve Google Play kurallarına uygundur.</p>
 
@@ -250,12 +251,13 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 </main>
 </div>
 <div id="loading" class="hidden">Yükleniyor…</div>
+<link rel="stylesheet" href="yeniceri/ayar.css"><script src="yeniceri/ayar-veri.js"></script><script src="yeniceri/ayar.js"></script>
 
 <script type="module">
 {
 import('https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js').then(async ({initializeApp})=>{
 const {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence}=await import('https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js');
-const {getDatabase,ref,get,set,update,remove,onValue,off,query,orderByKey,startAt,endAt}=await import('https://www.gstatic.com/firebasejs/12.6.0/firebase-database.js');
+const {getDatabase,ref,get,set,update,remove,runTransaction,onValue,off,query,orderByKey,startAt,endAt}=await import('https://www.gstatic.com/firebasejs/12.6.0/firebase-database.js');
 const app=initializeApp({apiKey:"AIzaSyBncwCysDadpmbJQWzL52yQW8aZXnCeFts",authDomain:"ququmav-panel.firebaseapp.com",databaseURL:"https://ququmav-panel-default-rtdb.europe-west1.firebasedatabase.app",projectId:"ququmav-panel",storageBucket:"ququmav-panel.firebasestorage.app",messagingSenderId:"1055423690709",appId:"1:1055423690709:web:4f884133c5ac230784ef5c"});
 const auth=getAuth(app),db=getDatabase(app);
 const $=id=>document.getElementById(id);
@@ -277,12 +279,16 @@ $('lform').addEventListener('submit',async e=>{e.preventDefault();$('lerr').text
   try{await signInWithEmailAndPassword(auth,em,$('lp').value);}catch(err){$('lerr').textContent='Kullanıcı adı ya da şifre yanlış.';}
   $('lbtn').disabled=false;});
 $('logout').onclick=()=>signOut(auth);
+// ---------- Yeniçeri: bölüm gücü, bakım, fiyatlar ----------
+const ycRef=ref(db,'g/yeniceri/cfg/yc1');
+const YC=YCAyar($('ycayar'),{oku:async()=>(await get(ycRef)).val(),degistir:fn=>runTransaction(ycRef,fn,{applyLocally:false})});
+const sekme=t=>$('tabs').querySelector('[data-t="'+t+'"]').click();
 onAuthStateChanged(auth,u=>{$('login').classList.toggle('hidden',!!u);$('app').classList.toggle('hidden',!u);if(u)load();else{requestId++;DATA=null;if(onRef)off(onRef);onRef=null;}});
 
 // ---------- navigation ----------
-$('gsw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;G=b.dataset.g;[...$('gsw').children].forEach(x=>x.classList.toggle('on',x===b));load();});
+$('gsw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;G=b.dataset.g;$('tab-bl').classList.toggle('hidden',G!=='yeniceri');if(tab==='bl'&&G!=='yeniceri')sekme('lv');[...$('gsw').children].forEach(x=>x.classList.toggle('on',x===b));load();});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;$('period').classList.toggle('hidden',tab==='cf');[...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b));try{b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});scrollTo(0,0)}catch(_){}
-  document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='t-'+tab));});
+  document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='t-'+tab));if(tab==='bl')YC.ac();});
 
 
 // ---------- data ----------
@@ -421,10 +427,11 @@ function render(){
   $('r-ses').innerHTML=row('Toplam oturum',100,nf(sesAll))+row('Oturum başı süre',100,dur(sesAll?secAll/sesAll:0))+row('Günde oyuncu başı oturum',100,(dauAvg?(sesAll/days.length/dauAvg):0).toFixed(1));
   // levels
   const lv={};let best=[];days.forEach(d=>Object.values(D.day[d]||{}).forEach(x=>{for(const k in x.lv||{}){const a=x.lv[k],o=lv[k]||(lv[k]={s:0,w:0,l:0});o.s+=a.s|0;o.w+=a.w|0;o.l+=a.l|0;}const bk=BEST[G]&&BEST[G].k;if(bk&&x.bs&&x.bs[bk])best.push(x.bs[bk]);}));
-  const L=Object.entries(lv),lname=k=>k==='kizil'?'Kızıl Elma':k==='endless'?'Sonsuz mod':(G==='yeniceri'&&+k>100&&+k<110?'Boss '+(k-100):'Bölüm '+k);
+  let ycS=null;if(G==='yeniceri'){ycS=YCAyar.istatistik(lv);YC.veri(ycS,D.label);const kz=lv.kizil;for(const k in lv)delete lv[k];for(const k in ycS)lv['y'+k]=ycS[k];if(kz)lv.kizil=kz;}
+  const L=Object.entries(lv),lname=k=>k[0]==='y'?YC.ad(+k.slice(1)):k==='kizil'?'Kızıl Elma':k==='endless'?'Sonsuz mod':(G==='yeniceri'&&+k>100&&+k<110?'Boss '+(k-100):'Bölüm '+k);
   const st=L.reduce((a,[,o])=>a+o.s,0),wn=L.reduce((a,[,o])=>a+o.w,0),ls=L.reduce((a,[,o])=>a+o.l,0);
   $('k-lv').innerHTML=kpi('Başlatılan bölüm',nf(st),D.label)+kpi('Kazanılan',nf(wn),pct(wn,wn+ls)+' kazanma')+kpi('Kaybedilen',nf(ls),'')+kpi('Oynanan farklı bölüm',nf(L.length),'');
-  const lt=(arr)=>arr.length?'<tr><th>Bölüm</th><th class="n">Başlatma</th><th class="n">Kazanma</th><th class="n">Kaybetme</th><th class="n">Kazanma oranı</th></tr>'+arr.map(([k,o])=>`<tr><td>${esc(lname(k))}</td><td class="n">${nf(o.s)}</td><td class="n">${nf(o.w)}</td><td class="n">${nf(o.l)}</td><td class="n">${pct(o.w,o.w+o.l)}</td></tr>`).join(''):'<tr><td class="empty">Henüz veri yok.</td></tr>';
+  const lt=(arr)=>arr.length?'<tr><th>Bölüm</th><th class="n">Başlatma</th><th class="n">Kazanma</th><th class="n">Kaybetme</th><th class="n">Kazanma oranı</th></tr>'+arr.map(([k,o])=>`<tr><td>${esc(lname(k))}</td><td class="n">${nf(o.s)}</td><td class="n">${o.w==null?'—':nf(o.w)}</td><td class="n">${o.l==null?'—':nf(o.l)}</td><td class="n">${pct(o.w,o.w+o.l)}</td></tr>`).join(''):'<tr><td class="empty">Henüz veri yok.</td></tr>';
   $('tb-lv').innerHTML=lt(L.sort((a,b)=>b[1].s-a[1].s).slice(0,25));
   $('tb-hard').innerHTML=lt(L.filter(([k,o])=>k!=='kizil'&&k!=='endless'&&o.w+o.l>=5).sort((a,b)=>a[1].w/(a[1].w+a[1].l)-b[1].w/(b[1].w+b[1].l)).slice(0,15));
   const BB=BEST[G];$('b-kizil').classList.toggle('hidden',!BB);if(BB){$('b-kizil').querySelector('h2').textContent=BB.title;$('b-kizil').querySelector('.d').textContent=BB.d;}
