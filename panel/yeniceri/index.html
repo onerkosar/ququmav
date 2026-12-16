@@ -6,6 +6,10 @@
 <main><div id="notice" hidden role="status"></div>
 <section id="login"><h2>Bölüm kontrolü</h2><p>Mevcut panel hesabınla giriş yap.</p><form id="auth"><label>Kullanıcı adı<input id="user" autocomplete="username" required></label><label>Şifre<input id="pass" autocomplete="current-password" type="password" required></label><button class="primary" id="enter" disabled>Giriş yap</button></form></section>
 <div id="app" hidden>
+<style>.weekRow{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;margin:12px 0}.weekRow label{min-width:0;font-size:13px}.weekRow input,.weekRow select{width:100%;min-width:0;box-sizing:border-box;padding:8px}#weekBox{background:white;border:1px solid #c9dddd;padding:16px;border-radius:16px;margin:14px 0}#weekBox summary{color:#08665a;font-weight:700;cursor:pointer}</style>
+<details id="weekBox"><summary>Hafta sonu etkinliği · 5 harita</summary>
+<p id="weekDate"></p><p>1–1000 arasında bölüm seç. Tempo düşmanların saldırı sıklığını değiştirir. Can ve hasar sabit kalır. Seçim yapmazsan oyun her hafta beş bölüm belirler.</p>
+<form id="weekForm" hidden><div id="weekRows"></div><button id="weekSave" class="primary"></button></form><p id="weekStatus" role="status"></p></details>
 <div class="row"><h1>Bölüm kontrolü</h1><button id="refresh">Yenile</button></div>
 <p id="demo" class="warning" hidden>Deneme alanı · Bildirimler örnek. Değişiklikler yalnızca bu tarayıcıda kalır.</p>
 <section><div class="row"><div><h2 id="count">Taranıyor…</h2><p id="summary"></p></div><button id="scan">Tekrar tara</button></div>

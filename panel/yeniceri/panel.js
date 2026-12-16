@@ -1,4 +1,52 @@
 'use strict';
+const Weekend=(()=>{
+ function clock(now=Date.now()){
+  const d=86400000,x=now+10800000,day=Math.floor(x/d),week=day+(6-new Date(x).getUTCDay()+7)%7-(new Date(x).getUTCDay()===0?7:0);
+  const open=week<=day;
+  return {week,open,left:Math.ceil(((week+(open?2:0))*d-x)/1000)}
+ }
+ function maps(cfg,week){
+  if(cfg?.week===week&&Array.isArray(cfg.maps)&&cfg.maps.length===5&&new Set(cfg.maps.map(m=>m?.n)).size===5&&cfg.maps.every(m=>Number.isInteger(m.n)&&m.n>=1&&m.n<=1000&&['normal','shield','spear','axe','sword'].includes(m.kind)&&[1,2,3].includes(m.mode)))return cfg.maps;
+  let pool=[1,2,3,4,5,6,7,8,9],seed=week;
+  return Array.from({length:5},()=>({n:pool.splice((seed=seed*16807%2147483647)%pool.length,1)[0],kind:'normal',mode:2}))
+ }
+ return {clock,maps}
+})();
+function setupEvent(readEvent,saveEvent){
+ const form=$('weekForm'),rows=$('weekRows'),status=$('weekStatus');
+ let last=null,week;
+ async function refresh(){
+  form.hidden=true;
+  try{
+   last=await readEvent();week=Weekend.clock().week;
+   rows.replaceChildren();
+   const date=new Date(week*86400000).toLocaleDateString('tr-TR',{timeZone:'UTC'});
+   $('weekDate').textContent=date+' · Cumartesi ve pazar · Türkiye saati';
+   status.textContent=last?.week===week?'Seçtiğin haritalar':'Otomatik seçim';
+   Weekend.maps(last,week).forEach(({n,kind,mode},i)=>{
+    const r=document.createElement('div');r.className='weekRow';
+    r.innerHTML='<label>Harita '+(i+1)+'<input type="number" min="1" max="1000" required></label><label>Yakın dövüş<select><option value="normal">Orijinal</option><option value="sword">Kılıçlı</option><option value="axe">Baltalı</option><option value="shield">Kalkanlı</option><option value="spear">Mızraklı</option></select></label><label>Tempo<select><option value="1">Sakin</option><option value="2">Normal</option><option value="3">Zorlu</option></select></label>';
+    const inputs=r.querySelectorAll('input,select');inputs[0].value=n;inputs[1].value=kind;inputs[2].value=mode;rows.append(r)
+   });
+   form.hidden=false;
+  }catch{status.textContent='Etkinlik ayarlarına erişilemedi.'}
+ }
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  const maps=[...rows.children].map(r=>{const [n,k,m]=r.querySelectorAll('input,select');return {n:+n.value,kind:k.value,mode:+m.value}});
+  const next={week,maps,rev:(last?.rev||0)+1};
+  if(Weekend.maps(next,week)!==maps){status.textContent='1–1000 arasında beş farklı bölüm seç.';return}
+  if(Weekend.clock().week!==week)return refresh();
+  if(!DEMO&&!confirm('Seçilen beş harita bu hafta sonu uyumlu cihazlara gönderilsin mi?'))return;
+  $('weekSave').disabled=true;
+  try{await saveEvent(next,last);last=next;status.textContent=DEMO?'Deneme kaydedildi. Oyunu yeniden aç.':'Etkinlik kaydedildi.'}
+  catch{status.textContent='Kaydedilemedi. Sayfayı yenile ve yetkini kontrol et.'}
+  finally{$('weekSave').disabled=false}
+ };
+ $('weekSave').textContent=DEMO?'Denemeyi kaydet':'Hafta sonu için gönder';
+ refresh()
+}
+'use strict';
 const DEMO=false;
 const $=id=>document.getElementById(id);
 const say=(id,s)=>$(id).textContent=s;
@@ -132,6 +180,7 @@ async function connect(){
   const readLocal=()=>JSON.parse(localStorage.getItem(key)||'{}');
   read=async()=>({entry:readLocal(),days:{},err:{example:{one:{m:'YC1|1|'+atlas.rows[0][0]+'|0|1550|617|field|fall|3',p:'iOS',v:'örnek',s:'level',d:'örnek'},two:{m:'YC1|1|'+atlas.rows[0][0]+'|0|3560|440|field|death|3',p:'Android',v:'örnek',s:'level',d:'örnek2'}}}});
   write=async(k,old,next)=>{const state=readLocal();if((state[k]?.current.rev||0)!==(old?.current.rev||0))throw Error('Kayıt değişti.');state[k]=next;localStorage.setItem(key,JSON.stringify(state))};
+  setupEvent(async()=>JSON.parse(localStorage.getItem('weekDemo')||'null'),async v=>localStorage.setItem('weekDemo',JSON.stringify(v)));
   return load(true);
  }
  const sdk='https://www.gstatic.com/firebasejs/12.6.0/';
@@ -175,6 +224,12 @@ const app=initializeApp({apiKey:"AIzaSyBncwCysDadpmbJQWzL52yQW8aZXnCeFts",authDo
  onAuthStateChanged(auth,u=>{
   if(!u){$('app').hidden=true;$('login').hidden=false;loading=true;entry={};return}
   $('logout').hidden=false;load(true);
+  const target=ref(db,base+'cfg/weekendV1');
+  setupEvent(async()=>(await get(target)).val(),async(next,prev)=>{
+   if(!auth.currentUser||!navigator.onLine)throw Error();
+   const tx=await runTransaction(target,v=>(v?.rev||0)===(prev?.rev||0)?next:undefined,{applyLocally:false});
+   if(!tx.committed)throw Error()
+  });
  });
 }
 connect().catch(()=>note('Panel bağlantısı kurulamadı. Sayfayı yeniden aç.'));
