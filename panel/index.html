@@ -154,6 +154,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <div class="kpis" id="k-ad"></div>
   <div class="box"><h2>Günlük reklam</h2><p class="d">Sonuna kadar izlenen ödüllü reklamlar ve gösterilen geçiş reklamları.</p><svg class="chart" id="c-ad"></svg><div class="legend"><span><i style="background:var(--br)"></i>Ödüllü (izlendi)</span><span><i style="background:#8a8378"></i>Geçiş</span></div></div>
   <div class="box"><h2>Ödüllü reklam nerede izleniyor</h2><p class="d">İstek: oyuncu reklam butonuna bastı · İzlendi: sonuna kadar izledi · Olmadı: reklam bulunamadı ya da yarıda kapattı · Reklamsız ödül: reklam yokken paneldeki ayar sayesinde ödül verildi.</p><div class="scroll"><table id="tb-ad"></table></div></div>
+  <div class="box"><h2>Reklamdan sonra oyunda kalıyor mu</h2><p class="d">Reklamdan sonraki 1 dakika içinde oyunu kapatıp 3 dakika içinde dönmeyen "çıktı" sayılır. Geçiş reklamını "reklam çıkmadı" satırıyla karşılaştır: aradaki fark reklamın etkisini gösterir.</p><p class="note" id="adx-y"></p><div class="scroll"><table id="tb-adx"></table></div></div>
+  <div class="box"><h2>Geçiş reklamından sonra çıkılan bölümler</h2><p class="d">Reklam bölümler arasında çıkar. Bölüm, reklamdan hemen önce oynanan bölümdür.</p><div class="scroll"><table id="tb-adl"></table></div></div>
+  <p class="note">Bu iki tablo yalnızca panel açıkken dolar. Reklam oynarken oyunu tamamen kapatanlar geçiş reklamına yazılamaz, çünkü oyun reklamı bittikten sonra sayıyor.</p>
   <p class="note">Reklam gelirini Unity panelinden görürsün; burada oyunun kendi saydığı izlenme sayıları var. İkisi arasında küçük farklar normaldir.</p>
 </section>
 
@@ -269,7 +272,7 @@ const GAMES={yeniceri:{name:'Yeniçeri',gap:45,every:null,banner:false,ios:'http
   sledgesmash:{name:'Sledge Smash',gap:90,every:3,banner:true,ios:'https://apps.apple.com/app/id6818124188',and:'https://play.google.com/store/apps/details?id=com.ququmav.sledgesmash'},
   blockcore:{name:'Block Core',gap:15,every:1,everyLbl:'Kaç oyun sonunda bir geçiş reklamı',banner:true,ios:'https://apps.apple.com/app/id6815804056',and:'https://play.google.com/store/apps/details?id=com.blockcore.app'}};
 const BEST={yeniceri:{k:'kizil',title:'Kızıl Elma rekorları',d:'Oyuncuların ulaştığı en yüksek dalga.',top:'En yüksek dalga',mid:'Ortanca dalga'},blockcore:{k:'endless',title:'Sonsuz mod rekorları',d:'Sonsuz modda ulaşılan en yüksek puan.',top:'En yüksek puan',mid:'Ortanca puan'}};
-const ADN={boon:'Kızıl Elma lütfu',envelope:'Paşa zarfı',revive:'Canlanma',daily:'Günlük hediye',reroll:'Görev değiştirme',potion:'Ücretsiz şerbet',double:'2× altın',dbl:'2× altın',ad:'Bölüm içi (geri al, ipucu, hamle)',result:'Sonuç ekranı (2× altın, devam)',market:'Market',menu:'Menü',levels:'Bölümler',intro:'Bölüm girişi',x:'Diğer',gold2:'Bölüm sonu 2× altın',pw_bomb:'Güç: bomba',pw_rocket:'Güç: roket',pw_laser:'Güç: lazer',pw_move:'Güç: taşıma',pw_shuffle:'Güç: karıştırma',over:'Oyun sonu'};
+const ADN={boon:'Kızıl Elma lütfu',envelope:'Paşa zarfı',revive:'Canlanma',daily:'Günlük hediye',skip:'Bölüm atlama',mehter:'Mehter',reroll:'Görev değiştirme',potion:'Ücretsiz şerbet',double:'2× altın',dbl:'2× altın',ad:'Bölüm içi (geri al, ipucu, hamle)',result:'Sonuç ekranı (2× altın, devam)',market:'Market',menu:'Menü',levels:'Bölümler',intro:'Bölüm girişi',x:'Diğer',gold2:'Bölüm sonu 2× altın',pw_bomb:'Güç: bomba',pw_rocket:'Güç: roket',pw_laser:'Güç: lazer',pw_move:'Güç: taşıma',pw_shuffle:'Güç: karıştırma',over:'Oyun sonu'};
 let G='yeniceri',requestId=0,DATA=null,onRef=null,tab='ov';
 
 // ---------- login ----------
@@ -345,15 +348,15 @@ async function load(){
   try{
     const read=(path,end)=>get(query(ref(db,'g/'+game+'/'+path),orderByKey(),startAt(from),endAt(end)));
     // Follow-up days are used only for retention.
-    const [dayS,devS,errS,cfgS]=await Promise.all([
+    const [dayS,devS,errS,adxS,cfgS]=await Promise.all([
       read('day',shift(to,7)<today?shift(to,7):today),
-      get(ref(db,'g/'+game+'/dev')),read('err',to),
+      get(ref(db,'g/'+game+'/dev')),read('err',to),read('adx',to),
       changeGame?get(ref(db,'g/'+game+'/cfg')):null]);
     if(id!==requestId)return;
     const day=dayS.val()||{},dev=devS.val()||{};
     for(const d in day)for(const key in day[d])if(isTest(key))delete day[d][key];
     for(const key in dev)if(isTest(key))delete dev[key];
-    DATA={game,days,day,dev,label,err:errS.val()||{},cfg:changeGame?cfgS.val()||{}:DATA.cfg};
+    DATA={game,days,day,dev,label,err:errS.val()||{},adx:adxS.val()||{},cfg:changeGame?cfgS.val()||{}:DATA.cfg};
     document.querySelector('main').classList.remove('busy');
     render();
     if(changeGame)fillCfg();
@@ -378,8 +381,9 @@ async function rekorBak(g){const n=say(g),p=RK.pk[g],gun=dstr(new Date());if(!n|
   try{await runTransaction(ref(db,'g/'+g+'/peak'),v=>{v=v||{};const t=Date.now();let x=false;if(!v.all||n>v.all.n){v.all={n,t};x=true;}v.d=v.d||{};if(!v.d[gun]||n>v.d[gun].n){v.d[gun]={n,t};x=true;}return x?v:undefined;});}catch(e){console.error('rekor',e);}}
 function rekorKur(ac){RK.un.forEach(f=>f());RK.un=[];clearInterval(RK.iv);RK.on={};RK.pk={};if(!ac)return;
   for(const g in GAMES){RK.un.push(onValue(ref(db,'g/'+g+'/peak'),s=>{RK.pk[g]=s.val();if(g===G)rekorYaz();rekorBak(g);},e=>console.error('rekor',e)));
-    RK.un.push(onValue(ref(db,'g/'+g+'/on'),s=>{RK.on[g]=s.val();rekorBak(g);},e=>console.error('rekor',e)));}
-  RK.iv=setInterval(()=>{for(const g in GAMES)rekorBak(g);rekorYaz();},30000);}
+    RK.un.push(onValue(ref(db,'g/'+g+'/on'),s=>{RK.on[g]=s.val();rekorBak(g);if(g===G)blmIzle(canliId());},e=>console.error('rekor',e)));}
+  RK.un.push(onValue(ref(db,'.info/connected'),s=>{BAGLI=!!s.val();if(!BAGLI)BLM.bek=[];}));RK.un.push(onValue(ref(db,'.info/serverTimeOffset'),s=>{SAAT=+s.val()||0;}));
+  RK.iv=setInterval(()=>{for(const g in GAMES)rekorBak(g);rekorYaz();blmIzle(canliId());adxTik();},20000);}
 // ---------- canlı oyuncunun bölümü ----------
 // Oyun her bölüm başlatma/kazanma/kaybetmeyi günlük kaydında dakikada bir gönderir. İki kayıt arasında sayısı artan bölüm,
 // oyuncunun o an oynadığı bölümdür. Henüz fark yoksa o gün ulaştığı en ileri bölüm gösterilir.
@@ -387,18 +391,46 @@ let BLM={g:'',d:'',c:{}},CANLI=[];
 const blmOku=lv=>{const o={};if(G==='yeniceri'){const r=YCAyar.istatistik(lv||{});for(const k in r)o[k]=r[k];if(lv&&lv.kizil)o.kizil=lv.kizil;}else for(const k in lv||{})if(lv[k])o[k]=lv[k];return o;};
 const blmIleri=o=>{let m=0;for(const k in o)if(+k>m&&(o[k].s|0)+(o[k].w|0)+(o[k].l|0)>0)m=+k;return m||Object.keys(o)[0]||null;};
 const blmAd=k=>k==null?'—':k==='kizil'?'Kızıl Elma':k==='endless'?'Sonsuz mod':G==='yeniceri'?YC.ad(+k):'Bölüm '+k;
-function blmTemizle(){for(const k in BLM.c)BLM.c[k].un&&BLM.c[k].un();BLM={g:G,d:dstr(new Date()),c:{}};}
-function blmIzle(ids){if(BLM.g!==G||BLM.d!==dstr(new Date()))blmTemizle();const B=BLM;
-  for(const k in B.c)if(B.c[k].un&&!ids.includes(k)){B.c[k].un();B.c[k].un=null;}
-  for(const id of ids){const c=B.c[id]||(B.c[id]={son:null,cur:null});if(c.un)continue;
-    c.un=onValue(ref(db,'g/'+B.g+'/day/'+B.d+'/'+id+'/lv'),s=>{if(BLM!==B)return;const o=blmOku(s.val());
-      if(c.son){let yeni=null,biten=null;for(const k in o){const e=c.son[k]||{};if((o[k].s|0)>(e.s|0))yeni=yeni==null||+k>+yeni?k:yeni;else if((o[k].w|0)>(e.w|0)||(o[k].l|0)>(e.l|0))biten=k;}if(yeni??biten)c.cur=yeni??biten;}
-      c.son=o;if(c.cur==null)c.cur=blmIleri(o);
+function blmTemizle(){for(const k in BLM.c)BLM.c[k].un&&BLM.c[k].un();BLM={g:G,d:dstr(new Date()),c:{},bek:[]};}
+// ---------- reklamdan sonra oyunda kalıyor mu ----------
+// Reklam (ya da reklamsız bölüm sonu) kaydı gelince oyuncu 4 dakika izlenir: en az 55 sn sonra hâlâ sinyal varsa "devam", yoksa "çıktı".
+// Sonuç g/<oyun>/adx/<gün>/<cihaz_olay_sıra> altına yazılır; anahtar sabit olduğu için iki panel açıkken iki kez sayılmaz.
+let SAAT=0,BAGLI=false,SONTIK=Date.now();const simdi=()=>Date.now()+SAAT;
+const adOku=ad=>{const o={};for(const k in ad||{}){const a=ad[k]||{},n=k.startsWith('rw_')?(a.c|0):(a.s|0);if(n)o[k]=n;}return o;};
+function adxEkle(B,id,c,k,n,lv,t){if(B.g==='yeniceri'||GAMES[B.g])B.bek.push({id,k,n,lv,t});}
+function adxFark(B,id,c,lv,ad,t){const es=c.sonAd;let rek=false;
+  for(const k in ad)if(ad[k]>(es[k]|0)){rek=true;c.rek=k;adxEkle(B,id,c,k,ad[k],c.cur,t);if(k.startsWith('it_'))B.bek=B.bek.filter(e=>!(e.id===id&&e.k==='win'&&t-e.t<75000));}
+  if(rek)return;let w=null,l=null;for(const k in lv){const e=c.son[k]||{};if((lv[k].l|0)>(e.l|0))l=k;else if((lv[k].w|0)>(e.w|0))w=k;}
+  if(l!=null)adxEkle(B,id,c,'lose',l+'-'+(lv[l].l|0),l,t);else if(w!=null)adxEkle(B,id,c,'win',w+'-'+(lv[w].w|0),w,t);}
+async function adxTik(){const B=BLM,ara=Date.now()-SONTIK;SONTIK=Date.now();if(!B.bek)return;if(!BAGLI||ara>150000){B.bek=[];return;}
+  const n=simdi(),kal=[],yaz=[];for(const e of B.bek){const c=B.c[e.id];if(c&&c.sig>=e.t+55000)yaz.push([e,0]);else if(n>e.t+240000)yaz.push([e,1]);else kal.push(e);}B.bek=kal;
+  for(const [e,x] of yaz){const c=B.c[e.id]||{},v={k:e.k,x,lv:e.lv==null?'':String(e.lv),p:c.p||'',v:c.v||'',t:e.t},key=(e.id+'_'+e.k+'_'+e.n).replace(/[.#$\/\[\]]/g,'-');
+    try{await set(ref(db,'g/'+B.g+'/adx/'+B.d+'/'+key),v);if(DATA&&DATA.game===B.g&&DATA.days.includes(B.d)){(DATA.adx[B.d]||(DATA.adx[B.d]={}))[key]=v;adxCiz();}}catch(err){console.error('reklam takibi',err);}}}
+function adxCiz(){if(!DATA||!DATA.adx)return;const T={},LV={},ek=(o,k,e)=>{const q=o[k]||(o[k]={n:0,x:0});q.n++;q.x+=e.x?1:0;};
+  for(const d of DATA.days)for(const [key,e] of Object.entries(DATA.adx[d]||{})){if(!e||!e.k||isTest(key))continue;ek(T,e.k,e);if(e.k.startsWith('it_')){ek(T,'~it',e);if(e.lv)ek(LV,e.lv,e);}else if(e.k.startsWith('rw_'))ek(T,'~rw',e);}
+  const bas='<tr><th>Ne oldu</th><th class="n">Ölçülen</th><th class="n">Devam etti</th><th class="n">Oyundan çıktı</th><th class="n">Çıkma oranı</th></tr>',sat=(ad,q,kal)=>q?`<tr><td>${kal?'<b>'+esc(ad)+'</b>':esc(ad)}</td><td class="n">${nf(q.n)}</td><td class="n">${nf(q.n-q.x)}</td><td class="n">${nf(q.x)}</td><td class="n">${kal?'<b>':''}${pct(q.x,q.n)}${kal?'</b>':''}</td></tr>`:'';
+  const it=T['~it'],w=T.win,rw=Object.entries(T).filter(([k])=>k.startsWith('rw_')).sort((a,b)=>b[1].n-a[1].n);
+  $('tb-adx').innerHTML=Object.keys(T).length?bas+sat('Geçiş reklamı gördü',it,true)+sat('Bölümü kazandı, reklam çıkmadı',w,true)+sat('Kaybetti, reklam izlemedi',T.lose)+sat('Ödüllü reklam izledi (toplam)',T['~rw'],true)+rw.map(([k,q])=>sat('Ödüllü: '+(ADN[k.slice(3)]||k.slice(3)),q)).join(''):'<tr><td class="empty">Henüz ölçüm yok. Panel açık kaldıkça dolar; ilk sonuçlar reklamdan 1–4 dakika sonra gelir.</td></tr>';
+  const l=Object.entries(LV).sort((a,b)=>b[1].x-a[1].x||b[1].n-a[1].n).slice(0,12);$('tb-adl').innerHTML=l.length?bas.replace('Ne oldu','Bölüm')+l.map(([k,q])=>sat(blmAd(k),q)).join(''):'<tr><td class="empty">Henüz veri yok.</td></tr>';
+  let y='';if(!it||!w||it.n<50||w.n<50)y='Karar vermek için henüz erken: geçiş reklamı '+nf(it?it.n:0)+'/50, reklamsız bölüm sonu '+nf(w?w.n:0)+'/50 ölçüm.';
+  else{const a=it.x/it.n,b=w.x/w.n,h=1.96*Math.sqrt(a*(1-a)/it.n+b*(1-b)/w.n),f=Math.round(Math.abs(a-b)*100);y=Math.abs(a-b)<=h?'Geçiş reklamından sonra çıkma, reklamsız bölüm sonundan belirgin farklı değil.':a>b?'Geçiş reklamından sonra oyundan çıkma '+f+' puan daha fazla. Reklam sıklığını azaltmayı dene.':'Geçiş reklamından sonra çıkma '+f+' puan daha az; reklam oyuncu kaçırıyor görünmüyor.';}
+  $('adx-y').textContent=y;}
+function blmIzle(ids){if(BLM.g!==G||BLM.d!==dstr(new Date())||!BLM.bek)blmTemizle();const B=BLM,hep=RK.on[B.g]||{};
+  for(const id of ids){const c=B.c[id]||(B.c[id]={son:null,cur:null,sig:0,sonAd:{},rek:null}),o=hep[id];if(o){c.sig=Math.max(c.sig,o.t||0);c.p=o.p;c.v=o.v;}if(c.un)continue;
+    c.un=onValue(ref(db,'g/'+B.g+'/day/'+B.d+'/'+id),s=>{if(BLM!==B)return;const R=s.val()||{},o=blmOku(R.lv),ad=adOku(R.ad),t=R.t||simdi();c.sig=Math.max(c.sig,R.t||0);
+      if(c.son){let yeni=null,biten=null;for(const k in o){const e=c.son[k]||{};if((o[k].s|0)>(e.s|0))yeni=yeni==null||+k>+yeni?k:yeni;else if((o[k].w|0)>(e.w|0)||(o[k].l|0)>(e.l|0))biten=k;}
+        adxFark(B,id,c,o,ad,t);if(yeni??biten)c.cur=yeni??biten;}
+      c.son=o;c.sonAd=ad;if(c.cur==null)c.cur=blmIleri(o);
       if(c.cur==null&&DATA&&DATA.game===B.g)for(const g of Object.keys(DATA.day).sort().reverse()){const r=DATA.day[g][id];if(r&&r.lv&&(c.cur=blmIleri(blmOku(r.lv)))!=null)break;}
-      canliYaz();},e=>console.error('bölüm',e));}}
+      canliYaz();},e=>console.error('bölüm',e));}
+  for(const k in B.c)if(B.c[k].un&&!ids.includes(k)&&simdi()-B.c[k].sig>300000){B.c[k].un();B.c[k].un=null;}}
+const canliId=()=>Object.entries(RK.on[G]||{}).filter(([k,o])=>!isTest(k)&&o&&o.t>simdi()-150000).map(x=>x[0]);
+const rekAd=k=>k.startsWith('it_')?'Geçiş':(ADN[k.slice(3)]||k.slice(3));
+const rekOzet=c=>{if(!c||!c.sonAd)return'—';const a=c.sonAd,it=Object.keys(a).filter(k=>k.startsWith('it_')).reduce((t,k)=>t+a[k],0),rw=Object.entries(a).filter(([k])=>k.startsWith('rw_')).sort((x,y)=>y[1]-x[1]);
+  const p=rw.map(([k,n])=>esc(rekAd(k))+(n>1?' ×'+n:''));if(it)p.push('Geçiş'+(it>1?' ×'+it:''));return p.length?(c.rek?'<b>son: '+esc(rekAd(c.rek))+'</b><br>':'')+p.join(', '):'<span style="color:var(--mut)">izlemedi</span>';};
 function canliYaz(){const now=Date.now(),L=CANLI;
-  $('tb-on').innerHTML=L.length?'<tr><th>Cihaz</th><th>Platform</th><th>Sürüm</th><th>Ekran</th><th>Bölüm</th><th class="n">Son sinyal</th></tr>'+L.map(([id,o])=>{const c=BLM.c[id],ic=/^(play|null|win|lose|pausem|pause|result|revive|)$/.test(String(o.s??'')),a=esc(blmAd(c?c.cur:null));
-    return`<tr><td>${esc(id.slice(0,6))}…</td><td><span class="pill ${esc(o.p)}">${esc(o.p)}</span></td><td>${esc(o.v)}</td><td>${esc(scn(o.s))}</td><td>${!c||c.cur==null?'—':ic?'<b>'+a+'</b>':'<span style="color:var(--mut)">son: '+a+'</span>'}</td><td class="n">${Math.max(0,Math.round((now-o.t)/1000))} sn önce</td></tr>`;}).join(''):'<tr><td class="empty">Şu an oynayan yok.</td></tr>';}
+  $('tb-on').innerHTML=L.length?'<tr><th>Cihaz</th><th>Platform</th><th>Sürüm</th><th>Ekran</th><th>Bölüm</th><th>Bugün izlediği reklam</th><th class="n">Son sinyal</th></tr>'+L.map(([id,o])=>{const c=BLM.c[id],ic=/^(play|null|win|lose|pausem|pause|result|revive|)$/.test(String(o.s??'')),a=esc(blmAd(c?c.cur:null));
+    return`<tr><td>${esc(id.slice(0,6))}…</td><td><span class="pill ${esc(o.p)}">${esc(o.p)}</span></td><td>${esc(o.v)}</td><td>${esc(scn(o.s))}</td><td>${!c||c.cur==null?'—':ic?'<b>'+a+'</b>':'<span style="color:var(--mut)">son: '+a+'</span>'}</td><td style="white-space:normal;min-width:130px">${rekOzet(c)}</td><td class="n">${Math.max(0,Math.round((now-o.t)/1000))} sn önce</td></tr>`;}).join(''):'<tr><td class="empty">Şu an oynayan yok.</td></tr>';}
 function live(){const id=requestId;if(onRef)onRef();onRef=onValue(ref(db,'g/'+G+'/on'),s=>{if(id!==requestId)return;const v=s.val()||{},now=Date.now();
   CANLI=Object.entries(v).filter(([id,o])=>!isTest(id)&&o&&o.t>now-150000).sort((a,b)=>b[1].t-a[1].t);
   const k=$('kon');if(k)k.textContent=nf(CANLI.length);blmIzle(CANLI.map(x=>x[0]));canliYaz();});}
@@ -473,6 +505,7 @@ function render(){
   $('k-ad').innerHTML=kpi('Ödüllü reklam isteği',nf(rwS),'butona basma')+kpi('Sonuna kadar izlenen',nf(rwC),pct(rwC,rwS)+' tamamlama')+kpi('Geçiş reklamı',nf(itS),'gösterim')+kpi('Reklamsız verilen ödül',nf(free),'reklam bulunamadığında')+kpi('Oyuncu başı reklam',(dauAvg?((rwC+itS)/days.length/dauAvg):0).toFixed(1),'günlük ortalama');
   bars('c-ad',days,[adDay.map(x=>x[0]),adDay.map(x=>x[1])],['var(--br)','#8a8378']);
   const P=Object.entries(plc).sort((a,b)=>b[1].s-a[1].s);
+  adxCiz();
   $('tb-ad').innerHTML=P.length?'<tr><th>Yer</th><th class="n">İstek</th><th class="n">İzlendi</th><th class="n">Olmadı</th><th class="n">Reklamsız ödül</th><th class="n">Tamamlama</th></tr>'+P.map(([k,o])=>`<tr><td>${esc(ADN[k]||k)}</td><td class="n">${nf(o.s)}</td><td class="n">${nf(o.c)}</td><td class="n">${nf(o.f)}</td><td class="n">${nf(o.free)}</td><td class="n">${pct(o.c,o.s)}</td></tr>`).join(''):'<tr><td class="empty">Henüz veri yok.</td></tr>';
   // errors
   const E={};for(const d of days)for(const e of Object.values(D.err[d]||{})){if(isTest(e.d||''))continue;const k=e.m+'|'+e.s+':'+e.ln;const o=E[k]||(E[k]={m:e.m,s:e.s,ln:e.ln,n:0,v:new Set(),p:new Set(),t:0});o.n++;o.v.add(e.v);o.p.add(e.p);o.t=Math.max(o.t,e.t||0);}
@@ -527,7 +560,7 @@ $('s-up').onclick=()=>{const i=$('u-ios').value.trim(),a=$('u-and').value.trim()
   W('update',{min:{ios:i,android:a},force:$('u-force').checked,url:{ios:ui,android:ua}},'ok-up');};
 $('x-up').onclick=()=>{$('u-ios').value='';$('u-and').value='';$('u-force').checked=false;W('update',{min:{ios:'',android:''},force:false,url:{ios:$('u-uios').value.trim(),android:$('u-uand').value.trim()}},'ok-up');};
 $('clean').onclick=async()=>{if(!confirmBox())return;$('clean').disabled=true;try{const d120=daysBack(121)[0],d30=daysBack(31)[0];let n=0;
-  for(const [p,lim] of [['day',d120],['err',d30]]){const s=await get(query(ref(db,'g/'+G+'/'+p),orderByKey(),endAt(lim)));const u={};s.forEach(c=>{if(c.key<lim){u[c.key]=null;n++;}});if(Object.keys(u).length)await update(ref(db,'g/'+G+'/'+p),u);}
+  for(const [p,lim] of [['day',d120],['adx',d120],['err',d30]]){const s=await get(query(ref(db,'g/'+G+'/'+p),orderByKey(),endAt(lim)));const u={};s.forEach(c=>{if(c.key<lim){u[c.key]=null;n++;}});if(Object.keys(u).length)await update(ref(db,'g/'+G+'/'+p),u);}
   const sOn=await get(ref(db,'g/'+G+'/on'));const uo={};sOn.forEach(c=>{const v=c.val();if(!v||v.t<Date.now()-864e5)uo[c.key]=null;});if(Object.keys(uo).length)await update(ref(db,'g/'+G+'/on'),uo);
   ok('ok-clean',n+' günlük kayıt silindi ✓');}catch(e){alert('Silinemedi: '+(e.message||e));}$('clean').disabled=false;};
 let armed=0;function confirmBox(){if(Date.now()-armed<5000)return true;armed=Date.now();ok('ok-clean','Emin misin? Onay için 5 saniye içinde tekrar bas.');return false;}
@@ -557,6 +590,7 @@ main{padding:12px 10px calc(40px + env(safe-area-inset-bottom))}
 .chart{height:160px}
 .row{grid-template-columns:minmax(0,6.5em) minmax(0,1fr) auto;gap:8px;font-size:13px}
 table{font-size:13px}th,td{padding:7px 6px}th{font-size:11px}
+#tb-adx th,#tb-adl th,#tb-adx td:first-child,#tb-adl td:first-child{white-space:normal}#tb-adx th:nth-child(3),#tb-adx td:nth-child(3),#tb-adl th:nth-child(3),#tb-adl td:nth-child(3){display:none}
 #tb-er td:first-child,#tb-on td:first-child{white-space:normal;max-width:14em;word-break:break-word}
 .scroll{margin:0 -12px;padding:0 12px}
 .f2{grid-template-columns:1fr}
