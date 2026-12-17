@@ -102,4 +102,4 @@ function YCAyar(root,{oku,degistir}){
  return{ac,veri(st,et){ST=st;STL=et;if(S&&!root.contains(document.activeElement))ciz();else if(S&&document.activeElement?.tagName!=='INPUT')ciz();},ad,kirli:()=>degisenler().length};
 }
 // Oyunun gönderdiği bölüm sayaçları: yeni sürüm "g<1..1000>" ile yazar (doğru ada). Eski sürüm kazanma/kaybetmeyi ada ayırmadan 1-50 diye yazıyordu; yalnız 1. ada için yaklaşık kullanılır.
-YCAyar.istatistik=raw=>{const o={};for(let i=1;i<=1000;i++){const g=raw['g'+i];if(g){o[i]={s:g.s|0,w:g.w|0,l:g.l|0};continue;}const e=raw[i],k=i<=50?(i%10?e:raw[100+i/10]):null;if(i<=50&&(e||k))o[i]={s:(e&&e.s)|0,w:(k&&k.w)|0,l:(k&&k.l)|0,eski:1};else if(e&&e.s)o[i]={s:e.s|0,w:null,l:null};}return o;};
+YCAyar.istatistik=raw=>{const o={};for(let i=1;i<=1000;i++){const g=raw['g'+i];if(g){o[i]={s:g.s|0,w:g.w|0,l:g.l|0};continue;}const e=raw[i],k=i<=50?(i%10?e:raw[100+i/10]):null;if(i<=50&&(e||k))o[i]={s:((e&&e.s)|0)+(i%10?0:(k&&k.s)|0),w:(k&&k.w)|0,l:(k&&k.l)|0,eski:1};else if(e&&e.s&&!(i>100&&i<106))o[i]={s:e.s|0,w:null,l:null};}return o;};
