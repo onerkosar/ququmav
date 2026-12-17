@@ -152,7 +152,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 <section id="t-ad" class="hidden">
   <div class="kpis" id="k-ad"></div>
   <div class="box"><h2>Günlük reklam</h2><p class="d">Sonuna kadar izlenen ödüllü reklamlar ve gösterilen geçiş reklamları.</p><svg class="chart" id="c-ad"></svg><div class="legend"><span><i style="background:var(--br)"></i>Ödüllü (izlendi)</span><span><i style="background:#8a8378"></i>Geçiş</span></div></div>
-  <div class="box"><h2>Ödüllü reklam nerede izleniyor</h2><p class="d">İstek: oyuncu reklam butonuna bastı · İzlendi: sonuna kadar izledi · Olmadı: reklam bulunamadı ya da yarıda kapattı · Reklamsız ödül: reklam yokken paneldeki ayar sayesinde ödül verildi.</p><div class="scroll"><table id="tb-ad"></table></div></div>
+  <div class="box"><h2>Ödüllü reklam nerede izleniyor</h2><p class="d">İstek: oyuncu reklam butonuna bastı · İzlendi: sonuna kadar izledi · Olmadı: reklam bulunamadı ya da yarıda kapattı (nedeni 1.1.4 sürümünden itibaren yazar) · Reklamsız ödül: reklam yokken paneldeki ayar sayesinde ödül verildi.</p><div class="scroll"><table id="tb-ad"></table></div></div>
   <div class="box"><h2>Reklamdan sonra oyunda kalıyor mu</h2><p class="d">Reklamdan sonraki 1 dakika içinde oyunu kapatıp 3 dakika içinde dönmeyen "çıktı" sayılır. Geçiş reklamını "reklam çıkmadı" satırıyla karşılaştır: aradaki fark reklamın etkisini gösterir.</p><p class="note" id="adx-y"></p><div class="scroll"><table id="tb-adx"></table></div></div>
   <div class="box"><h2>Geçiş reklamından sonra çıkılan bölümler</h2><p class="d">Reklam bölümler arasında çıkar. Bölüm, reklamdan hemen önce oynanan bölümdür.</p><div class="scroll"><table id="tb-adl"></table></div></div>
   <p class="note">Bu iki tablo yalnızca panel açıkken dolar. Reklam oynarken oyunu tamamen kapatanlar geçiş reklamına yazılamaz, çünkü oyun reklamı bittikten sonra sayıyor.</p>
@@ -455,7 +455,7 @@ function render(){
     (hasToday?' · Bugünün verileri gün içinde değişir. Canlı sayaç anlıktır.':' · Tamamlanmış günler');
   $('online').classList.toggle('hidden',!hasToday);
   // ads
-  let rwC=0,rwS=0,itS=0,free=0;const plc={},adDay=days.map(d=>{let r=0,i=0;for(const x of Object.values(D.day[d]||{}))for(const k in x.ad||{}){const a=x.ad[k];if(k.startsWith('rw_')){r+=a.c|0;rwC+=a.c|0;rwS+=a.s|0;free+=a.free|0;const p=k.slice(3);const P=plc[p]||(plc[p]={s:0,c:0,f:0,free:0});P.s+=a.s|0;P.c+=a.c|0;P.f+=a.f|0;P.free+=a.free|0;}else if(k.startsWith('it_')){i+=a.s|0;itS+=a.s|0;}}return[r,i];});
+  let rwC=0,rwS=0,itS=0,free=0;const plc={},adDay=days.map(d=>{let r=0,i=0;for(const x of Object.values(D.day[d]||{}))for(const k in x.ad||{}){const a=x.ad[k];if(k.startsWith('rw_')){r+=a.c|0;rwC+=a.c|0;rwS+=a.s|0;free+=a.free|0;const p=k.slice(3);const P=plc[p]||(plc[p]={s:0,c:0,f:0,free:0,n:0,i:0,k:0,v:0});for(const q of['n','i','k','v'])P[q]+=a[q]|0;P.s+=a.s|0;P.c+=a.c|0;P.f+=a.f|0;P.free+=a.free|0;}else if(k.startsWith('it_')){i+=a.s|0;itS+=a.s|0;}}return[r,i];});
   $('k-ov').innerHTML=(hasToday?kpi('<span class="live"></span>Şu an oynayan','<i id="kon" style="font-style:normal">…</i>','canlı',true):'')+kpi('Aynı anda en fazla','<i id="krk" style="font-style:normal">…</i>','rekor')+
     kpi('Aktif oyuncu',nf(act.size),'farklı cihaz',!hasToday)+kpi('Yeni oyuncu',nf(fresh.size),'ilk kez açan')+
     (days.length>1?kpi('Günlük ortalama',nf(Math.round(dauAvg)),'aktif cihaz'):'')+
@@ -505,7 +505,7 @@ function render(){
   bars('c-ad',days,[adDay.map(x=>x[0]),adDay.map(x=>x[1])],['var(--br)','#8a8378']);
   const P=Object.entries(plc).sort((a,b)=>b[1].s-a[1].s);
   adxCiz();
-  $('tb-ad').innerHTML=P.length?'<tr><th>Yer</th><th class="n">İstek</th><th class="n">İzlendi</th><th class="n">Olmadı</th><th class="n">Reklamsız ödül</th><th class="n">Tamamlama</th></tr>'+P.map(([k,o])=>`<tr><td>${esc(ADN[k]||k)}</td><td class="n">${nf(o.s)}</td><td class="n">${nf(o.c)}</td><td class="n">${nf(o.f)}</td><td class="n">${nf(o.free)}</td><td class="n">${pct(o.c,o.s)}</td></tr>`).join(''):'<tr><td class="empty">Henüz veri yok.</td></tr>';
+  $('tb-ad').innerHTML=P.length?'<tr><th>Yer</th><th class="n">İstek</th><th class="n">İzlendi</th><th class="n">Olmadı</th><th>Neden olmadı</th><th class="n">Reklamsız ödül</th><th class="n">Tamamlama</th></tr>'+P.map(([k,o])=>`<tr><td>${esc(ADN[k]||k)}</td><td class="n">${nf(o.s)}</td><td class="n">${nf(o.c)}</td><td class="n">${nf(o.f)}</td><td>${[['n','bulunamadı'],['i','internet yok'],['k','yarıda kapattı'],['v','ararken vazgeçti']].filter(q=>o[q[0]]).map(q=>nf(o[q[0]])+' '+q[1]).join(', ')||'—'}</td><td class="n">${nf(o.free)}</td><td class="n">${pct(o.c,o.s)}</td></tr>`).join(''):'<tr><td class="empty">Henüz veri yok.</td></tr>';
   // errors
   const E={};for(const d of days)for(const e of Object.values(D.err[d]||{})){if(isTest(e.d||''))continue;const k=e.m+'|'+e.s+':'+e.ln;const o=E[k]||(E[k]={m:e.m,s:e.s,ln:e.ln,n:0,v:new Set(),p:new Set(),t:0});o.n++;o.v.add(e.v);o.p.add(e.p);o.t=Math.max(o.t,e.t||0);}
   const EL=Object.values(E).sort((a,b)=>b.n-a.n);
