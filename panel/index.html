@@ -65,7 +65,7 @@ main{max-width:1240px;margin:auto;padding:18px 16px 60px}
   <button class="out" id="logout">Çıkış</button>
 </div></header>
 <div class="tabwrap"><nav class="tabs" id="tabs">
-  <button data-t="ov" class="on"><span class="tl">Genel bakış</span><span class="ts">Genel</span></button><button data-t="pl"><span class="tl">Oyuncular</span><span class="ts">Oyuncu</span></button><button data-t="lv"><span class="tl">Bölümler</span><span class="ts">Bölüm</span></button><button data-t="ad"><span class="tl">Reklamlar</span><span class="ts">Reklam</span></button><button data-t="er"><span class="tl">Hatalar</span><span class="ts">Hata</span></button><button data-t="bl" id="tab-bl"><span class="tl">Güç, bakım ve fiyatlar</span><span class="ts">Güç</span></button><button data-t="cf"><span class="tl">Ayarlar ve duyurular</span><span class="ts">Ayarlar</span></button><button data-t="st"><span class="tl">Mağaza verileri</span><span class="ts">Mağaza</span></button>
+  <button data-t="ov" class="on"><span class="tl">Genel bakış</span><span class="ts">Genel</span></button><button data-t="pl"><span class="tl">Oyuncular</span><span class="ts">Oyuncu</span></button><button data-t="sv"><span class="tl">Sürümler</span><span class="ts">Sürüm</span></button><button data-t="lv"><span class="tl">Bölümler</span><span class="ts">Bölüm</span></button><button data-t="ad"><span class="tl">Reklamlar</span><span class="ts">Reklam</span></button><button data-t="er"><span class="tl">Hatalar</span><span class="ts">Hata</span></button><button data-t="bl" id="tab-bl"><span class="tl">Güç, bakım ve fiyatlar</span><span class="ts">Güç</span></button><button data-t="cf"><span class="tl">Ayarlar ve duyurular</span><span class="ts">Ayarlar</span></button><button data-t="st"><span class="tl">Mağaza verileri</span><span class="ts">Mağaza</span></button>
 </nav></div>
 <main>
 <style>
@@ -130,18 +130,23 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 </section>
 
 <section id="t-pl" class="hidden">
-  <div class="box"><h2><span class="live" style="background:var(--br)"></span>Güncelleme takibi (bugün, canlı)</h2><p class="d">Güncelleme uyarısı işe yarıyor mu? Uyarıyı gören: bugün oyunda "Yeni sürüm hazır" penceresi çıkan kişi. Güncelleyen: dünden ya da bugün sabahtan beri eski sürümde olup şimdi yeni sürümle oynayan kişi. Oyuncular dakikada bir sinyal gönderir; sayfa kendiliğinden yenilenir.</p><div class="kpis" id="k-gt"></div><div class="scroll"><table id="tb-gt"></table></div></div>
   <div class="box" id="online"><h2><span class="live" style="background:var(--br)"></span>Şu an oynayanlar</h2><p class="d">Son 2,5 dakikada oyundan sinyal gelen cihazlar. Kendiliğinden güncellenir. Bölüm bilgisi oyundan dakikada bir gelir; panel yeni açıldığında oyuncunun bugün ulaştığı en ileri bölüm görünür.</p><div class="scroll"><table id="tb-on"></table></div></div>
   <div class="kpis" id="k-pl"></div>
   <div class="grid2">
-    <div class="box"><h2>Sürümler</h2><p class="d">Seçilen dönemde her cihazın son görülen oyun sürümü.</p><div class="rows" id="r-ver"></div></div>
     <div class="box"><h2>Diller</h2><p class="d">Telefonun dil ayarı (ülke değil).</p><div class="rows" id="r-lang"></div></div>
   </div>
-  <div class="box"><h2>Sürümler ve güncelleme</h2><p class="d">Oyuncu: seçilen dönemde oynayan kişi, en son hangi sürümde oynadıysa o satırda sayılır (bir kişi bir kez sayılır). Güncelleyen: dönem içinde eski bir sürümde oynayıp sonra bu sürüme geçen kişi. Yeni gelen: oyunu bu sürümle ilk kez açan kişi.</p><div class="kpis" id="k-ver"></div><div class="scroll"><table id="tb-ver"></table></div></div>
   <div class="grid2">
     <div class="box"><h2>İşletim sistemi</h2><p class="d">Dönemde aktif cihazların bilinen son iOS veya Android sürümü.</p><div class="rows" id="r-os"></div></div>
     <div class="box"><h2>Oturumlar</h2><p class="d">Seçili aralıkta.</p><div class="rows" id="r-ses"></div></div>
   </div>
+</section>
+
+<section id="t-sv" class="hidden">
+  <div class="box"><h2><span class="live" style="background:var(--br)"></span>Güncelleme takibi (bugün, canlı)</h2><p class="d">Güncelleme uyarısı işe yarıyor mu? Uyarıyı gören: bugün oyunda "Yeni sürüm hazır" penceresi çıkan kişi. Güncelleyen: dünden ya da bugün sabahtan beri eski sürümde olup şimdi yeni sürümle oynayan kişi. Oyuncular dakikada bir sinyal gönderir; sayfa kendiliğinden yenilenir.</p><div class="kpis" id="k-gt"></div><div class="scroll"><table id="tb-gt"></table></div></div>
+  <div class="box"><h2>Sürümler ve güncelleme</h2><p class="d">Oyuncu: seçilen dönemde oynayan kişi, en son hangi sürümde oynadıysa o satırda sayılır (bir kişi bir kez sayılır). Güncelleyen: dönem içinde eski bir sürümde oynayıp sonra bu sürüme geçen kişi. Yeni gelen: oyunu bu sürümle ilk kez açan kişi.</p><div class="kpis" id="k-ver"></div><div class="scroll"><table id="tb-ver"></table></div></div>
+  <div class="box"><h2>Reklam çıkıyor mu: sürüm ve cihaza göre</h2><p class="d">Ödüllü reklam butonuna basanlar Android/iPhone, oyun sürümü ve telefonun işletim sistemi sürümüne göre ayrılmıştır. Çıkmadı: reklam bulunamadı, internet yoktu ya da yarıda kapattı (nedenler 1.1.4 ve sonrasında yazar). %30'un üstü kırmızı. Telefon modeli kaydedilmiyor.</p>
+   <h3 class="sub">Oyun sürümüne göre</h3><div class="scroll"><table id="tb-adv"></table></div>
+   <h3 class="sub">Telefonun işletim sistemine göre</h3><div class="scroll"><table id="tb-ado"></table></div></div>
 </section>
 
 <section id="t-lv" class="hidden">
@@ -155,9 +160,6 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <div class="kpis" id="k-ad"></div>
   <div class="box"><h2>Günlük reklam</h2><p class="d">Sonuna kadar izlenen ödüllü reklamlar ve gösterilen geçiş reklamları.</p><svg class="chart" id="c-ad"></svg><div class="legend"><span><i style="background:var(--br)"></i>Ödüllü (izlendi)</span><span><i style="background:#8a8378"></i>Geçiş</span></div></div>
   <div class="box"><h2>Ödüllü reklam nerede izleniyor</h2><p class="d">İstek: oyuncu reklam butonuna bastı · İzlendi: sonuna kadar izledi · Olmadı: reklam bulunamadı ya da yarıda kapattı (nedeni 1.1.4 sürümünden itibaren yazar) · Reklamsız ödül: reklam yokken paneldeki ayar sayesinde ödül verildi.</p><div class="scroll"><table id="tb-ad"></table></div></div>
-  <div class="box"><h2>Reklam çıkıyor mu: sürüm ve cihaza göre</h2><p class="d">Ödüllü reklam butonuna basanlar Android/iPhone, oyun sürümü ve telefonun işletim sistemi sürümüne göre ayrılmıştır. Çıkmadı: reklam bulunamadı, internet yoktu ya da yarıda kapattı (nedenler 1.1.4 ve sonrasında yazar). %30'un üstü kırmızı. Telefon modeli kaydedilmiyor.</p>
-   <h3 class="sub">Oyun sürümüne göre</h3><div class="scroll"><table id="tb-adv"></table></div>
-   <h3 class="sub">Telefonun işletim sistemine göre</h3><div class="scroll"><table id="tb-ado"></table></div></div>
   <div class="box"><h2>Reklamdan sonra oyunda kalıyor mu</h2><p class="d">Reklamdan sonraki 1 dakika içinde oyunu kapatıp 3 dakika içinde dönmeyen "çıktı" sayılır. Geçiş reklamını "reklam çıkmadı" satırıyla karşılaştır: aradaki fark reklamın etkisini gösterir.</p><p class="note" id="adx-y"></p><div class="scroll"><table id="tb-adx"></table></div></div>
   <div class="box"><h2>Geçiş reklamından sonra çıkılan bölümler</h2><p class="d">Reklam bölümler arasında çıkar. Bölüm, reklamdan hemen önce oynanan bölümdür.</p><div class="scroll"><table id="tb-adl"></table></div></div>
   <p class="note">Bu iki tablo yalnızca panel açıkken dolar. Reklam oynarken oyunu tamamen kapatanlar geçiş reklamına yazılamaz, çünkü oyun reklamı bittikten sonra sayıyor.</p>
@@ -506,7 +508,7 @@ function render(){
     kpi('Önceden oynayan',nf(returning),D.label)+kpi('Toplam oynama',dur(secAll),D.label)+
     kpi('Toplam cihaz',nf(known),pretty(end)+' sonuna kadar')+
     kpi('Dönemde açmayan',nf(inactive),'bilinen cihazlar arasında');
-  rows('r-ver',count(active.map(([,o])=>((o.p==='ios'?'iOS ':o.p==='android'?'Android ':'')+(o.v||'?')))));
+  if($('r-ver'))rows('r-ver',count(active.map(([,o])=>((o.p==='ios'?'iOS ':o.p==='android'?'Android ':'')+(o.v||'?')))));
   rows('r-lang',count(active.map(([,o])=>langName(o.lg))));
   rows('r-os',count(active.map(([,o])=>(o.p==='ios'?'iOS ':o.p==='android'?'Android ':'')+(o.o||'?'))));
   const sesAll=S.reduce((a,x)=>a+x.ses,0);
