@@ -439,11 +439,25 @@ const rekOzet=c=>{if(!c||!c.sonAd)return'—';const a=c.sonAd,it=Object.keys(a).
 function canliYaz(){const now=Date.now(),L=CANLI;
   $('tb-on').innerHTML=L.length?'<tr><th>Cihaz</th><th>Platform</th><th>Sürüm</th><th>Ekran</th><th>Bölüm</th><th>Bugün izlediği reklam</th><th class="n">Son sinyal</th></tr>'+L.map(([id,o])=>{const c=BLM.c[id],ic=/^(play|null|win|lose|pausem|pause|result|revive|)$/.test(String(o.s??'')),a=esc(blmAd(c?c.cur:null));
     return`<tr><td>${esc(id.slice(0,6))}…</td><td><span class="pill ${esc(o.p)}">${esc(o.p)}</span></td><td>${esc(o.v)}</td><td>${esc(scn(o.s))}</td><td>${!c||c.cur==null?'—':ic?'<b>'+a+'</b>':'<span style="color:var(--mut)">son: '+a+'</span>'}</td><td style="white-space:normal;min-width:130px">${rekOzet(c)}</td><td class="n">${Math.max(0,Math.round((now-o.t)/1000))} sn önce</td></tr>`;}).join(''):'<tr><td class="empty">Şu an oynayan yok.</td></tr>';}
+let SVMIN={};
+function svCiz(D,days){const PN=p=>p==='ios'?'iPhone':p==='android'?'Android':p==='web'?'Tarayıcı':(p||'?');
+   const VK=v=>String(v||'').split('.').map(x=>String((+x||0)+1e4)).join('.');
+   const K={};// id -> {p, ilk sürüm, son sürüm, yeni mi}
+   for(const d of days)for(const [id,x] of Object.entries(D.day[d]||{})){if(isTest(id)||!x)continue;const v=x.v||((D.dev||{})[id]||{}).v;if(!v)continue;const p=x.p||((D.dev||{})[id]||{}).p;
+     const o=K[id]||(K[id]={p,ilk:v,son:v,yeni:false});o.p=p||o.p;if(VK(v)<VK(o.ilk))o.ilk=v;if(VK(v)>VK(o.son))o.son=v;if(x.n)o.yeni=true;if(x.ev&&x.ev.update_prompt)o.uyari=true;}
+   const mn=(SVMIN||{});const R={};let gunc=0,ios=0,and=0;const enYeni={};
+   for(const o of Object.values(K)){const k=o.p+'|'+o.son;const g=R[k]||(R[k]={p:o.p,v:o.son,n:0,up:0,yeni:0});g.n++;if(o.ilk!==o.son||(o.uyari&&!o.yeni&&mn[o.p]&&VK(o.son)>=VK(mn[o.p]))){g.up++;gunc++;}if(o.yeni)g.yeni++;
+     if(!enYeni[o.p]||VK(o.son)>VK(enYeni[o.p]))enYeni[o.p]=o.son;}
+   const L=Object.values(R).sort((a,b)=>a.p!==b.p?(a.p<b.p?-1:1):(VK(a.v)<VK(b.v)?1:-1));
+   const top={};for(const g of L)top[g.p]=(top[g.p]||0)+g.n;
+   const guncel=p=>{const g=R[p+'|'+enYeni[p]];return g?g.n:0;};
+   $('k-ver').innerHTML=kpi('Güncelleyen',nf(gunc),'dönem içinde sürüm atlayan')+Object.keys(top).sort().map(p=>kpi(PN(p)+' en yeni sürümde',pct(guncel(p),top[p]),nf(guncel(p))+' / '+nf(top[p])+' oyuncu · '+(enYeni[p]||''))).join('');
+   $('tb-ver').innerHTML=L.length?'<tr><th>Cihaz</th><th>Sürüm</th><th class="n">Oyuncu</th><th class="n">Pay</th><th class="n">Güncelleyen</th><th class="n">Yeni gelen</th></tr>'+L.map(g=>`<tr><td>${esc(PN(g.p))}</td><td>${esc(g.v)}${g.v===enYeni[g.p]?' <small style="color:var(--mut)">en yeni</small>':''}</td><td class="n">${nf(g.n)}</td><td class="n">${pct(g.n,top[g.p])}</td><td class="n">${nf(g.up)}</td><td class="n">${nf(g.yeni)}</td></tr>`).join(''):'<tr><td class="empty">Henüz veri yok.</td></tr>';}
 const GT={un:null,g:null};
 const vkx=v=>String(v||'').split('.').map(x=>String((+x||0)+1e4)).join('.');
 function gtIzle(){if(GT.g===G&&GT.un)return;if(GT.un){GT.un();GT.un=null;}const g=GT.g=G,today=dstr(new Date()),dd=new Date();dd.setDate(dd.getDate()-1);const dun=dstr(dd);
   Promise.all([get(ref(db,'g/'+g+'/day/'+dun)),get(ref(db,'g/'+g+'/cfg/update'))]).then(([ys,cs])=>{if(GT.g!==g)return;const Y=ys.val()||{},C=cs.val()||{};
-    GT.un=onValue(ref(db,'g/'+g+'/day/'+today),s=>{if(GT.g!==g)return;gtYaz(s.val()||{},Y,C);},e=>console.error('gt',e));}).catch(e=>console.error('gt',e));}
+    SVMIN=(C&&C.min)||{};GT.un=onValue(ref(db,'g/'+g+'/day/'+today),s=>{if(GT.g!==g)return;const T=s.val()||{};gtYaz(T,Y,C);try{if(DATA&&DATA.game===g&&DATA.days.includes(today)){const t2={};for(const k in T)if(!isTest(k))t2[k]=T[k];DATA.day[today]=t2;svCiz(DATA,DATA.days);}}catch(e){console.error('sv',e)}},e=>console.error('gt',e));}).catch(e=>console.error('gt',e));}
 function gtYaz(T,Y,C){const min=(C&&C.min)||{},PN=p=>p==='ios'?'iPhone':p==='android'?'Android':(p||'?'),R={},son=[];
   for(const [id,x] of Object.entries(T)){if(isTest(id)||!x||!x.v)continue;const p=x.p||'?',m=min[p]||'',o=R[p]||(R[p]={gor:0,gorUp:0,up:0,eski:0,yeni:0,top:0});o.top++;
     const gor=!!(x.ev&&x.ev.update_prompt),y=Y[id]&&Y[id].v,yeniMi=!m||vkx(x.v)>=vkx(m);
@@ -535,19 +549,7 @@ function render(){
      const o=U[id]||(U[id]={rw:0,it:0,gun:0,sec:0,p:x.p,v:x.v,t:0});o.rw+=rw;o.it+=it;o.sec+=+x.sec||0;if(rw||it||x.sec)o.gun++;o.p=x.p||o.p;o.v=x.v||o.v;o.t=Math.max(o.t,x.t||0);}
    const L=Object.entries(U).filter(([,o])=>o.rw+o.it).sort((a,b)=>(b[1].rw+b[1].it)-(a[1].rw+a[1].it)||b[1].rw-a[1].rw).slice(0,50);
    $('tb-top').innerHTML=L.length?'<tr><th class="n">#</th><th>Kimlik</th><th>Cihaz</th><th class="n">Toplam reklam</th><th class="n">Ödüllü</th><th class="n">Geçiş</th><th class="n">Oynadığı gün</th><th class="n">Oynama süresi</th><th class="n">Son görülme</th></tr>'+L.map(([id,o],i)=>`<tr><td class="n">${i+1}</td><td><button type="button" class="kopya" data-id="${esc(id)}" title="Kopyala" style="font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:3px 8px;cursor:pointer">${esc(id.slice(0,8))}…</button></td><td><span class="pill ${esc(o.p)}">${esc(o.p)}</span> ${esc(o.v||'')}</td><td class="n"><b>${nf(o.rw+o.it)}</b></td><td class="n">${nf(o.rw)}</td><td class="n">${nf(o.it)}</td><td class="n">${nf(o.gun)}</td><td class="n">${dur(o.sec)}</td><td class="n">${o.t?new Date(o.t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—'}</td></tr>`).join(''):'<tr><td class="empty">Henüz veri yok.</td></tr>';}
-  {const PN=p=>p==='ios'?'iPhone':p==='android'?'Android':p==='web'?'Tarayıcı':(p||'?');
-   const VK=v=>String(v||'').split('.').map(x=>String((+x||0)+1e4)).join('.');
-   const K={};// id -> {p, ilk sürüm, son sürüm, yeni mi}
-   for(const d of days)for(const [id,x] of Object.entries(D.day[d]||{})){if(isTest(id)||!x)continue;const v=x.v||(D.dev[id]||{}).v;if(!v)continue;const p=x.p||(D.dev[id]||{}).p;
-     const o=K[id]||(K[id]={p,ilk:v,son:v,yeni:false});o.p=p||o.p;if(VK(v)<VK(o.ilk))o.ilk=v;if(VK(v)>VK(o.son))o.son=v;if(x.n)o.yeni=true;}
-   const R={};let gunc=0,ios=0,and=0;const enYeni={};
-   for(const o of Object.values(K)){const k=o.p+'|'+o.son;const g=R[k]||(R[k]={p:o.p,v:o.son,n:0,up:0,yeni:0});g.n++;if(o.ilk!==o.son){g.up++;gunc++;}if(o.yeni)g.yeni++;
-     if(!enYeni[o.p]||VK(o.son)>VK(enYeni[o.p]))enYeni[o.p]=o.son;}
-   const L=Object.values(R).sort((a,b)=>a.p!==b.p?(a.p<b.p?-1:1):(VK(a.v)<VK(b.v)?1:-1));
-   const top={};for(const g of L)top[g.p]=(top[g.p]||0)+g.n;
-   const guncel=p=>{const g=R[p+'|'+enYeni[p]];return g?g.n:0;};
-   $('k-ver').innerHTML=kpi('Güncelleyen',nf(gunc),'dönem içinde sürüm atlayan')+Object.keys(top).sort().map(p=>kpi(PN(p)+' en yeni sürümde',pct(guncel(p),top[p]),nf(guncel(p))+' / '+nf(top[p])+' oyuncu · '+(enYeni[p]||''))).join('');
-   $('tb-ver').innerHTML=L.length?'<tr><th>Cihaz</th><th>Sürüm</th><th class="n">Oyuncu</th><th class="n">Pay</th><th class="n">Güncelleyen</th><th class="n">Yeni gelen</th></tr>'+L.map(g=>`<tr><td>${esc(PN(g.p))}</td><td>${esc(g.v)}${g.v===enYeni[g.p]?' <small style="color:var(--mut)">en yeni</small>':''}</td><td class="n">${nf(g.n)}</td><td class="n">${pct(g.n,top[g.p])}</td><td class="n">${nf(g.up)}</td><td class="n">${nf(g.yeni)}</td></tr>`).join(''):'<tr><td class="empty">Henüz veri yok.</td></tr>';}
+  svCiz(D,days);
   {const PN=p=>p==='ios'?'iPhone':p==='android'?'Android':p==='web'?'Tarayıcı':(p||'?');
    const VK=v=>String(v||'').split('.').map(x=>(+x||0)+1e4).join('.');
    const GV={},GO={},ekle=(M,key,lb,ord,id,a,it)=>{const o=M[key]||(M[key]={lb,ord,ids:new Set(),s:0,c:0,f:0,n:0,i:0,k:0,free:0,it:0});o.ids.add(id);for(const q of['s','c','f','n','i','k','free'])o[q]+=a[q]|0;o.it+=it;};
