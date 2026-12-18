@@ -100,7 +100,7 @@ main.busy>section:not(#t-cf):not(#t-bl){display:none}
 @keyframes pl{50%{opacity:.25}}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:14px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
-.box h2{margin:0 0 4px;font-size:17px}.box .d{margin:0 0 12px;color:var(--mut);font-size:13px}
+.box h2{margin:0 0 4px;font-size:17px}.box h3.sub{font-size:13px;margin:14px 0 6px;color:var(--mut)}.box .d{margin:0 0 12px;color:var(--mut);font-size:13px}
 .chart{width:100%;height:180px;display:block}
 .rows{display:flex;flex-direction:column;gap:8px}
 .row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
@@ -153,6 +153,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <div class="kpis" id="k-ad"></div>
   <div class="box"><h2>Günlük reklam</h2><p class="d">Sonuna kadar izlenen ödüllü reklamlar ve gösterilen geçiş reklamları.</p><svg class="chart" id="c-ad"></svg><div class="legend"><span><i style="background:var(--br)"></i>Ödüllü (izlendi)</span><span><i style="background:#8a8378"></i>Geçiş</span></div></div>
   <div class="box"><h2>Ödüllü reklam nerede izleniyor</h2><p class="d">İstek: oyuncu reklam butonuna bastı · İzlendi: sonuna kadar izledi · Olmadı: reklam bulunamadı ya da yarıda kapattı (nedeni 1.1.4 sürümünden itibaren yazar) · Reklamsız ödül: reklam yokken paneldeki ayar sayesinde ödül verildi.</p><div class="scroll"><table id="tb-ad"></table></div></div>
+  <div class="box"><h2>Reklam çıkıyor mu: sürüm ve cihaza göre</h2><p class="d">Ödüllü reklam butonuna basanlar Android/iPhone, oyun sürümü ve telefonun işletim sistemi sürümüne göre ayrılmıştır. Çıkmadı: reklam bulunamadı, internet yoktu ya da yarıda kapattı (nedenler 1.1.4 ve sonrasında yazar). %30'un üstü kırmızı. Telefon modeli kaydedilmiyor.</p>
+   <h3 class="sub">Oyun sürümüne göre</h3><div class="scroll"><table id="tb-adv"></table></div>
+   <h3 class="sub">Telefonun işletim sistemine göre</h3><div class="scroll"><table id="tb-ado"></table></div></div>
   <div class="box"><h2>Reklamdan sonra oyunda kalıyor mu</h2><p class="d">Reklamdan sonraki 1 dakika içinde oyunu kapatıp 3 dakika içinde dönmeyen "çıktı" sayılır. Geçiş reklamını "reklam çıkmadı" satırıyla karşılaştır: aradaki fark reklamın etkisini gösterir.</p><p class="note" id="adx-y"></p><div class="scroll"><table id="tb-adx"></table></div></div>
   <div class="box"><h2>Geçiş reklamından sonra çıkılan bölümler</h2><p class="d">Reklam bölümler arasında çıkar. Bölüm, reklamdan hemen önce oynanan bölümdür.</p><div class="scroll"><table id="tb-adl"></table></div></div>
   <p class="note">Bu iki tablo yalnızca panel açıkken dolar. Reklam oynarken oyunu tamamen kapatanlar geçiş reklamına yazılamaz, çünkü oyun reklamı bittikten sonra sayıyor.</p>
@@ -505,6 +508,20 @@ function render(){
   bars('c-ad',days,[adDay.map(x=>x[0]),adDay.map(x=>x[1])],['var(--br)','#8a8378']);
   const P=Object.entries(plc).sort((a,b)=>b[1].s-a[1].s);
   adxCiz();
+  {const PN=p=>p==='ios'?'iPhone':p==='android'?'Android':p==='web'?'Tarayıcı':(p||'?');
+   const VK=v=>String(v||'').split('.').map(x=>(+x||0)+1e4).join('.');
+   const GV={},GO={},ekle=(M,key,lb,ord,id,a,it)=>{const o=M[key]||(M[key]={lb,ord,ids:new Set(),s:0,c:0,f:0,n:0,i:0,k:0,free:0,it:0});o.ids.add(id);for(const q of['s','c','f','n','i','k','free'])o[q]+=a[q]|0;o.it+=it;};
+   for(const d of days)for(const [id,x] of Object.entries(D.day[d]||{})){if(isTest(id))continue;const dv=D.dev[id]||{},p=x.p||dv.p,v=x.v||dv.v||'?',os=dv.o||'?';
+     const a={s:0,c:0,f:0,n:0,i:0,k:0,free:0};let it=0;for(const k in x.ad||{}){const q=x.ad[k]||{};if(k.startsWith('rw_'))for(const z in a)a[z]+=q[z]|0;else if(k.startsWith('it_'))it+=q.s|0;}
+     if(!a.s&&!it)continue;
+     ekle(GV,p+'|'+v,PN(p)+' · '+v,PN(p)+' '+VK(v),id,a,it);
+     ekle(GO,p+'|'+os,(p==='ios'?'iOS ':p==='android'?'Android ':PN(p)+' ')+os,PN(p)+' '+String(1e4+(+os||0)),id,a,it);}
+   const tb=M=>{const L=Object.values(M).sort((a,b)=>a.ord<b.ord?1:a.ord>b.ord?-1:0);if(!L.length)return'<tr><td class="empty">Henüz veri yok.</td></tr>';
+     const t={lb:'Toplam',ids:new Set(),s:0,c:0,f:0,n:0,i:0,k:0,free:0,it:0};for(const o of L){o.ids.forEach(i=>t.ids.add(i));for(const q of['s','c','f','n','i','k','free','it'])t[q]+=o[q];}
+     const sat=(o,b)=>{const ol=Math.max(o.f,o.s-o.c-o.free),w=b?'<b>':'',we=b?'</b>':'',kot=o.s>=10&&ol/o.s>=0.3;
+       return `<tr><td>${w}${esc(o.lb)}${we}</td><td class="n">${nf(o.ids.size)}</td><td class="n">${nf(o.s)}</td><td class="n">${nf(o.c)}</td><td class="n"${kot?' style="color:#c0392b;font-weight:700"':''}>${nf(ol)}${o.s?' ('+pct(ol,o.s)+')':''}</td><td>${[['n','bulunamadı'],['i','internet yok'],['k','yarıda kapattı']].filter(q=>o[q[0]]).map(q=>nf(o[q[0]])+' '+q[1]).join(', ')||'—'}</td><td class="n">${nf(o.it)}</td></tr>`;};
+     return '<tr><th>Cihaz</th><th class="n">Oyuncu</th><th class="n">Ödüllü istek</th><th class="n">İzlendi</th><th class="n">Çıkmadı</th><th>Neden</th><th class="n">Geçiş reklamı</th></tr>'+L.map(o=>sat(o)).join('')+sat(t,true);};
+   $('tb-adv').innerHTML=tb(GV);$('tb-ado').innerHTML=tb(GO);}
   $('tb-ad').innerHTML=P.length?'<tr><th>Yer</th><th class="n">İstek</th><th class="n">İzlendi</th><th class="n">Olmadı</th><th>Neden olmadı</th><th class="n">Reklamsız ödül</th><th class="n">Tamamlama</th></tr>'+P.map(([k,o])=>`<tr><td>${esc(ADN[k]||k)}</td><td class="n">${nf(o.s)}</td><td class="n">${nf(o.c)}</td><td class="n">${nf(o.f)}</td><td>${[['n','bulunamadı'],['i','internet yok'],['k','yarıda kapattı'],['v','ararken vazgeçti']].filter(q=>o[q[0]]).map(q=>nf(o[q[0]])+' '+q[1]).join(', ')||'—'}</td><td class="n">${nf(o.free)}</td><td class="n">${pct(o.c,o.s)}</td></tr>`).join(''):'<tr><td class="empty">Henüz veri yok.</td></tr>';
   // errors
   const E={};for(const d of days)for(const e of Object.values(D.err[d]||{})){if(isTest(e.d||''))continue;const k=e.m+'|'+e.s+':'+e.ln;const o=E[k]||(E[k]={m:e.m,s:e.s,ln:e.ln,n:0,v:new Set(),p:new Set(),t:0});o.n++;o.v.add(e.v);o.p.add(e.p);o.t=Math.max(o.t,e.t||0);}
