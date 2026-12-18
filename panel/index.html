@@ -160,6 +160,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <div class="kpis" id="k-ad"></div>
   <div class="box"><h2>Günlük reklam</h2><p class="d">Sonuna kadar izlenen ödüllü reklamlar ve gösterilen geçiş reklamları.</p><svg class="chart" id="c-ad"></svg><div class="legend"><span><i style="background:var(--br)"></i>Ödüllü (izlendi)</span><span><i style="background:#8a8378"></i>Geçiş</span></div></div>
   <div class="box"><h2>Ödüllü reklam nerede izleniyor</h2><p class="d">İstek: oyuncu reklam butonuna bastı · İzlendi: sonuna kadar izledi · Olmadı: reklam bulunamadı ya da yarıda kapattı (nedeni 1.1.4 sürümünden itibaren yazar) · Reklamsız ödül: reklam yokken paneldeki ayar sayesinde ödül verildi.</p><div class="scroll"><table id="tb-ad"></table></div></div>
+  <div class="box"><h2>En çok reklam izleyenler</h2><p class="d">Seçilen dönemde en çok reklam izleyen 50 kişi. Kimlik oyunun her telefona verdiği rastgele numaradır; isim, telefon numarası gibi bir bilgi yoktur. Kimliğin üstüne basınca tamamı kopyalanır (ileride bu kişilere özel bir şey vermek için lazım olacak).</p><div class="scroll"><table id="tb-top"></table></div></div>
   <div class="box"><h2>Reklamdan sonra oyunda kalıyor mu</h2><p class="d">Reklamdan sonraki 1 dakika içinde oyunu kapatıp 3 dakika içinde dönmeyen "çıktı" sayılır. Geçiş reklamını "reklam çıkmadı" satırıyla karşılaştır: aradaki fark reklamın etkisini gösterir.</p><p class="note" id="adx-y"></p><div class="scroll"><table id="tb-adx"></table></div></div>
   <div class="box"><h2>Geçiş reklamından sonra çıkılan bölümler</h2><p class="d">Reklam bölümler arasında çıkar. Bölüm, reklamdan hemen önce oynanan bölümdür.</p><div class="scroll"><table id="tb-adl"></table></div></div>
   <p class="note">Bu iki tablo yalnızca panel açıkken dolar. Reklam oynarken oyunu tamamen kapatanlar geçiş reklamına yazılamaz, çünkü oyun reklamı bittikten sonra sayıyor.</p>
@@ -295,6 +296,7 @@ const sekme=t=>$('tabs').querySelector('[data-t="'+t+'"]').click();
 onAuthStateChanged(auth,u=>{$('login').classList.toggle('hidden',!!u);$('app').classList.toggle('hidden',!u);if(u)load();else{requestId++;DATA=null;if(onRef)onRef();onRef=null;blmTemizle();CANLI=[];}rekorKur(!!u);});
 
 // ---------- navigation ----------
+document.addEventListener('click',e=>{const b=e.target.closest('button.kopya');if(!b)return;const id=b.dataset.id;(navigator.clipboard?navigator.clipboard.writeText(id):Promise.reject()).then(()=>{const t=b.textContent;b.textContent='kopyalandı ✓';setTimeout(()=>b.textContent=t,1200);},()=>prompt('Kimlik:',id));});
 $('gsw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;G=b.dataset.g;$('tab-bl').classList.toggle('hidden',G!=='yeniceri');if(tab==='bl'&&G!=='yeniceri')sekme('lv');[...$('gsw').children].forEach(x=>x.classList.toggle('on',x===b));load();});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;$('period').classList.toggle('hidden',tab==='cf');[...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b));try{b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});scrollTo(0,0)}catch(_){}
   document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='t-'+tab));if(tab==='bl')YC.ac();});
@@ -529,6 +531,10 @@ function render(){
   bars('c-ad',days,[adDay.map(x=>x[0]),adDay.map(x=>x[1])],['var(--br)','#8a8378']);
   const P=Object.entries(plc).sort((a,b)=>b[1].s-a[1].s);
   adxCiz();
+  {const U={};for(const d of days)for(const [id,x] of Object.entries(D.day[d]||{})){if(isTest(id)||!x)continue;let rw=0,it=0;for(const k in x.ad||{}){const a=x.ad[k]||{};if(k.startsWith('rw_'))rw+=a.c|0;else if(k.startsWith('it_'))it+=a.s|0;}
+     const o=U[id]||(U[id]={rw:0,it:0,gun:0,sec:0,p:x.p,v:x.v,t:0});o.rw+=rw;o.it+=it;o.sec+=+x.sec||0;if(rw||it||x.sec)o.gun++;o.p=x.p||o.p;o.v=x.v||o.v;o.t=Math.max(o.t,x.t||0);}
+   const L=Object.entries(U).filter(([,o])=>o.rw+o.it).sort((a,b)=>(b[1].rw+b[1].it)-(a[1].rw+a[1].it)||b[1].rw-a[1].rw).slice(0,50);
+   $('tb-top').innerHTML=L.length?'<tr><th class="n">#</th><th>Kimlik</th><th>Cihaz</th><th class="n">Toplam reklam</th><th class="n">Ödüllü</th><th class="n">Geçiş</th><th class="n">Oynadığı gün</th><th class="n">Oynama süresi</th><th class="n">Son görülme</th></tr>'+L.map(([id,o],i)=>`<tr><td class="n">${i+1}</td><td><button type="button" class="kopya" data-id="${esc(id)}" title="Kopyala" style="font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:3px 8px;cursor:pointer">${esc(id.slice(0,8))}…</button></td><td><span class="pill ${esc(o.p)}">${esc(o.p)}</span> ${esc(o.v||'')}</td><td class="n"><b>${nf(o.rw+o.it)}</b></td><td class="n">${nf(o.rw)}</td><td class="n">${nf(o.it)}</td><td class="n">${nf(o.gun)}</td><td class="n">${dur(o.sec)}</td><td class="n">${o.t?new Date(o.t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—'}</td></tr>`).join(''):'<tr><td class="empty">Henüz veri yok.</td></tr>';}
   {const PN=p=>p==='ios'?'iPhone':p==='android'?'Android':p==='web'?'Tarayıcı':(p||'?');
    const VK=v=>String(v||'').split('.').map(x=>String((+x||0)+1e4)).join('.');
    const K={};// id -> {p, ilk sürüm, son sürüm, yeni mi}
