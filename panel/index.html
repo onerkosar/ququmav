@@ -153,6 +153,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <div class="kpis" id="k-ad"></div>
   <div class="box"><h2>Günlük reklam</h2><p class="d">Sonuna kadar izlenen ödüllü reklamlar ve gösterilen geçiş reklamları.</p><svg class="chart" id="c-ad"></svg><div class="legend"><span><i style="background:var(--br)"></i>Ödüllü (izlendi)</span><span><i style="background:#8a8378"></i>Geçiş</span></div></div>
   <div class="box"><h2>Ödüllü reklam nerede izleniyor</h2><p class="d">İstek: oyuncu reklam butonuna bastı · İzlendi: sonuna kadar izledi · Olmadı: reklam bulunamadı ya da yarıda kapattı (nedeni 1.1.4 sürümünden itibaren yazar) · Reklamsız ödül: reklam yokken paneldeki ayar sayesinde ödül verildi.</p><div class="scroll"><table id="tb-ad"></table></div></div>
+  <div class="box"><h2>Sürümler ve güncelleme</h2><p class="d">Oyuncu: seçilen dönemde oynayan kişi, en son hangi sürümde oynadıysa o satırda sayılır (bir kişi bir kez sayılır). Güncelleyen: dönem içinde eski bir sürümde oynayıp sonra bu sürüme geçen kişi. Yeni gelen: oyunu bu sürümle ilk kez açan kişi.</p><div class="kpis" id="k-ver"></div><div class="scroll"><table id="tb-ver"></table></div></div>
   <div class="box"><h2>Reklam çıkıyor mu: sürüm ve cihaza göre</h2><p class="d">Ödüllü reklam butonuna basanlar Android/iPhone, oyun sürümü ve telefonun işletim sistemi sürümüne göre ayrılmıştır. Çıkmadı: reklam bulunamadı, internet yoktu ya da yarıda kapattı (nedenler 1.1.4 ve sonrasında yazar). %30'un üstü kırmızı. Telefon modeli kaydedilmiyor.</p>
    <h3 class="sub">Oyun sürümüne göre</h3><div class="scroll"><table id="tb-adv"></table></div>
    <h3 class="sub">Telefonun işletim sistemine göre</h3><div class="scroll"><table id="tb-ado"></table></div></div>
@@ -508,6 +509,19 @@ function render(){
   bars('c-ad',days,[adDay.map(x=>x[0]),adDay.map(x=>x[1])],['var(--br)','#8a8378']);
   const P=Object.entries(plc).sort((a,b)=>b[1].s-a[1].s);
   adxCiz();
+  {const PN=p=>p==='ios'?'iPhone':p==='android'?'Android':p==='web'?'Tarayıcı':(p||'?');
+   const VK=v=>String(v||'').split('.').map(x=>String((+x||0)+1e4)).join('.');
+   const K={};// id -> {p, ilk sürüm, son sürüm, yeni mi}
+   for(const d of days)for(const [id,x] of Object.entries(D.day[d]||{})){if(isTest(id)||!x)continue;const v=x.v||(D.dev[id]||{}).v;if(!v)continue;const p=x.p||(D.dev[id]||{}).p;
+     const o=K[id]||(K[id]={p,ilk:v,son:v,yeni:false});o.p=p||o.p;if(VK(v)<VK(o.ilk))o.ilk=v;if(VK(v)>VK(o.son))o.son=v;if(x.n)o.yeni=true;}
+   const R={};let gunc=0,ios=0,and=0;const enYeni={};
+   for(const o of Object.values(K)){const k=o.p+'|'+o.son;const g=R[k]||(R[k]={p:o.p,v:o.son,n:0,up:0,yeni:0});g.n++;if(o.ilk!==o.son){g.up++;gunc++;}if(o.yeni)g.yeni++;
+     if(!enYeni[o.p]||VK(o.son)>VK(enYeni[o.p]))enYeni[o.p]=o.son;}
+   const L=Object.values(R).sort((a,b)=>a.p!==b.p?(a.p<b.p?-1:1):(VK(a.v)<VK(b.v)?1:-1));
+   const top={};for(const g of L)top[g.p]=(top[g.p]||0)+g.n;
+   const guncel=p=>{const g=R[p+'|'+enYeni[p]];return g?g.n:0;};
+   $('k-ver').innerHTML=kpi('Güncelleyen',nf(gunc),'dönem içinde sürüm atlayan')+Object.keys(top).sort().map(p=>kpi(PN(p)+' en yeni sürümde',pct(guncel(p),top[p]),nf(guncel(p))+' / '+nf(top[p])+' oyuncu · '+(enYeni[p]||''))).join('');
+   $('tb-ver').innerHTML=L.length?'<tr><th>Cihaz</th><th>Sürüm</th><th class="n">Oyuncu</th><th class="n">Pay</th><th class="n">Güncelleyen</th><th class="n">Yeni gelen</th></tr>'+L.map(g=>`<tr><td>${esc(PN(g.p))}</td><td>${esc(g.v)}${g.v===enYeni[g.p]?' <small style="color:var(--mut)">en yeni</small>':''}</td><td class="n">${nf(g.n)}</td><td class="n">${pct(g.n,top[g.p])}</td><td class="n">${nf(g.up)}</td><td class="n">${nf(g.yeni)}</td></tr>`).join(''):'<tr><td class="empty">Henüz veri yok.</td></tr>';}
   {const PN=p=>p==='ios'?'iPhone':p==='android'?'Android':p==='web'?'Tarayıcı':(p||'?');
    const VK=v=>String(v||'').split('.').map(x=>(+x||0)+1e4).join('.');
    const GV={},GO={},ekle=(M,key,lb,ord,id,a,it)=>{const o=M[key]||(M[key]={lb,ord,ids:new Set(),s:0,c:0,f:0,n:0,i:0,k:0,free:0,it:0});o.ids.add(id);for(const q of['s','c','f','n','i','k','free'])o[q]+=a[q]|0;o.it+=it;};
