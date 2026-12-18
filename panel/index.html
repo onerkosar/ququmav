@@ -453,23 +453,24 @@ function svCiz(D,days){const PN=p=>p==='ios'?'iPhone':p==='android'?'Android':p=
    const guncel=p=>{const g=R[p+'|'+enYeni[p]];return g?g.n:0;};
    $('k-ver').innerHTML=kpi('Güncelleyen',nf(gunc),'dönem içinde sürüm atlayan')+Object.keys(top).sort().map(p=>kpi(PN(p)+' en yeni sürümde',pct(guncel(p),top[p]),nf(guncel(p))+' / '+nf(top[p])+' oyuncu · '+(enYeni[p]||''))).join('');
    $('tb-ver').innerHTML=L.length?'<tr><th>Cihaz</th><th>Sürüm</th><th class="n">Oyuncu</th><th class="n">Pay</th><th class="n">Güncelleyen</th><th class="n">Yeni gelen</th></tr>'+L.map(g=>`<tr><td>${esc(PN(g.p))}</td><td>${esc(g.v)}${g.v===enYeni[g.p]?' <small style="color:var(--mut)">en yeni</small>':''}</td><td class="n">${nf(g.n)}</td><td class="n">${pct(g.n,top[g.p])}</td><td class="n">${nf(g.up)}</td><td class="n">${nf(g.yeni)}</td></tr>`).join(''):'<tr><td class="empty">Henüz veri yok.</td></tr>';}
-const GT={un:null,g:null};
+const GT={un:null,g:null,ilk:null,gor:{},bas:0};
 const vkx=v=>String(v||'').split('.').map(x=>String((+x||0)+1e4)).join('.');
-function gtIzle(){if(GT.g===G&&GT.un)return;if(GT.un){GT.un();GT.un=null;}const g=GT.g=G,today=dstr(new Date()),dd=new Date();dd.setDate(dd.getDate()-1);const dun=dstr(dd);
+function gtIzle(){if(GT.g===G&&GT.un)return;if(GT.un){GT.un();GT.un=null;}const g=GT.g=G;GT.ilk=null;GT.gor={};GT.bas=Date.now();const today=dstr(new Date()),dd=new Date();dd.setDate(dd.getDate()-1);const dun=dstr(dd);
   Promise.all([get(ref(db,'g/'+g+'/day/'+dun)),get(ref(db,'g/'+g+'/cfg/update'))]).then(([ys,cs])=>{if(GT.g!==g)return;const Y=ys.val()||{},C=cs.val()||{};
     SVMIN=(C&&C.min)||{};GT.un=onValue(ref(db,'g/'+g+'/day/'+today),s=>{if(GT.g!==g)return;const T=s.val()||{};gtYaz(T,Y,C);try{if(DATA&&DATA.game===g&&DATA.days.includes(today)){const t2={};for(const k in T)if(!isTest(k))t2[k]=T[k];DATA.day[today]=t2;svCiz(DATA,DATA.days);}}catch(e){console.error('sv',e)}},e=>console.error('gt',e));}).catch(e=>console.error('gt',e));}
 function gtYaz(T,Y,C){const min=(C&&C.min)||{},PN=p=>p==='ios'?'iPhone':p==='android'?'Android':(p||'?'),R={},son=[];
   for(const [id,x] of Object.entries(T)){if(isTest(id)||!x||!x.v)continue;const p=x.p||'?',m=min[p]||'',o=R[p]||(R[p]={gor:0,gorUp:0,up:0,eski:0,yeni:0,top:0});o.top++;
     const gor=!!(x.ev&&x.ev.update_prompt),y=Y[id]&&Y[id].v,yeniMi=!m||vkx(x.v)>=vkx(m);
     const up=(y&&vkx(y)<vkx(x.v))||(gor&&m&&yeniMi);
-    if(gor){o.gor++;if(up)o.gorUp++;}if(up){o.up++;son.push({id,p,eski:y&&vkx(y)<vkx(x.v)?y:'eski',v:x.v,gor,t:x.t||0});}
+    if(gor){o.gor++;if(up)o.gorUp++;}if(up){o.up++;if(GT.ilk&&!GT.ilk.has(id)&&!GT.gor[id])GT.gor[id]=Date.now();son.push({id,p,eski:y&&vkx(y)<vkx(x.v)?y:'eski',v:x.v,gor,t:x.t||0,yeni:GT.gor[id]||0});}
     if(m&&!yeniMi)o.eski++;else o.yeni++;}
+  if(!GT.ilk)GT.ilk=new Set(son.map(o=>o.id));const simdi=son.filter(o=>o.yeni).length;
   const ps=Object.keys(R).sort();
   $('k-gt').innerHTML=ps.length?ps.map(p=>{const o=R[p],m=min[p];return kpi(PN(p)+' uyarı',m?m+' altı':'kapalı',m?'bu sürümden eskiler uyarı görür':'panelde ayar yok')+
     kpi(PN(p)+' bugün güncelleyen',nf(o.up),'dünden beri sürüm atlayan',true)+kpi(PN(p)+' uyarıyı gören',nf(o.gor),o.gor?nf(o.gorUp)+' tanesi güncelledi ('+pct(o.gorUp,o.gor)+')':'bugün kimse görmedi')+
-    kpi(PN(p)+' hâlâ eski sürümde',nf(o.eski),m?'bugün oynayan '+nf(o.top)+' kişiden':'—');}).join(''):'<div class="empty">Bugün henüz veri yok.</div>';
-  son.sort((a,b)=>b.t-a.t);
-  $('tb-gt').innerHTML=son.length?'<tr><th>Cihaz</th><th>Platform</th><th>Eski sürüm</th><th>Yeni sürüm</th><th>Uyarıyı gördü mü</th><th class="n">Son sinyal</th></tr>'+son.slice(0,30).map(o=>`<tr><td>${esc(o.id.slice(0,6))}…</td><td><span class="pill ${esc(o.p)}">${esc(o.p)}</span></td><td>${esc(o.eski)}</td><td><b>${esc(o.v)}</b></td><td>${o.gor?'evet':'hayır (kendisi güncelledi)'}</td><td class="n">${o.t?new Date(o.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'—'}</td></tr>`).join('')+(son.length>30?`<tr><td colspan="6" style="color:var(--mut)">… ve ${nf(son.length-30)} kişi daha</td></tr>`:''):'<tr><td class="empty">Bugün güncelleyen henüz yok.</td></tr>';}
+    kpi(PN(p)+' hâlâ eski sürümde',nf(o.eski),m?'bugün oynayan '+nf(o.top)+' kişiden':'—');}).join('')+kpi('Bu sayfayı açtığından beri',nf(simdi),'yeni güncelleyen ('+new Date(GT.bas).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+'’den beri)',true):'<div class="empty">Bugün henüz veri yok.</div>';
+  son.sort((a,b)=>(b.yeni-a.yeni)||(b.t-a.t));
+  $('tb-gt').innerHTML=son.length?'<tr><th>Cihaz</th><th>Platform</th><th>Eski sürüm</th><th>Yeni sürüm</th><th>Uyarıyı gördü mü</th><th class="n">Ne zaman güncelledi</th><th class="n">Son oynama</th></tr>'+son.slice(0,30).map(o=>`<tr><td>${esc(o.id.slice(0,6))}…</td><td><span class="pill ${esc(o.p)}">${esc(o.p)}</span></td><td>${esc(o.eski)}</td><td><b>${esc(o.v)}</b></td><td>${o.gor?'evet':'hayır (kendisi güncelledi)'}</td><td class="n">${o.yeni?'<b>'+new Date(o.yeni).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+' (şimdi)</b>':'<span style="color:var(--mut)">bugün, sayfa açılmadan önce</span>'}</td><td class="n">${o.t?new Date(o.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'—'}</td></tr>`).join('')+(son.length>30?`<tr><td colspan="7" style="color:var(--mut)">… ve ${nf(son.length-30)} kişi daha</td></tr>`:''):'<tr><td class="empty">Bugün güncelleyen henüz yok.</td></tr>';}
 function live(){gtIzle();const id=requestId;if(onRef)onRef();onRef=onValue(ref(db,'g/'+G+'/on'),s=>{if(id!==requestId)return;const v=s.val()||{},now=Date.now();
   CANLI=Object.entries(v).filter(([id,o])=>!isTest(id)&&o&&o.t>now-150000).sort((a,b)=>b[1].t-a[1].t);
   const k=$('kon');if(k)k.textContent=nf(CANLI.length);blmIzle(CANLI.map(x=>x[0]));canliYaz();});}
