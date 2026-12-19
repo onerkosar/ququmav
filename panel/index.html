@@ -59,7 +59,7 @@ main{max-width:1240px;margin:auto;padding:18px 16px 60px}
 <div id="app" class="hidden">
 <header class="bar"><div class="in">
   <img src="../img/logo.png" alt="QUQUMAV">
-  <div class="gsw" id="gsw"><button data-g="yeniceri" class="on">Yeniçeri</button><button data-g="sledgesmash">Sledge Smash</button><button data-g="blockcore">Block Core</button></div>
+  <div class="gsw" id="gsw"><button data-g="yeniceri" class="on">Yeniçeri</button><button data-g="sledgesmash">Sledge Smash</button><button data-g="blockcore">Block Core</button><button data-g="oyuncakatolyesi">Oyuncak Atölyesi</button><button data-g="kizilzambak">Kızıl Zambak</button></div>
   <div class="sp"></div>
   <select id="range" aria-label="Tarih aralığı"><option value="1">Bugün</option><option value="y">Dün</option><option value="7" selected>Son 7 gün</option><option value="14">Son 14 gün</option><option value="30">Son 30 gün</option><option value="90">Son 90 gün</option><option value="custom">Özel aralık</option></select>
   <button class="out" id="logout">Çıkış</button>
@@ -199,10 +199,10 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <div class="form">
       <div class="f2">
         <label>Önce denenecek reklam ağı<select id="a-pri"><option value="unity">Unity Ads (yoksa AdMob)</option><option value="admob">AdMob (yoksa Unity Ads)</option></select><span class="hint">AdMob hesabın onaylanınca AdMob'u seçerek karşılaştırabilirsin.</span></label>
-        <label>Geçiş reklamları arası en az süre (saniye)<input id="a-gap" type="number" min="15" max="600" step="5"></label>
+        <label id="l-gap">Geçiş reklamları arası en az süre (saniye)<input id="a-gap" type="number" min="15" max="600" step="5"></label>
         <label id="l-every"><span id="t-every">Kaç bölümde bir geçiş reklamı</span><input id="a-every" type="number" min="1" max="20" step="1"></label>
       </div>
-      <label class="tg"><input type="checkbox" id="a-it"> Geçiş reklamları açık</label>
+      <label class="tg" id="l-it"><input type="checkbox" id="a-it"> Geçiş reklamları açık</label>
       <label class="tg" id="l-ban"><input type="checkbox" id="a-ban"> Banner reklam açık <span class="hint">(oyunun bir sonraki açılışında geçerli olur)</span></label>
       <label class="tg"><input type="checkbox" id="a-free"> Reklam bulunamazsa ödülü yine de ver <span class="hint">(reklam doluluğu düşükken oyuncu kaybetmesin)</span></label>
       <div class="btns"><button class="btn p" id="s-ads">Reklam ayarlarını kaydet</button><span class="saved" id="ok-ads"></span></div>
@@ -279,7 +279,9 @@ const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
 const DOM='@panel.ququmav.com';
 const GAMES={yeniceri:{name:'Yeniçeri',gap:45,every:null,banner:false,ios:'https://apps.apple.com/app/id6816697161',and:'https://play.google.com/store/apps/details?id=com.ququmav.yeniceri'},
   sledgesmash:{name:'Sledge Smash',gap:90,every:3,banner:true,ios:'https://apps.apple.com/app/id6818124188',and:'https://play.google.com/store/apps/details?id=com.ququmav.sledgesmash'},
-  blockcore:{name:'Block Core',gap:15,every:1,everyLbl:'Kaç oyun sonunda bir geçiş reklamı',banner:true,ios:'https://apps.apple.com/app/id6815804056',and:'https://play.google.com/store/apps/details?id=com.blockcore.app'}};
+  blockcore:{name:'Block Core',gap:15,every:1,everyLbl:'Kaç oyun sonunda bir geçiş reklamı',banner:true,ios:'https://apps.apple.com/app/id6815804056',and:'https://play.google.com/store/apps/details?id=com.blockcore.app'},
+  oyuncakatolyesi:{name:'Oyuncak Atölyesi',gap:45,every:3,banner:false,ios:'',and:'https://play.google.com/store/apps/details?id=com.oyuncakatolyesi.app'},
+  kizilzambak:{name:'Kızıl Zambak',gap:45,every:null,banner:false,noIt:true,ios:'',and:'https://play.google.com/store/apps/details?id=com.ququmav.kizilzambak'}};
 const BEST={yeniceri:{k:'kizil',title:'Kızıl Elma rekorları',d:'Oyuncuların ulaştığı en yüksek dalga.',top:'En yüksek dalga',mid:'Ortanca dalga'},blockcore:{k:'endless',title:'Sonsuz mod rekorları',d:'Sonsuz modda ulaşılan en yüksek puan.',top:'En yüksek puan',mid:'Ortanca puan'}};
 const ADN={boon:'Kızıl Elma lütfu',envelope:'Paşa zarfı',revive:'Canlanma',daily:'Günlük hediye',skip:'Bölüm atlama',mehter:'Mehter',reroll:'Görev değiştirme',potion:'Ücretsiz şerbet',double:'2× altın',dbl:'2× altın',ad:'Bölüm içi (geri al, ipucu, hamle)',result:'Sonuç ekranı (2× altın, devam)',market:'Market',menu:'Menü',levels:'Bölümler',intro:'Bölüm girişi',x:'Diğer',gold2:'Bölüm sonu 2× altın',pw_bomb:'Güç: bomba',pw_rocket:'Güç: roket',pw_laser:'Güç: lazer',pw_move:'Güç: taşıma',pw_shuffle:'Güç: karıştırma',over:'Oyun sonu'};
 let G='yeniceri',requestId=0,DATA=null,onRef=null,tab='ov';
@@ -600,7 +602,7 @@ const tsIn=t=>{if(!t)return'';const d=new Date(t);return new Date(d-d.getTimezon
 const inTs=v=>v?new Date(v).getTime():null;
 function fillCfg(){const c=DATA.cfg||{},a=c.ads||{},g=GAMES[G],n=c.ann||{},e=c.event||{},u=c.update||{};
   $('a-pri').value=a.primary||'unity';$('a-gap').value=a.itGap||g.gap;$('a-it').checked=a.interstitial!==false;$('a-free').checked=a.freeOnNoFill===true;
-  $('l-every').classList.toggle('hidden',!g.every);$('t-every').textContent=g.everyLbl||'Kaç bölümde bir geçiş reklamı';$('a-every').value=a.itEvery||g.every||'';$('l-ban').classList.toggle('hidden',!g.banner);$('a-ban').checked=a.banner!==false;
+  $('l-every').classList.toggle('hidden',!g.every);$('t-every').textContent=g.everyLbl||'Kaç bölümde bir geçiş reklamı';$('a-every').value=a.itEvery||g.every||'';$('l-ban').classList.toggle('hidden',!g.banner);$('l-it').classList.toggle('hidden',!!g.noIt);$('l-gap').classList.toggle('hidden',!!g.noIt);$('a-ban').checked=a.banner!==false;
   $('n-on').checked=!!n.on;$('n-tt').value=(n.title||{}).tr||'';$('n-te').value=(n.title||{}).en||'';$('n-xt').value=(n.text||{}).tr||'';$('n-xe').value=(n.text||{}).en||'';$('n-link').value=n.link||'';$('n-lt').value=(n.linkText||{}).tr||'';
   $('n-p').value=n.p||'all';$('n-once').value=n.once===false?'0':'1';$('n-from').value=tsIn(n.from);$('n-to').value=tsIn(n.to);prev();
   $('e-on').checked=!!e.on;$('e-mul').value=String(e.goldMul||2);$('e-from').value=tsIn(e.from);$('e-to').value=tsIn(e.to);
@@ -610,7 +612,7 @@ function prev(){$('pv-t').textContent=$('n-tt').value||'Başlık';$('pv-x').text
 ['n-tt','n-xt','n-link','n-lt'].forEach(i=>$(i).addEventListener('input',prev));
 const ok=(id,t)=>{$(id).textContent=t||'Kaydedildi ✓';setTimeout(()=>$(id).textContent='',4000);};
 const W=async(path,val,okId)=>{try{await set(ref(db,'g/'+G+'/cfg/'+path),val);DATA.cfg=DATA.cfg||{};DATA.cfg[path]=val;ok(okId);}catch(e){alert('Kaydedilemedi: '+(e.message||e));}};
-$('s-ads').onclick=()=>{const g=GAMES[G],v={primary:$('a-pri').value,interstitial:$('a-it').checked,itGap:Math.max(15,Math.min(600,+$('a-gap').value||g.gap)),freeOnNoFill:$('a-free').checked};
+$('s-ads').onclick=()=>{const g=GAMES[G],v={primary:$('a-pri').value,freeOnNoFill:$('a-free').checked};if(!g.noIt){v.interstitial=$('a-it').checked;v.itGap=Math.max(15,Math.min(600,+$('a-gap').value||g.gap));}
   if(g.every)v.itEvery=Math.max(1,Math.min(20,+$('a-every').value||g.every));if(g.banner)v.banner=$('a-ban').checked;W('ads',v,'ok-ads');};
 $('s-ann').onclick=()=>{const t=$('n-tt').value.trim(),x=$('n-xt').value.trim();if(!t||!x){alert('Türkçe başlık ve metin gerekli.');return;}
   const link=$('n-link').value.trim();if(link&&!/^https:\/\//.test(link)){alert('Bağlantı https:// ile başlamalı.');return;}
