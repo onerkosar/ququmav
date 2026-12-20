@@ -155,6 +155,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <div class="kpis" id="k-lv"></div>
   <div class="box"><h2>En çok oynanan bölümler</h2><p class="d">Başlatma, kazanma ve kaybetme sayıları; kazanma oranı düşük olanlar zor demektir.</p><div class="scroll"><table id="tb-lv"></table></div></div>
   <div class="box"><h2>En zor bölümler</h2><p class="d">En az 5 kez oynanmış, kazanma oranı en düşük bölümler. Oyuncu burada takılıp bırakıyor olabilir.</p><div class="scroll"><table id="tb-hard"></table></div></div>
+  <div class="box"><h2>En ileri giden 50 oyuncu</h2><p class="d">Seçili dönemde en ileri bölüme ulaşan oyuncular. Önce ulaştığı en ileri bölüme, sonra kazandığı en ileri bölüme göre sıralanır.</p><div class="scroll"><table id="tb-ileri"></table></div></div>
   <div class="box" id="b-kizil"><h2>Kızıl Elma rekorları</h2><p class="d">Oyuncuların ulaştığı en yüksek dalga.</p><div class="rows" id="r-kizil"></div></div>
 </section>
 
@@ -547,6 +548,12 @@ function render(){
   $('k-lv').innerHTML=kpi('Başlatılan bölüm',nf(st),D.label)+kpi('Kazanılan',nf(wn),pct(wn,wn+ls)+' kazanma')+kpi('Kaybedilen',nf(ls),'')+kpi('Oynanan farklı bölüm',nf(L.length),'');
   const lt=(arr)=>arr.length?'<tr><th>Bölüm</th><th class="n">Başlatma</th><th class="n">Kazanma</th><th class="n">Kaybetme</th><th class="n">Kazanma oranı</th></tr>'+arr.map(([k,o])=>`<tr><td>${esc(lname(k))}</td><td class="n">${nf(o.s)}</td><td class="n">${o.w==null?'—':nf(o.w)}</td><td class="n">${o.l==null?'—':nf(o.l)}</td><td class="n">${pct(o.w,o.w+o.l)}</td></tr>`).join(''):'<tr><td class="empty">Henüz veri yok.</td></tr>';
   $('tb-lv').innerHTML=lt(L.sort((a,b)=>b[1].s-a[1].s).slice(0,25));
+  {const U={},num=k=>k==='kizil'||k==='endless'?-1:+k;
+   for(const d of days)for(const [id,x] of Object.entries(D.day[d]||{})){if(isTest(id)||!x||!x.lv)continue;const o=blmOku(x.lv),u=U[id]||(U[id]={u:-1,w:-1,kz:false,p:x.p,v:x.v,t:0});
+     for(const k in o){const a=o[k]||{};if(k==='kizil'){if((a.s|0)+(a.w|0)+(a.l|0))u.kz=true;continue;}const n=num(k);if(n<0)continue;if((a.s|0)+(a.w|0)+(a.l|0)>0&&n>u.u)u.u=n;if((a.w|0)>0&&n>u.w)u.w=n;}
+     u.p=x.p||u.p;u.v=x.v||u.v;u.t=Math.max(u.t,x.t||0);}
+   const I=Object.entries(U).filter(([,o])=>o.u>=0).sort((a,b)=>b[1].u-a[1].u||b[1].w-a[1].w||b[1].t-a[1].t).slice(0,50);
+   $('tb-ileri').innerHTML=I.length?'<tr><th class="n">#</th><th>Kimlik</th><th>Cihaz</th><th>Ulaştığı en ileri bölüm</th><th>Kazandığı en ileri bölüm</th><th>Kızıl Elma</th><th class="n">Son görülme</th></tr>'+I.map(([id,o],i)=>`<tr><td class="n">${i+1}</td><td><button type="button" class="kopya" data-id="${esc(id)}" title="Kopyala" style="font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:3px 8px;cursor:pointer">${esc(id.slice(0,8))}…</button></td><td><span class="pill ${esc(o.p)}">${esc(o.p)}</span> ${esc(o.v||'')}</td><td><b>${esc(blmAd(String(o.u)))}</b></td><td>${o.w>=0?esc(blmAd(String(o.w))):'—'}</td><td>${o.kz?'Oynadı':'—'}</td><td class="n">${o.t?new Date(o.t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—'}</td></tr>`).join(''):'<tr><td class="empty">Henüz veri yok.</td></tr>';}
   $('tb-hard').innerHTML=lt(L.filter(([k,o])=>k!=='kizil'&&k!=='endless'&&o.w+o.l>=5).sort((a,b)=>a[1].w/(a[1].w+a[1].l)-b[1].w/(b[1].w+b[1].l)).slice(0,15));
   const BB=BEST[G];$('b-kizil').classList.toggle('hidden',!BB);if(BB){$('b-kizil').querySelector('h2').textContent=BB.title;$('b-kizil').querySelector('.d').textContent=BB.d;}
   best.sort((a,b)=>b-a);{const md=best[Math.floor(best.length/2)]||0;$('r-kizil').innerHTML=best.length?row(BB?BB.top:'En yüksek',100,nf(best[0]))+row(BB?BB.mid:'Ortanca',best[0]?md/best[0]*100:0,nf(md))+row('Kaç kez oynandı',100,nf(best.length)+' (kişi × gün)'):'<div class="empty">Henüz veri yok.</div>';}
