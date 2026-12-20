@@ -227,6 +227,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
       </div>
       <div class="btns"><button class="btn p" id="s-ann">Duyuruyu yayınla</button><button class="btn" id="x-ann">Duyuruyu kaldır</button><span class="saved" id="ok-ann"></span></div>
       <span class="hint">"Yayınla"ya her basışta duyuru yeni sayılır ve daha önce görenlere de bir kez daha gösterilir.</span>
+      <div id="ann-st" style="margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(127,127,127,.12)"><b>Duyuru istatistiği</b><div id="ann-sx" class="hint" style="margin-top:4px">Yükleniyor…</div><button class="btn" id="ann-rf" style="margin-top:8px">Yenile</button></div>
     </div>
     <div><div class="hint" style="margin-bottom:6px">Önizleme</div><div class="prev"><div class="qb"><h3 id="pv-t">Başlık</h3><p id="pv-x">Metin</p><div class="qr"><span id="pv-b">Tamam</span></div></div></div></div>
     </div></div>
@@ -604,7 +605,7 @@ function fillCfg(){const c=DATA.cfg||{},a=c.ads||{},g=GAMES[G],n=c.ann||{},e=c.e
   $('a-pri').value=a.primary||'unity';$('a-gap').value=a.itGap||g.gap;$('a-it').checked=a.interstitial!==false;$('a-free').checked=a.freeOnNoFill===true;
   $('l-every').classList.toggle('hidden',!g.every);$('t-every').textContent=g.everyLbl||'Kaç bölümde bir geçiş reklamı';$('a-every').value=a.itEvery||g.every||'';$('l-ban').classList.toggle('hidden',!g.banner);$('l-it').classList.toggle('hidden',!!g.noIt);$('l-gap').classList.toggle('hidden',!!g.noIt);$('a-ban').checked=a.banner!==false;
   $('n-on').checked=!!n.on;$('n-tt').value=(n.title||{}).tr||'';$('n-te').value=(n.title||{}).en||'';$('n-xt').value=(n.text||{}).tr||'';$('n-xe').value=(n.text||{}).en||'';$('n-link').value=n.link||'';$('n-lt').value=(n.linkText||{}).tr||'';
-  $('n-p').value=n.p||'all';$('n-once').value=n.once===false?'0':'1';$('n-from').value=tsIn(n.from);$('n-to').value=tsIn(n.to);prev();
+  $('n-p').value=n.p||'all';$('n-once').value=n.once===false?'0':'1';$('n-from').value=tsIn(n.from);$('n-to').value=tsIn(n.to);prev();annStats();
   $('e-on').checked=!!e.on;$('e-mul').value=String(e.goldMul||2);$('e-from').value=tsIn(e.from);$('e-to').value=tsIn(e.to);
   $('u-ios').value=((u.min||{}).ios)||'';$('u-and').value=((u.min||{}).android)||'';$('u-force').checked=!!u.force;$('u-uios').value=((u.url||{}).ios)||g.ios;$('u-uand').value=((u.url||{}).android)||g.and;
   ['ok-ads','ok-ann','ok-ev','ok-up','ok-clean'].forEach(i=>$(i).textContent='');}
@@ -619,6 +620,15 @@ $('s-ann').onclick=()=>{const t=$('n-tt').value.trim(),x=$('n-xt').value.trim();
   const v={on:$('n-on').checked||true,id:'a'+Date.now(),title:{tr:t,en:$('n-te').value.trim()||t},text:{tr:x,en:$('n-xe').value.trim()||x},p:$('n-p').value,once:$('n-once').value==='1',from:inTs($('n-from').value),to:inTs($('n-to').value)};
   if(link){v.link=link;v.linkText={tr:$('n-lt').value.trim()||'Aç',en:$('n-lt').value.trim()||'Open'};}
   $('n-on').checked=true;W('ann',v,'ok-ann');};
+async function annStats(){const box=$('ann-sx');if(!box)return;const n=(DATA&&DATA.cfg&&DATA.cfg.ann)||{};
+  const st=n.from||(n.id&&+String(n.id).slice(1))||0;if(!n.id){box.textContent='Henüz yayınlanmış duyuru yok.';return;}
+  const g=G,from=dstr(new Date(st)),to=dstr(new Date());box.textContent='Yükleniyor…';
+  try{const s=await get(query(ref(db,'g/'+g+'/day'),orderByKey(),startAt(from),endAt(to)));if(g!==G)return;
+    let gv=0,gk=0;const V=new Set(),K=new Set();
+    s.forEach(d=>{d.forEach(c=>{if(isTest(c.key))return;const e=(c.val()||{}).ev||{},v=(e.ann_view||{}).n|0,k=(e.ann_click||{}).n|0;if(v){gv+=v;V.add(c.key);}if(k){gk+=k;K.add(c.key);}});});
+    box.innerHTML='Gösterilen: <b>'+nf(V.size)+'</b> kişi ('+nf(gv)+' kez)<br>Linke tıklayan: <b>'+nf(K.size)+'</b> kişi ('+nf(gk)+' kez)<br>Tıklama oranı: <b>'+pct(K.size,V.size)+'</b><br><span style="opacity:.75">'+esc(from)+' – bugün arası'+(n.link?'':' · bu duyuruda link yok')+'</span>';
+  }catch(e){box.textContent='Okunamadı: '+(e.message||e);}}
+$('ann-rf').onclick=annStats;
 $('x-ann').onclick=()=>{const v=Object.assign({},DATA.cfg.ann||{},{on:false});$('n-on').checked=false;W('ann',v,'ok-ann');};
 $('s-ev').onclick=()=>W('event',{on:$('e-on').checked,goldMul:+$('e-mul').value,from:inTs($('e-from').value),to:inTs($('e-to').value)},'ok-ev');
 const vok=v=>!v||/^\d+(\.\d+){0,3}$/.test(v);
