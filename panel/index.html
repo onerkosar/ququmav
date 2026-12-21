@@ -227,9 +227,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
       <label>Metin (Türkçe)<textarea id="bd-xt" maxlength="2000"></textarea></label>
       <label>Metin (İngilizce)<textarea id="bd-xe" maxlength="2000"></textarea></label>
       <div class="f2"><label>Resim bağlantısı (isteğe bağlı)<input id="bd-img" type="url" placeholder="https://..."></label><label>Buton bağlantısı (isteğe bağlı)<input id="bd-link" type="url" placeholder="https://..."></label><label>Buton yazısı<input id="bd-lt" maxlength="24" placeholder="Aç"></label></div>
-      <div class="btns"><button class="btn p" id="bd-gon">Panoya ekle</button><span class="saved" id="bd-ok"></span></div>
+      <div class="btns"><button class="btn p" id="bd-gon">Panoya ekle</button><button class="btn" id="bd-vaz" type="button" style="display:none">Vazgeç</button><span class="saved" id="bd-ok"></span></div>
     </div>
-    <h3 class="sub">Panodaki duyurular</h3><div id="bd-list" class="hint"></div>
+    <h3 class="sub">Panodaki duyurular <span class="hint" id="bd-say"></span></h3><p class="hint" style="margin:0 0 6px">İstediğin kadar duyuru ekleyebilirsin. Oyunda başlıklar liste olarak görünür, oyuncu başlığa dokununca duyurunun tamamı büyük olarak açılır.</p><div id="bd-list" class="hint"></div>
   </div>
   <div class="box"><h2>Açılış duyurusu</h2><p class="d">Oyuncular ana menüyü açınca küçük bir pencere olarak bir kez gösterilir. Türkçe telefonlarda Türkçe, diğerlerinde İngilizce metin çıkar.</p>
     <div class="grid2" style="margin:0">
@@ -713,13 +713,19 @@ $('gf-gon').addEventListener('click',async()=>{const kim=$('gf-kim').value,g={t:
   for(const h of hedef)u['gift/'+h+'/'+id]=g;u['giftlog/'+id]=Object.assign({hedef},g);}
  if(!confirm((kim==='all'?'HERKESE':hedef.length+' kişiye')+' gönderilsin mi?\n'+hediyeYaz(g)))return;
  try{await update(ref(db,'g/yeniceri'),u);ok('gf-ok','Gönderildi ✓');['gf-gold','gf-serbet','gf-mehter','gf-nt','gf-ne','gf-to'].forEach(i=>$(i).value='');$('gf-it').value='';gfCiz();}catch(e){alert('Gönderilemedi: '+(e.message||e));}});
-async function bdCiz(){const L=$('bd-list');if(!L)return;try{const v=(await get(ref(db,'g/yeniceri/cfg/board'))).val()||{};const R=Object.entries(v).sort((a,b)=>(b[1].t||0)-(a[1].t||0));
- L.innerHTML=R.length?R.map(([id,p])=>`<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><b>${esc(p.title&&p.title.tr||'')}</b><br><span class="hint">${tarih(p.t)} · ${esc(String(p.text&&p.text.tr||'').slice(0,90))}</span></div><button type="button" class="btn d" data-bsil="${esc(id)}">Sil</button></div>`).join(''):'Panoda duyuru yok.';}catch(e){L.textContent='Okunamadı: '+(e.message||e);}}
-$('bd-list').addEventListener('click',async e=>{const b=e.target.closest('[data-bsil]');if(!b||!confirm('Bu duyuru panodan silinsin mi?'))return;try{await remove(ref(db,'g/yeniceri/cfg/board/'+b.dataset.bsil));bdCiz();}catch(er){alert(er.message||er);}});
+let BD={},BDE=null;const BDF=['bd-tt','bd-te','bd-xt','bd-xe','bd-img','bd-link','bd-lt'];
+function bdTemiz(){BDE=null;BDF.forEach(i=>$(i).value='');$('bd-gon').textContent='Panoya ekle';$('bd-vaz').style.display='none';}
+$('bd-vaz').addEventListener('click',bdTemiz);
+async function bdCiz(){const L=$('bd-list');if(!L)return;try{const v=(await get(ref(db,'g/yeniceri/cfg/board'))).val()||{};BD=v;const R=Object.entries(v).sort((a,b)=>(b[1].t||0)-(a[1].t||0));$('bd-say').textContent='('+R.length+')';
+ L.innerHTML=R.length?R.map(([id,p])=>`<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><b>${esc(p.title&&p.title.tr||'')}</b><br><span class="hint">${tarih(p.t)} · ${esc(String(p.text&&p.text.tr||'').slice(0,90))}</span></div><button type="button" class="btn" data-bduz="${esc(id)}">Düzenle</button><button type="button" class="btn d" data-bsil="${esc(id)}">Sil</button></div>`).join(''):'Panoda duyuru yok.';}catch(e){L.textContent='Okunamadı: '+(e.message||e);}}
+$('bd-list').addEventListener('click',e=>{const d=e.target.closest('[data-bduz]');if(!d)return;const p=BD[d.dataset.bduz];if(!p)return;BDE=d.dataset.bduz;const g=(o,k)=>o&&typeof o==='object'?(o[k]||''):(o||'');
+ $('bd-tt').value=g(p.title,'tr');$('bd-te').value=g(p.title,'en');$('bd-xt').value=g(p.text,'tr');$('bd-xe').value=g(p.text,'en');$('bd-img').value=p.img||'';$('bd-link').value=p.link||'';$('bd-lt').value=g(p.linkText,'tr');
+ $('bd-gon').textContent='Değişikliği kaydet';$('bd-vaz').style.display='';$('bd-tt').scrollIntoView({behavior:'smooth',block:'center'});});
+$('bd-list').addEventListener('click',async e=>{const b=e.target.closest('[data-bsil]');if(!b||!confirm('Bu duyuru panodan silinsin mi?'))return;try{await remove(ref(db,'g/yeniceri/cfg/board/'+b.dataset.bsil));if(BDE===b.dataset.bsil)bdTemiz();bdCiz();}catch(er){alert(er.message||er);}});
 $('bd-gon').addEventListener('click',async()=>{const tt=$('bd-tt').value.trim(),te=$('bd-te').value.trim(),xt=$('bd-xt').value.trim(),xe=$('bd-xe').value.trim();if(!tt&&!te)return alert('Başlık yaz.');
- const p={t:Date.now(),title:{tr:tt||te,en:te||tt},text:{tr:xt||xe,en:xe||xt}};const img=$('bd-img').value.trim(),ln=$('bd-link').value.trim(),lt=$('bd-lt').value.trim();
+ const p={t:BDE&&BD[BDE]&&BD[BDE].t||Date.now(),title:{tr:tt||te,en:te||tt},text:{tr:xt||xe,en:xe||xt}};const img=$('bd-img').value.trim(),ln=$('bd-link').value.trim(),lt=$('bd-lt').value.trim();
  if(img){if(!/^https:\/\//.test(img))return alert('Resim bağlantısı https ile başlamalı.');p.img=img;}if(ln){if(!/^https:\/\//.test(ln))return alert('Buton bağlantısı https ile başlamalı.');p.link=ln;if(lt)p.linkText={tr:lt,en:lt};}
- try{await set(ref(db,'g/yeniceri/cfg/board/'+yeniId()),p);ok('bd-ok','Panoya eklendi ✓');['bd-tt','bd-te','bd-xt','bd-xe','bd-img','bd-link','bd-lt'].forEach(i=>$(i).value='');bdCiz();}catch(e){alert('Eklenemedi: '+(e.message||e));}});
+ try{const duz=!!BDE;await set(ref(db,'g/yeniceri/cfg/board/'+(BDE||yeniId())),p);ok('bd-ok',duz?'Duyuru güncellendi ✓':'Panoya eklendi ✓');bdTemiz();bdCiz();}catch(e){alert('Eklenemedi: '+(e.message||e));}});
 function dhAc(){if(G==='yeniceri'){gfCiz();bdCiz();}}
 
 // ---------- kullanıcı adları ----------
