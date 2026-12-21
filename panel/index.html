@@ -693,7 +693,7 @@ const dtv=v=>v?new Date(v).getTime():null;
 const tarih=t=>t?new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
 const AD=k=>{const x=(window.YC_VERI&&YC_VERI.cat||[]).find(i=>i.k==='i_'+k.id&&i.c===k.c);return x?x.n:k.id;};
 const KATN={weapons:'Kılıç',bows:'Yay',chars:'Karakter',outfits:'Kıyafet'};
-(()=>{const s=$('gf-it');if(!s)return;const C=(window.YC_VERI&&YC_VERI.cat)||[];for(const c of Object.keys(KATN)){const g=document.createElement('optgroup');g.label=KATN[c];for(const x of C.filter(i=>i.c===c)){const o=document.createElement('option');o.value=c+':'+x.k.slice(2);o.textContent=x.n+(x.p?' · '+nf(x.p)+' altın':'');g.appendChild(o);}s.appendChild(g);}})();
+(()=>{const s=$('gf-it');if(!s)return;const C=(window.YC_VERI&&YC_VERI.cat)||[];for(const c of Object.keys(KATN)){const g=document.createElement('optgroup');g.label=KATN[c];for(const x of C.filter(i=>i.c===c)){const o=document.createElement('option');o.value=c+':'+x.k.slice(2);o.textContent=(x.i>=0?(x.i+1)+'. ada · ':'')+x.n+(x.p?' · '+nf(x.p)+' altın':'');g.appendChild(o);}s.appendChild(g);}})();
 $('gf-kim').addEventListener('change',()=>$('gf-hl').classList.toggle('hidden',$('gf-kim').value==='all'));
 function hedefSec(id){sekme('dh');$('gf-kim').value='d';$('gf-hl').classList.remove('hidden');const h=$('gf-hedef');h.value=h.value&&!h.value.split(',').map(x=>x.trim()).includes(id)?h.value+', '+id:id;h.scrollIntoView({block:'center'});}
 const hediyeYaz=g=>{const p=[];if(g.gold)p.push(nf(g.gold)+' altın');for(const k in g.inv||{})p.push(g.inv[k]+' × '+(k==='serbet'?'Şerbet':'Mehter'));for(const x of g.it||[])p.push(AD(x));return p.join(' · ')||'sadece mesaj';};

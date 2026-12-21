@@ -8,9 +8,9 @@ function YCAyar(root,{oku,degistir}){
   ['g_gold','Bölümlerden kazanılan altın','Düşman, hazine, kese ve boss altını.'],['g_daily','Görev ve video ödülleri','Günlük görev altını ile reklam izleme altını. Bugünün görevleri değişmez, yarınki görevlerden başlar.'],
   ['g_arrow','Bizim ok hasarımız',''],['g_slap','Bizim tokat hasarımız',''],['g_pasha','Paşa kartlarının etkisi','Altın ve güçlendirme düşürme kartları hariç.'],['g_hekim','Hekim ücreti','Çarşıdaki "canı tamamen doldur" ücreti; eksik cana göre hesaplanır.']];
  const CAT=[['ups','Güç yükseltmeleri'],['items','Şerbet ve mehter'],['dogs','Köpekler'],['weapons','Kılıçlar'],['bows','Yaylar'],['chars','Karakterler'],['outfits','Kıyafetler']];
- const BY={};for(const c of V.cat)BY[c.k]=c;const noFx=c=>c.k==='it_mehter';
+ const BY={};for(const c of V.cat)BY[c.k]=c;const noFx=c=>c.k==='it_mehter'||c.v===1;const GEAR={weapons:1,bows:1,chars:1,outfits:1};
  // --- durum ---
- let S=null,D={lv:{},pr:{},fx:{},oz:{},ozg:{}},ST={},STL='',sek='lv',n=50,busy=false,F={ada:'0',ara:'',sira:'no',tur:'hep'},kat='ups',msg=['',''];
+ let S=null,D={lv:{},pr:{},fx:{},oz:{},ozg:{}},ST={},STL='',sek='lv',n=50,busy=false,F={ada:'0',ara:'',sira:'no',tur:'hep'},fAda='0',kat='ups',msg=['',''];
  const savP=i=>{const o=S?.lv?.['l'+i];return o&&typeof o.p==='number'?o.p:100;},savC=i=>S?.lv?.['l'+i]?.c===1;
  const curP=i=>D.lv[i]?.p??savP(i),curC=i=>D.lv[i]?.c??savC(i);
  const savF=k=>typeof S?.fx?.[k]==='number'?S.fx[k]:100,curF=k=>D.fx[k]??savF(k);
@@ -48,10 +48,10 @@ function YCAyar(root,{oku,degistir}){
  function urun(c){const k=c.k,f=!noFx(c),r=curR(k),sr=savR(k),x=curF(k),sx=savF(k),chg=D.pr[k]!=null||D.fx[k]!=null;
   const fy=c.p>0?`<label class="two"><small>${c.c==='ups'?'İlk seviye fiyatı':'Fiyat'} · kayıtlı <b>${nf(sr)}</b>${sr!==c.p?' (normali '+nf(c.p)+')':''}</small><input class="pi${r!==sr?' x':''}" inputmode="numeric" data-p="${k}" value="${r}" aria-label="${esc(c.n)} fiyatı"></label>${c.c==='ups'?`<div class="two"><small>Seviye 5: ${nf(upF(r,4))} · Seviye 10: ${nf(upF(r,9))}</small></div>`:''}${r!==sr?`<div class="new">${r<sr?'%'+Math.round((1-r/sr)*100)+' ucuz':'%'+Math.round((r/sr-1)*100)+' pahalı'}</div>`:''}`:'<div class="two"><small>Bedava, baştan açık</small></div>';
   return`<div class="it pr${chg?' ch':''}" data-r="${k}"><div class="nm"><b>${esc(c.n)}</b><small>${c.i>=0?esc(V.sef[c.i])+' · ':''}${esc(etki(c,k))}</small></div><div>${fy}</div><div>${f?`<div class="two"><small>Etki gücü · kayıtlı <b>%${sx}</b></small></div>${adim('fx:'+k,x,x!==sx,c.n+' etkisi')}`:'<div class="two"><small>Sadece fiyatı değişir</small></div>'}</div></div>`;}
- function fiyatlar(){const L=V.cat.filter(c=>c.c===kat);
+ function fiyatlar(){const op=(v,t,s)=>`<option value="${v}"${String(s)===String(v)?' selected':''}>${esc(t)}</option>`;const L=V.cat.filter(c=>c.c===kat&&(!GEAR[kat]||fAda==='hep'||c.i===+fAda));
   return`<div class="box"><h2>Fiyatlar ve etkileri</h2><p class="d">Etki gücü %100 oyunun normalidir. %120 yaparsan o eşya ya da yükseltme yazan etkisini %20 fazla verir, çarşıdaki yazı da kendiliğinden değişir. Önceden satın almış oyuncular da yeni etkiyi alır.</p>
   <div class="sub">${CAT.map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${k===kat}">${t}</button>`).join('')}</div>
-  <div class="bulk"><span>Bu gruptaki bütün fiyatlar:</span><button type="button" class="sm" data-bp="0.9">%10 ucuzlat</button><button type="button" class="sm" data-bp="1.1">%10 pahalılaştır</button><button type="button" class="sm" data-bp="0">Normale döndür</button></div>${L.map(urun).join('')}</div>`;}
+  ${GEAR[kat]?`<div class="fl"><label>Ada<select data-fa="1">${op('hep','Bütün adalar',fAda)}${V.sef.map((s,k)=>op(k,(k+1)+'. '+s,fAda)).join('')}</select></label></div><p class="d">Her adada 6 eşya var: adanın kendi eşyası ve onun Bakır, Gümüş, Sedef, Rûmî, Altın işlemeli 5 kademesi. Kademelerin etkisi adanın kendi eşyasının etkisine göre ayarlanır; onların yalnız fiyatı değişir.</p>`:''}<div class="bulk"><span>Bu gruptaki bütün fiyatlar (bütün adalar):</span><button type="button" class="sm" data-bp="0.9">%10 ucuzlat</button><button type="button" class="sm" data-bp="1.1">%10 pahalılaştır</button><button type="button" class="sm" data-bp="0">Normale döndür</button></div>${L.map(urun).join('')}</div>`;}
  function genel(){return`<div class="box"><h2>Genel oranlar</h2><p class="d">Bütün oyunu birden etkiler. %100 oyunun normalidir.</p>${GEN.map(([k,t,d])=>{const x=curF(k),s=savF(k);return`<div class="it pr${D.fx[k]!=null?' ch':''}" data-r="${k}"><div class="nm"><b>${t}</b><small>${d}</small></div><div class="sv"><small>Kayıtlı</small><b class="${s!==100?'x':''}">%${s}</b></div><div>${adim('fx:'+k,x,x!==s,t)}</div></div>`;}).join('')}</div>`;}
  const OA=k=>k==='hep'?'Bütün özel günler':OG.GUN[k].ad,KAY={'-1':'1 gün önce','0':'takvimdeki gün','1':'1 gün sonra'};let TB={},TG='';
  const tarih=k=>{const d=new Date(),g=d.toDateString(),i=k+curG(k);if(g!==TG){TG=g;TB={};}return i in TB?TB[i]:TB[i]=OG.sonraki(k,curG(k),d);};
@@ -96,7 +96,7 @@ function YCAyar(root,{oku,degistir}){
   if(d.b!=null){for(const i of liste())setP(i,d.b==='0'?100:curP(i)+ +d.b);return ciz();}
   if(d.bp!=null){for(const c of V.cat)if(c.c===kat&&c.p>0)setR(c.k,d.bp==='0'?c.p:Math.round(curR(c.k)*d.bp/(c.p>=1000?50:5))*(c.p>=1000?50:5));return ciz();}
   if(d.more!=null){n+=100;return ciz();}if(d.undo!=null){sil();return ciz();}if(d.save!=null)sor();});
- root.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.i){const v=sayi(t.value);if(v!=null)uygula(d.i,v);setTimeout(ciz);}else if(d.p){const v=sayi(t.value);if(v!=null)setR(d.p,v);setTimeout(ciz);}else if(d.g){setG(d.g,+t.value);setTimeout(ciz);}else if(d.f&&d.f!=='ara'){F[d.f]=t.value;n=50;ciz();}});
+ root.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.i){const v=sayi(t.value);if(v!=null)uygula(d.i,v);setTimeout(ciz);}else if(d.p){const v=sayi(t.value);if(v!=null)setR(d.p,v);setTimeout(ciz);}else if(d.g){setG(d.g,+t.value);setTimeout(ciz);}else if(d.fa){fAda=t.value;ciz();}else if(d.f&&d.f!=='ara'){F[d.f]=t.value;n=50;ciz();}});
  root.addEventListener('input',e=>{if(e.target.dataset.f==='ara'){F.ara=e.target.value;if(F.ara&&F.ada==='0'&&!/^\d+$/.test(F.ara.trim()))F.ada='hep';n=50;ciz();}});
  addEventListener('beforeunload',e=>{if(degisenler().length)e.preventDefault();});
  return{ac,veri(st,et){ST=st;STL=et;if(S&&!root.contains(document.activeElement))ciz();else if(S&&document.activeElement?.tagName!=='INPUT')ciz();},ad,kirli:()=>degisenler().length};
