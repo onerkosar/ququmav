@@ -65,7 +65,7 @@ main{max-width:1240px;margin:auto;padding:18px 16px 60px}
   <button class="out" id="logout">Çıkış</button>
 </div></header>
 <div class="tabwrap"><nav class="tabs" id="tabs">
-  <button data-t="ov" class="on"><span class="tl">Genel bakış</span><span class="ts">Genel</span></button><button data-t="pl"><span class="tl">Oyuncular</span><span class="ts">Oyuncu</span></button><button data-t="sv"><span class="tl">Sürümler</span><span class="ts">Sürüm</span></button><button data-t="lv"><span class="tl">Bölümler</span><span class="ts">Bölüm</span></button><button data-t="ad"><span class="tl">Reklamlar</span><span class="ts">Reklam</span></button><button data-t="tp" id="tab-tp"><span class="tl">Reklamcılara torpil</span><span class="ts">Torpil</span></button><button data-t="er"><span class="tl">Hatalar</span><span class="ts">Hata</span></button><button data-t="bl" id="tab-bl"><span class="tl">Güç, bakım ve fiyatlar</span><span class="ts">Güç</span></button><button data-t="cf"><span class="tl">Ayarlar ve duyurular</span><span class="ts">Ayarlar</span></button><button data-t="st"><span class="tl">Mağaza verileri</span><span class="ts">Mağaza</span></button>
+  <button data-t="ov" class="on"><span class="tl">Genel bakış</span><span class="ts">Genel</span></button><button data-t="pl"><span class="tl">Oyuncular</span><span class="ts">Oyuncu</span></button><button data-t="sv"><span class="tl">Sürümler</span><span class="ts">Sürüm</span></button><button data-t="lv"><span class="tl">Bölümler</span><span class="ts">Bölüm</span></button><button data-t="ad"><span class="tl">Reklamlar</span><span class="ts">Reklam</span></button><button data-t="tp" id="tab-tp"><span class="tl">En çok izleyenler</span><span class="ts">Enler</span></button><button data-t="er"><span class="tl">Hatalar</span><span class="ts">Hata</span></button><button data-t="bl" id="tab-bl"><span class="tl">Güç, bakım ve fiyatlar</span><span class="ts">Güç</span></button><button data-t="dh"><span class="tl">Duyuru ve hediye</span><span class="ts">Duyuru</span></button><button data-t="ka" id="tab-ka"><span class="tl">Kullanıcı adları</span><span class="ts">Adlar</span></button><button data-t="cf"><span class="tl">Ayarlar ve duyurular</span><span class="ts">Ayarlar</span></button><button data-t="st"><span class="tl">Mağaza verileri</span><span class="ts">Mağaza</span></button>
 </nav></div>
 <main>
 <style>
@@ -81,7 +81,7 @@ main{max-width:1240px;margin:auto;padding:18px 16px 60px}
 #period strong{font-size:15px;margin-right:auto}
 #period .choices{display:flex;gap:5px;flex-wrap:wrap}
 #period [role=status]{flex-basis:100%}
-main.busy>section:not(#t-cf):not(#t-bl):not(#t-tp){display:none}
+main.busy>section:not(#t-cf):not(#t-bl):not(#t-tp):not(#t-dh):not(#t-ka){display:none}
 @media(max-width:700px){#interval label{flex:1 1 40%}#period button{padding:6px 10px}#period .choices{width:100%}#period .choices button{flex:1;white-space:nowrap}}
 </style>
 <div id="period">
@@ -211,23 +211,37 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .prev h3{margin:0 0 6px;font-size:18px}.prev p{margin:0 0 12px;white-space:pre-wrap}.prev .qr{display:flex;justify-content:flex-end;gap:8px}.prev .qr span{background:#d9a441;border-radius:10px;padding:8px 14px;font-weight:600}
 </style>
 <section id="t-bl" class="hidden"><div id="ycayar"></div></section>
-<section id="t-cf" class="hidden">
-  <p class="note">Buradaki ayarlar oyunlara güncelleme atmadan uygulanır. Oyun ayarları açılışta ve her 15 dakikada bir alır; internet yoksa son bildiği ayarla çalışır. Uzaktan kod gönderilmez, sadece ayar değerleri gönderilir; bu yüzden App Store ve Google Play kurallarına uygundur.</p>
-
-  <div class="box"><h2>Reklam ayarları</h2><p class="d">Önce hangi reklam ağının deneneceği, geçiş reklamlarının sıklığı.</p>
+<section id="t-dh" class="hidden">
+  <p class="note">Buradaki her şey oyunlara güncelleme atmadan gider. Oyun ayarları açılışta ve 15 dakikada bir alır; hediyeler ana menü açıkken yarım dakikada bir kontrol edilir.</p>
+  <div class="box ycx"><h2>Hediye gönder</h2><p class="d">Oyuncunun ana menüsündeki hediye kutusuna düşer; okunana/alınana kadar kutu üstünde sayı görünür. Her hediyeyi her oyuncu sadece bir kez alabilir.</p>
     <div class="form">
       <div class="f2">
-        <label>Önce denenecek reklam ağı<select id="a-pri"><option value="unity">Unity Ads (yoksa AdMob)</option><option value="admob">AdMob (yoksa Unity Ads)</option></select><span class="hint">AdMob hesabın onaylanınca AdMob'u seçerek karşılaştırabilirsin.</span></label>
-        <label id="l-gap">Geçiş reklamları arası en az süre (saniye)<input id="a-gap" type="number" min="15" max="600" step="5"></label>
-        <label id="l-every"><span id="t-every">Kaç bölümde bir geçiş reklamı</span><input id="a-every" type="number" min="1" max="20" step="1"></label>
+        <label>Kime<select id="gf-kim"><option value="all">Herkese</option><option value="n">Kullanıcı adına</option><option value="d">Cihaz kimliğine</option></select></label>
+        <label id="gf-hl" class="hidden">Kullanıcı adları / kimlikler<input id="gf-hedef" placeholder="virgülle ayır: ali_kilic, emre"><span class="hint">Birden fazla yazabilirsin.</span></label>
       </div>
-      <label class="tg" id="l-it"><input type="checkbox" id="a-it"> Geçiş reklamları açık</label>
-      <label class="tg" id="l-ban"><input type="checkbox" id="a-ban"> Banner reklam açık <span class="hint">(oyunun bir sonraki açılışında geçerli olur)</span></label>
-      <label class="tg"><input type="checkbox" id="a-free"> Reklam bulunamazsa ödülü yine de ver <span class="hint">(reklam doluluğu düşükken oyuncu kaybetmesin)</span></label>
-      <div class="btns"><button class="btn p" id="s-ads">Reklam ayarlarını kaydet</button><span class="saved" id="ok-ads"></span></div>
-    </div></div>
-
-  <div class="box"><h2>Duyuru</h2><p class="d">Oyuncular ana menüyü açınca bir kez gösterilir. Türkçe telefonlarda Türkçe, diğerlerinde İngilizce metin çıkar.</p>
+      <div class="f2">
+        <label>Altın<input id="gf-gold" type="number" min="0" max="10000000" inputmode="numeric" placeholder="0"></label>
+        <label>Şifa Şerbeti<input id="gf-serbet" type="number" min="0" max="5" inputmode="numeric" placeholder="0"></label>
+        <label>Mehter Marşı<input id="gf-mehter" type="number" min="0" max="3" inputmode="numeric" placeholder="0"></label>
+        <label>Çarşı eşyası<select id="gf-it"><option value="">Yok</option></select></label>
+      </div>
+      <div class="f2"><label>Not (Türkçe)<input id="gf-nt" maxlength="160" placeholder="Bayramın kutlu olsun!"></label><label>Not (İngilizce)<input id="gf-ne" maxlength="160"></label></div>
+      <div class="f2"><label>Son gün (isteğe bağlı)<input id="gf-to" type="datetime-local"><span class="hint">Bu tarihten sonra alınmamış hediye kutudan kalkar.</span></label></div>
+      <div class="btns"><button class="btn p" id="gf-gon">Hediyeyi gönder</button><span class="saved" id="gf-ok"></span></div>
+    </div>
+    <h3 class="sub">Gönderilen hediyeler</h3><div id="gf-list" class="hint">Yükleniyor…</div>
+  </div>
+  <div class="box ycx"><h2>Duyuru panosu</h2><p class="d">Ana menüdeki pano düğmesinde açılan büyük duyuru sayfası. Yeni duyuru, oyuncu panoyu açıp kapatana kadar düğmede sayı olarak görünür; sonra "Okundu" yazar ama tekrar okunabilir.</p>
+    <div class="form">
+      <div class="f2"><label>Başlık (Türkçe)<input id="bd-tt" maxlength="80"></label><label>Başlık (İngilizce)<input id="bd-te" maxlength="80"></label></div>
+      <label>Metin (Türkçe)<textarea id="bd-xt" maxlength="2000"></textarea></label>
+      <label>Metin (İngilizce)<textarea id="bd-xe" maxlength="2000"></textarea></label>
+      <div class="f2"><label>Resim bağlantısı (isteğe bağlı)<input id="bd-img" type="url" placeholder="https://..."></label><label>Buton bağlantısı (isteğe bağlı)<input id="bd-link" type="url" placeholder="https://..."></label><label>Buton yazısı<input id="bd-lt" maxlength="24" placeholder="Aç"></label></div>
+      <div class="btns"><button class="btn p" id="bd-gon">Panoya ekle</button><span class="saved" id="bd-ok"></span></div>
+    </div>
+    <h3 class="sub">Panodaki duyurular</h3><div id="bd-list" class="hint"></div>
+  </div>
+  <div class="box"><h2>Açılış duyurusu</h2><p class="d">Oyuncular ana menüyü açınca küçük bir pencere olarak bir kez gösterilir. Türkçe telefonlarda Türkçe, diğerlerinde İngilizce metin çıkar.</p>
     <div class="grid2" style="margin:0">
     <div class="form">
       <label class="tg"><input type="checkbox" id="n-on"> Duyuru yayında</label>
@@ -256,6 +270,37 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
       <label class="tg"><input type="checkbox" id="e-on"> Etkinlik açık</label>
       <div class="f2"><label>Altın çarpanı<select id="e-mul"><option>1.5</option><option selected>2</option><option>3</option></select></label><label>Başlangıç<input id="e-from" type="datetime-local"></label><label>Bitiş<input id="e-to" type="datetime-local"></label></div>
       <div class="btns"><button class="btn p" id="s-ev">Etkinliği kaydet</button><span class="saved" id="ok-ev"></span></div>
+    </div></div>
+
+</section>
+<section id="t-ka" class="hidden">
+  <p class="note">Oyuncular kullanıcı adını Ayarlar'dan alır (zorunlu değil). Küfür, hakaret, dine ve ırka saldıran adlar oyunda filtreye takılır; geçenler burada "Bekliyor" olarak görünür. Yasakladığın ad enler listesinden hemen kalkar, oyuncuya yeni ad seçmesi söylenir. Kaydı silinmez.</p>
+  <div class="box"><h2>Kullanıcı adları</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px">
+      <select id="ka-f"><option value="w">Bekleyenler</option><option value="r">Bildirilenler</option><option value="b">Yasaklılar</option><option value="o">Onaylılar</option><option value="all">Hepsi</option></select>
+      <input id="ka-q" placeholder="Ara" style="min-height:40px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card);color:inherit">
+      <button type="button" class="btn" id="ka-yen">Yenile</button><button type="button" class="btn p" id="ka-hep">Görünenlerin hepsini onayla</button><span class="hint" id="ka-say"></span>
+    </div>
+    <div class="scroll"><table id="tb-ka"></table></div>
+  </div>
+  <div class="box"><h2>Yasak kelimeler</h2><p class="d">Oyunun kendi filtresine ek olarak bu parçaları içeren adlar alınamaz (büyük/küçük harf, Türkçe harf, 0→o, 1→i gibi oyunlar fark etmez). Virgülle ya da alt alta yaz.</p>
+    <div class="form"><textarea id="ka-bw" placeholder="örnek, baskakelime"></textarea><div class="btns"><button class="btn p" id="ka-bws">Kaydet</button><span class="saved" id="ka-bwok"></span></div></div>
+  </div>
+</section>
+<section id="t-cf" class="hidden">
+  <p class="note">Buradaki ayarlar oyunlara güncelleme atmadan uygulanır. Oyun ayarları açılışta ve her 15 dakikada bir alır; internet yoksa son bildiği ayarla çalışır. Uzaktan kod gönderilmez, sadece ayar değerleri gönderilir; bu yüzden App Store ve Google Play kurallarına uygundur.</p>
+
+  <div class="box"><h2>Reklam ayarları</h2><p class="d">Önce hangi reklam ağının deneneceği, geçiş reklamlarının sıklığı.</p>
+    <div class="form">
+      <div class="f2">
+        <label>Önce denenecek reklam ağı<select id="a-pri"><option value="unity">Unity Ads (yoksa AdMob)</option><option value="admob">AdMob (yoksa Unity Ads)</option></select><span class="hint">AdMob hesabın onaylanınca AdMob'u seçerek karşılaştırabilirsin.</span></label>
+        <label id="l-gap">Geçiş reklamları arası en az süre (saniye)<input id="a-gap" type="number" min="15" max="600" step="5"></label>
+        <label id="l-every"><span id="t-every">Kaç bölümde bir geçiş reklamı</span><input id="a-every" type="number" min="1" max="20" step="1"></label>
+      </div>
+      <label class="tg" id="l-it"><input type="checkbox" id="a-it"> Geçiş reklamları açık</label>
+      <label class="tg" id="l-ban"><input type="checkbox" id="a-ban"> Banner reklam açık <span class="hint">(oyunun bir sonraki açılışında geçerli olur)</span></label>
+      <label class="tg"><input type="checkbox" id="a-free"> Reklam bulunamazsa ödülü yine de ver <span class="hint">(reklam doluluğu düşükken oyuncu kaybetmesin)</span></label>
+      <div class="btns"><button class="btn p" id="s-ads">Reklam ayarlarını kaydet</button><span class="saved" id="ok-ads"></span></div>
     </div></div>
 
   <div class="box"><h2>Güncelleme uyarısı</h2><p class="d">Bu sürümden eski oyunlarda menüde "Yeni sürüm hazır" penceresi ve mağaza butonu çıkar. Yeni sürüm mağazada yayınlandıktan sonra aç.</p>
@@ -322,9 +367,9 @@ onAuthStateChanged(auth,u=>{$('login').classList.toggle('hidden',!!u);$('app').c
 // ---------- navigation ----------
 $('on-sira').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ONSIRA=b.dataset.s;[...$('on-sira').children].forEach(x=>x.classList.toggle('on',x===b));canliYaz();});
 document.addEventListener('click',e=>{const b=e.target.closest('button.kopya');if(!b)return;const id=b.dataset.id;(navigator.clipboard?navigator.clipboard.writeText(id):Promise.reject()).then(()=>{const t=b.textContent;b.textContent='kopyalandı ✓';setTimeout(()=>b.textContent=t,1200);},()=>prompt('Kimlik:',id));});
-$('gsw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;G=b.dataset.g;$('tab-bl').classList.toggle('hidden',G!=='yeniceri');$('tab-tp').classList.toggle('hidden',G!=='yeniceri');if(tab==='tp'&&G!=='yeniceri')sekme('ad');if(tab==='bl'&&G!=='yeniceri')sekme('lv');[...$('gsw').children].forEach(x=>x.classList.toggle('on',x===b));load();});
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;$('period').classList.toggle('hidden',tab==='cf');[...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b));try{b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});scrollTo(0,0)}catch(_){}
-  document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='t-'+tab));if(tab==='bl')YC.ac();});
+$('gsw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;G=b.dataset.g;$('tab-bl').classList.toggle('hidden',G!=='yeniceri');$('tab-tp').classList.toggle('hidden',G!=='yeniceri');$('tab-ka').classList.toggle('hidden',G!=='yeniceri');document.querySelectorAll('.ycx').forEach(x=>x.classList.toggle('hidden',G!=='yeniceri'));if((tab==='tp'||tab==='ka')&&G!=='yeniceri')sekme('ad');if(tab==='bl'&&G!=='yeniceri')sekme('lv');[...$('gsw').children].forEach(x=>x.classList.toggle('on',x===b));load();});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;$('period').classList.toggle('hidden',tab==='cf'||tab==='dh'||tab==='ka');[...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b));try{b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});scrollTo(0,0)}catch(_){}
+  document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='t-'+tab));if(tab==='bl')YC.ac();if(tab==='dh')dhAc();if(tab==='ka')kaAc();});
 
 
 // ---------- data ----------
@@ -377,7 +422,7 @@ async function load(){
   $('loading').classList.remove('hidden');
   if(onRef){onRef();onRef=null;}
   const changeGame=DATA?.game!==game;
-  $('t-cf').inert=changeGame;
+  $('t-cf').inert=changeGame;$('t-dh').inert=changeGame;
   try{
     const read=(path,end)=>get(query(ref(db,'g/'+game+'/'+path),orderByKey(),startAt(from),endAt(end)));
     // Follow-up days are used only for retention.
@@ -393,7 +438,7 @@ async function load(){
     document.querySelector('main').classList.remove('busy');
     render();
     if(changeGame)fillCfg();
-    $('t-cf').inert=false;
+    $('t-cf').inert=false;$('t-dh').inert=false;
     if(to===today)live();
   }catch(e){
     if(id!==requestId)return;
@@ -645,11 +690,11 @@ let TOPAD=[],TP=null;
 const tpKat=v=>{v=Math.round((+v||1)*10)/10;return Math.max(1,Math.min(5,v));};
 function tpYukle(){if(TP&&TP.g===G)return;const b=(DATA&&DATA.game===G&&DATA.cfg&&DATA.cfg.boost)||{};TP={g:G,on:!!b.on,ids:Object.assign({},b.ids||{})};}
 function tpCiz(){if(G!=='yeniceri'||!$('tb-tp'))return;tpYukle();$('tp-on').checked=TP.on;
- const L=TOPAD;$('tb-tp').innerHTML=L.length?'<tr><th class="n">#</th><th>Kimlik</th><th>Cihaz</th><th class="n">Reklam</th><th class="n">Ödüllü</th><th class="n">Geçiş</th><th class="n">Gün</th><th class="n">Süre</th><th class="n">Son görülme</th><th class="n">Torpil (kat)</th></tr>'+L.map(([id,o],i)=>`<tr><td class="n">${i+1}</td><td><button type="button" class="kopya" data-id="${esc(id)}" style="font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:3px 8px;cursor:pointer">${esc(id.slice(0,8))}…</button></td><td><span class="pill ${esc(o.p)}">${esc(o.p)}</span></td><td class="n"><b>${nf(o.rw+o.it)}</b></td><td class="n">${nf(o.rw)}</td><td class="n">${nf(o.it)}</td><td class="n">${nf(o.gun)}</td><td class="n">${dur(o.sec)}</td><td class="n">${o.t?new Date(o.t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—'}</td><td class="n"><input type="number" inputmode="decimal" min="1" max="5" step="0.1" data-tp="${esc(id)}" value="${TP.ids[id]||1}" style="width:76px;min-height:38px;text-align:right"></td></tr>`).join(''):'<tr><td class="empty">Bu dönemde reklam izleyen yok.</td></tr>';
+ const L=TOPAD;$('tb-tp').innerHTML=L.length?'<tr><th class="n">#</th><th>Kimlik</th><th>Cihaz</th><th class="n">Reklam</th><th class="n">Ödüllü</th><th class="n">Geçiş</th><th class="n">Gün</th><th class="n">Süre</th><th class="n">Son görülme</th><th class="n">Torpil (kat)</th><th></th></tr>'+L.map(([id,o],i)=>`<tr><td class="n">${i+1}</td><td><button type="button" class="kopya" data-id="${esc(id)}" style="font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:3px 8px;cursor:pointer">${esc(id.slice(0,8))}…</button></td><td><span class="pill ${esc(o.p)}">${esc(o.p)}</span></td><td class="n"><b>${nf(o.rw+o.it)}</b></td><td class="n">${nf(o.rw)}</td><td class="n">${nf(o.it)}</td><td class="n">${nf(o.gun)}</td><td class="n">${dur(o.sec)}</td><td class="n">${o.t?new Date(o.t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—'}</td><td class="n"><input type="number" inputmode="decimal" min="1" max="5" step="0.1" data-tp="${esc(id)}" value="${TP.ids[id]||1}" style="width:76px;min-height:38px;text-align:right"></td><td><button type="button" class="btn" data-hd="${esc(id)}">Hediye</button></td></tr>`).join(''):'<tr><td class="empty">Bu dönemde reklam izleyen yok.</td></tr>';
  const ic=new Set(L.map(x=>x[0])),dis=Object.entries(TP.ids).filter(([id])=>!ic.has(id));
  $('tp-dis').innerHTML=dis.length?'<h3 class="sub">Bu dönemin listesinde olmayan torpilliler</h3>'+dis.map(([id,k])=>`<div style="display:flex;gap:8px;align-items:center;margin:4px 0"><code>${esc(id.slice(0,8))}…</code><b>${k}×</b><button type="button" class="btn d" data-tpsil="${esc(id)}">Kaldır</button></div>`).join(''):'';}
 function tpAta(id,k){k=tpKat(k);if(k>1)TP.ids[id]=k;else delete TP.ids[id];}
-$('tb-tp').addEventListener('change',e=>{const i=e.target.closest('input[data-tp]');if(!i)return;tpAta(i.dataset.tp,i.value);i.value=TP.ids[i.dataset.tp]||1;});
+$('tb-tp').addEventListener('click',e=>{const b=e.target.closest('[data-hd]');if(b)hedefSec(b.dataset.hd);});$('tb-tp').addEventListener('change',e=>{const i=e.target.closest('input[data-tp]');if(!i)return;tpAta(i.dataset.tp,i.value);i.value=TP.ids[i.dataset.tp]||1;});
 $('tp-dis').addEventListener('click',e=>{const b=e.target.closest('[data-tpsil]');if(!b)return;delete TP.ids[b.dataset.tpsil];tpCiz();});
 $('tp-on').addEventListener('change',e=>{tpYukle();TP.on=e.target.checked;});
 const tpSec=()=>TOPAD.slice(0,+$('tp-kim').value);
@@ -657,6 +702,61 @@ $('tp-esit').addEventListener('click',()=>{tpYukle();const k=+$('tp-kat').value;
 $('tp-oran').addEventListener('click',()=>{tpYukle();const S=tpSec();if(!S.length)return;const k=+$('tp-kat').value,mx=Math.max(1,...S.map(([,o])=>o.rw+o.it));S.forEach(([id,o])=>tpAta(id,Math.max(1.2,1+(k-1)*(o.rw+o.it)/mx)));TP.on=true;tpCiz();});
 $('tp-sil').addEventListener('click',()=>{if(!confirm('Bütün torpiller sıfırlansın mı? (Kaydet\'e basınca geçerli olur)'))return;tpYukle();TP.ids={};tpCiz();});
 $('tp-kay').addEventListener('click',async()=>{tpYukle();const v={on:TP.on,ids:TP.ids,t:Date.now()};try{await set(ref(db,'g/'+G+'/cfg/boost'),v);if(DATA&&DATA.game===G){DATA.cfg=DATA.cfg||{};DATA.cfg.boost=v;}ok('tp-ok','Kaydedildi ✓ ('+Object.keys(v.ids).length+' kişi)');}catch(e){alert('Kaydedilemedi: '+(e.message||e));}});
+
+// ---------- duyuru panosu ve hediyeler (yalnız Yeniçeri) ----------
+const yR=p=>ref(db,'g/yeniceri/'+p);
+const yeniId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const dtv=v=>v?new Date(v).getTime():null;
+const tarih=t=>t?new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+const AD=k=>{const x=(window.YC_VERI&&YC_VERI.cat||[]).find(i=>i.k==='i_'+k.id&&i.c===k.c);return x?x.n:k.id;};
+const KATN={weapons:'Kılıç',bows:'Yay',chars:'Karakter',outfits:'Kıyafet'};
+(()=>{const s=$('gf-it');if(!s)return;const C=(window.YC_VERI&&YC_VERI.cat)||[];for(const c of Object.keys(KATN)){const g=document.createElement('optgroup');g.label=KATN[c];for(const x of C.filter(i=>i.c===c)){const o=document.createElement('option');o.value=c+':'+x.k.slice(2);o.textContent=x.n+(x.p?' · '+nf(x.p)+' altın':'');g.appendChild(o);}s.appendChild(g);}})();
+$('gf-kim').addEventListener('change',()=>$('gf-hl').classList.toggle('hidden',$('gf-kim').value==='all'));
+function hedefSec(id){sekme('dh');$('gf-kim').value='d';$('gf-hl').classList.remove('hidden');const h=$('gf-hedef');h.value=h.value&&!h.value.split(',').map(x=>x.trim()).includes(id)?h.value+', '+id:id;h.scrollIntoView({block:'center'});}
+const hediyeYaz=g=>{const p=[];if(g.gold)p.push(nf(g.gold)+' altın');for(const k in g.inv||{})p.push(g.inv[k]+' × '+(k==='serbet'?'Şerbet':'Mehter'));for(const x of g.it||[])p.push(AD(x));return p.join(' · ')||'sadece mesaj';};
+async function gfCiz(){const L=$('gf-list');if(!L)return;try{const [a,b]=await Promise.all([get(ref(db,'g/yeniceri/cfg/gifts')),get(yR('giftlog'))]);const R=[];for(const [id,g] of Object.entries(a.val()||{}))R.push({id,g,kim:'Herkese',yol:'cfg/gifts/'+id});for(const [id,g] of Object.entries(b.val()||{}))R.push({id,g,kim:(g.hedef||[]).join(', '),yol:null,hedef:g.hedef||[]});R.sort((x,y)=>(y.g.t||0)-(x.g.t||0));
+ L.innerHTML=R.length?R.map(r=>`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)"><div style="flex:1;min-width:200px"><b>${esc(hediyeYaz(r.g))}</b><br><span class="hint">${esc(r.kim)} · ${tarih(r.g.t)}${r.g.to?' · son gün '+tarih(r.g.to):''}${r.g.note&&r.g.note.tr?' · “'+esc(r.g.note.tr)+'”':''}</span></div><button type="button" class="btn d" data-gsil="${esc(r.id)}" data-hedef="${esc((r.hedef||[]).join(','))}" data-all="${r.yol?1:''}">Geri çek</button></div>`).join(''):'Henüz hediye gönderilmedi.';}catch(e){L.textContent='Okunamadı: '+(e.message||e);}}
+$('gf-list').addEventListener('click',async e=>{const b=e.target.closest('[data-gsil]');if(!b)return;if(!confirm('Hediye geri çekilsin mi? Almış olanlardan geri alınmaz, almamış olanların kutusundan kalkar.'))return;const id=b.dataset.gsil,u={};
+ if(b.dataset.all)u['cfg/gifts/'+id]=null;else{u['giftlog/'+id]=null;for(const h of b.dataset.hedef.split(',').filter(Boolean))u['gift/'+h+'/'+id]=null;}
+ try{await update(ref(db,'g/yeniceri'),u);gfCiz();}catch(er){alert('Olmadı: '+(er.message||er));}});
+const nkey=n=>String(n||'').replace(/[çğıİöşüÇĞÖŞÜâîû]/g,c=>({'ç':'c','ğ':'g','ı':'i','İ':'i','ö':'o','ş':'s','ü':'u','Ç':'c','Ğ':'g','Ö':'o','Ş':'s','Ü':'u','â':'a','î':'i','û':'u'})[c]).toLowerCase().replace(/[^a-z0-9_]/g,'');
+$('gf-gon').addEventListener('click',async()=>{const kim=$('gf-kim').value,g={t:Date.now()};const gold=Math.max(0,Math.min(1e7,+$('gf-gold').value||0)),sb=Math.max(0,Math.min(5,+$('gf-serbet').value||0)),mh=Math.max(0,Math.min(3,+$('gf-mehter').value||0));
+ if(gold)g.gold=Math.round(gold);if(sb||mh){g.inv={};if(sb)g.inv.serbet=sb;if(mh)g.inv.mehter=mh;}const it=$('gf-it').value;if(it){const [c,id]=it.split(':');g.it=[{c,id}];}
+ const nt=$('gf-nt').value.trim(),ne=$('gf-ne').value.trim();if(nt||ne)g.note={tr:nt||ne,en:ne||nt};const to=dtv($('gf-to').value);if(to)g.to=to;
+ if(!g.gold&&!g.inv&&!g.it&&!g.note)return alert('Hediyeye en az bir şey ya da not ekle.');
+ const id=yeniId(),u={};let hedef=[];
+ if(kim==='all')u['cfg/gifts/'+id]=g;else{hedef=$('gf-hedef').value.split(/[,\n]/).map(x=>x.trim()).filter(Boolean).map(x=>kim==='d'?'d_'+x.replace(/^d_/,''):nkey(x));if(!hedef.length)return alert('Kime gideceğini yaz.');
+  if(kim==='n'){const yok=[];for(const h of hedef){if(!(await get(yR('names/'+h))).exists())yok.push(h);}if(yok.length&&!confirm('Bu adlar bulunamadı: '+yok.join(', ')+'\nYine de gönderilsin mi?'))return;}
+  for(const h of hedef)u['gift/'+h+'/'+id]=g;u['giftlog/'+id]=Object.assign({hedef},g);}
+ if(!confirm((kim==='all'?'HERKESE':hedef.length+' kişiye')+' gönderilsin mi?\n'+hediyeYaz(g)))return;
+ try{await update(ref(db,'g/yeniceri'),u);ok('gf-ok','Gönderildi ✓');['gf-gold','gf-serbet','gf-mehter','gf-nt','gf-ne','gf-to'].forEach(i=>$(i).value='');$('gf-it').value='';gfCiz();}catch(e){alert('Gönderilemedi: '+(e.message||e));}});
+async function bdCiz(){const L=$('bd-list');if(!L)return;try{const v=(await get(ref(db,'g/yeniceri/cfg/board'))).val()||{};const R=Object.entries(v).sort((a,b)=>(b[1].t||0)-(a[1].t||0));
+ L.innerHTML=R.length?R.map(([id,p])=>`<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><b>${esc(p.title&&p.title.tr||'')}</b><br><span class="hint">${tarih(p.t)} · ${esc(String(p.text&&p.text.tr||'').slice(0,90))}</span></div><button type="button" class="btn d" data-bsil="${esc(id)}">Sil</button></div>`).join(''):'Panoda duyuru yok.';}catch(e){L.textContent='Okunamadı: '+(e.message||e);}}
+$('bd-list').addEventListener('click',async e=>{const b=e.target.closest('[data-bsil]');if(!b||!confirm('Bu duyuru panodan silinsin mi?'))return;try{await remove(ref(db,'g/yeniceri/cfg/board/'+b.dataset.bsil));bdCiz();}catch(er){alert(er.message||er);}});
+$('bd-gon').addEventListener('click',async()=>{const tt=$('bd-tt').value.trim(),te=$('bd-te').value.trim(),xt=$('bd-xt').value.trim(),xe=$('bd-xe').value.trim();if(!tt&&!te)return alert('Başlık yaz.');
+ const p={t:Date.now(),title:{tr:tt||te,en:te||tt},text:{tr:xt||xe,en:xe||xt}};const img=$('bd-img').value.trim(),ln=$('bd-link').value.trim(),lt=$('bd-lt').value.trim();
+ if(img){if(!/^https:\/\//.test(img))return alert('Resim bağlantısı https ile başlamalı.');p.img=img;}if(ln){if(!/^https:\/\//.test(ln))return alert('Buton bağlantısı https ile başlamalı.');p.link=ln;if(lt)p.linkText={tr:lt,en:lt};}
+ try{await set(ref(db,'g/yeniceri/cfg/board/'+yeniId()),p);ok('bd-ok','Panoya eklendi ✓');['bd-tt','bd-te','bd-xt','bd-xe','bd-img','bd-link','bd-lt'].forEach(i=>$(i).value='');bdCiz();}catch(e){alert('Eklenemedi: '+(e.message||e));}});
+function dhAc(){if(G==='yeniceri'){gfCiz();bdCiz();}}
+
+// ---------- kullanıcı adları ----------
+let KA=null;
+async function kaYukle(){$('ka-say').textContent='Yükleniyor…';try{const [n,r,c]=await Promise.all([get(yR('names')),get(yR('rep')),get(ref(db,'g/yeniceri/cfg/banw'))]);KA={n:n.val()||{},r:r.val()||{}};const bw=c.val();$('ka-bw').value=Array.isArray(bw)?bw.join(', '):(bw||'');kaCiz();}catch(e){$('ka-say').textContent='Okunamadı: '+(e.message||e);}}
+function kaCiz(){if(!KA)return;const f=$('ka-f').value,q=nkey($('ka-q').value);const R=Object.entries(KA.n).map(([k,o])=>({k,o,r:Object.keys(KA.r[k]||{}).length})).filter(x=>(f==='all'||(f==='w'&&!x.o.ok&&!x.o.b)||(f==='b'&&x.o.b)||(f==='o'&&x.o.ok&&!x.o.b)||(f==='r'&&x.r))&&(!q||x.k.includes(q))).sort((a,b)=>b.r-a.r||(b.o.t||0)-(a.o.t||0));
+ KA.gor=R;$('ka-say').textContent=R.length+' ad · toplam '+Object.keys(KA.n).length;
+ $('tb-ka').innerHTML=R.length?'<tr><th>Ad</th><th>Durum</th><th class="n">Bildirim</th><th>Alındı</th><th></th></tr>'+R.map(x=>`<tr><td><b>${esc(x.o.n)}</b><br><span class="hint">${esc(x.k)}</span></td><td>${x.o.b?'<span class="pill" style="background:var(--bad);color:#fff">Yasaklı</span>':x.o.ok?'<span class="pill">Onaylı</span>':'<span class="pill" style="background:var(--br2)">Bekliyor</span>'}</td><td class="n">${x.r?'<b>'+x.r+'</b>':'—'}</td><td>${tarih(x.o.t)}</td><td style="white-space:nowrap">${x.o.b?`<button type="button" class="btn" data-ka="ac" data-k="${esc(x.k)}">Yasağı kaldır</button>`:`${x.o.ok?'':`<button type="button" class="btn p" data-ka="ok" data-k="${esc(x.k)}">Onayla</button> `}<button type="button" class="btn d" data-ka="ban" data-k="${esc(x.k)}">Yasakla</button>`} <button type="button" class="btn" data-ka="sil" data-k="${esc(x.k)}" title="Adı ve buluttaki kaydı tamamen siler">Sil</button></td></tr>`).join(''):'<tr><td class="empty">Bu listede ad yok.</td></tr>';}
+async function kaIs(k,is){const u={},o=KA.n[k]||{};
+ if(is==='ok'){u['names/'+k+'/ok']=1;u['rep/'+k]=null;}
+ else if(is==='ban'){u['names/'+k+'/b']=1;u['names/'+k+'/ok']=0;u['lb/'+k]=null;}
+ else if(is==='ac'){u['names/'+k+'/b']=null;u['names/'+k+'/ok']=1;u['rep/'+k]=null;}
+ else if(is==='sil'){if(!confirm('"'+o.n+'" tamamen silinsin mi? Ad boşa çıkar, oyuncunun buluttaki kaydı da silinir (telefonundaki ilerleme kalır).'))return;u['names/'+k]=null;u['auth/'+k]=null;u['save/'+k]=null;u['lb/'+k]=null;u['rep/'+k]=null;u['gift/'+k]=null;}
+ await update(ref(db,'g/yeniceri'),u);
+ if(is==='sil'){delete KA.n[k];delete KA.r[k];}else{if(is==='ok'){o.ok=1;delete KA.r[k];}if(is==='ban'){o.b=1;o.ok=0;}if(is==='ac'){delete o.b;o.ok=1;delete KA.r[k];}}kaCiz();}
+$('tb-ka').addEventListener('click',async e=>{const b=e.target.closest('[data-ka]');if(!b)return;b.disabled=true;try{await kaIs(b.dataset.k,b.dataset.ka);}catch(er){alert('Olmadı: '+(er.message||er));b.disabled=false;}});
+$('ka-hep').addEventListener('click',async()=>{const L=(KA&&KA.gor||[]).filter(x=>!x.o.ok&&!x.o.b);if(!L.length)return;if(!confirm(L.length+' ad onaylansın mı?'))return;const u={};for(const x of L){u['names/'+x.k+'/ok']=1;u['rep/'+x.k]=null;}try{await update(ref(db,'g/yeniceri'),u);L.forEach(x=>{x.o.ok=1;delete KA.r[x.k];});kaCiz();}catch(e){alert(e.message||e);}});
+$('ka-f').addEventListener('change',kaCiz);$('ka-q').addEventListener('input',kaCiz);$('ka-yen').addEventListener('click',kaYukle);
+$('ka-bws').addEventListener('click',async()=>{const L=$('ka-bw').value.split(/[,\n]/).map(x=>x.trim().toLowerCase()).filter(x=>x.length>=2);try{await set(ref(db,'g/yeniceri/cfg/banw'),L.length?L:null);ok('ka-bwok','Kaydedildi ✓ ('+L.length+')');}catch(e){alert(e.message||e);}});
+function kaAc(){if(G==='yeniceri')kaYukle();}
 
 const W=async(path,val,okId)=>{try{await set(ref(db,'g/'+G+'/cfg/'+path),val);DATA.cfg=DATA.cfg||{};DATA.cfg[path]=val;ok(okId);}catch(e){alert('Kaydedilemedi: '+(e.message||e));}};
 $('s-ads').onclick=()=>{const g=GAMES[G],v={primary:$('a-pri').value,freeOnNoFill:$('a-free').checked};if(!g.noIt){v.interstitial=$('a-it').checked;v.itGap=Math.max(15,Math.min(600,+$('a-gap').value||g.gap));}
