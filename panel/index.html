@@ -171,20 +171,10 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 </section>
 
 <section id="t-tp" class="hidden">
-  <p class="note">Seçtiğin oyunculara düşmandan düşen ganimetlerin (şifa şerbeti, altın kese, öfke, zırh, çizme, demir pençe, Hızır'ın nefesi) düşme ihtimali seçtiğin kat kadar artar. Canı azalınca gelen yardım şerbeti de aynı oranda daha sık gelir. Kızıl Elma'da (rekor modu) uygulanmaz, böylece rekorlar adil kalır. Oyuncu bunu görmez; oyun ayarı açılışta ve 15 dakikada bir alır. En fazla 5×.</p>
-  <div class="box"><h2>En çok reklam izleyenler ve torpil</h2><p class="d">Seçilen dönemde en çok reklam izleyen 50 kişi. Kimlik oyunun her telefona verdiği rastgele numaradır; üstüne basınca tamamı kopyalanır.</p>
-    <label class="tg"><input type="checkbox" id="tp-on"> Torpil açık</label>
-    <h3 class="sub">Toplu ver</h3>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-      <select id="tp-kim"><option value="10">İlk 10 kişi</option><option value="25">İlk 25 kişi</option><option value="50" selected>Listenin hepsi</option></select>
-      <select id="tp-kat"><option>1.5</option><option selected>2</option><option>2.5</option><option>3</option><option>4</option><option>5</option></select>
-      <button type="button" class="btn" id="tp-esit">Hepsine aynı kat</button>
-      <button type="button" class="btn" id="tp-oran">Reklam sayısına göre dağıt</button>
-      <button type="button" class="btn d" id="tp-sil">Hepsini sıfırla</button>
-    </div>
-    <p class="d" style="margin-top:8px">"Reklam sayısına göre dağıt": en çok izleyen seçtiğin katı alır, diğerleri izledikleri reklam oranında daha az alır (en az 1,2×). Liste üstte seçtiğin döneme göredir. Tek tek değiştirmek için tablodaki kutuya kat yaz (1 = torpil yok). Değişiklikler Kaydet'e basınca geçerli olur.</p>
+  <p class="note">Kişisel şans: açıkken her oyuncunun ganimet şansı (şifa şerbeti, altın kese, öfke, zırh, çizme, demir pençe, Hızır'ın nefesi ve can azalınca gelen yardım şerbeti) o telefonda izlediği toplam reklama göre kendiliğinden artar. Hiç reklam izlemeyen oyunun normal oranında kalır; 30 ve üzeri reklam izleyen 5 kat şans alır (normalde %4 düşen ganimet %20 düşer), arası izlediği reklam sayısıyla orantılıdır (örneğin 15 reklam = 3 kat). Kişi sınırı yoktur, herkes için oyunun içinde hesaplanır. Kızıl Elma'da (rekor modu) uygulanmaz. Oyuncu bunu görmez; oyun ayarı açılışta ve 15 dakikada bir alır.</p>
+  <div class="box"><h2>En çok izleyenler ve kişisel şans</h2><p class="d">Seçilen dönemde en çok reklam izleyen 50 kişi. Kimlik oyunun her telefona verdiği rastgele numaradır; üstüne basınca tamamı kopyalanır. "Toplam reklam" telefonun güncel sürümle izlediği bütün reklamlardır; kişisel şans buna göre hesaplanır.</p>
+    <label class="tg"><input type="checkbox" id="tp-on"> Kişisel şans açık</label>
     <div class="scroll"><table id="tb-tp"></table></div>
-    <div id="tp-dis"></div>
     <div style="display:flex;gap:10px;align-items:center;margin-top:12px"><button type="button" class="btn p" id="tp-kay">Kaydet</button><span id="tp-ok" class="hint"></span></div>
   </div>
 </section>
@@ -629,7 +619,7 @@ function render(){
   const P=Object.entries(plc).sort((a,b)=>b[1].s-a[1].s);
   adxCiz();
   {const U={};for(const d of days)for(const [id,x] of Object.entries(D.day[d]||{})){if(isTest(id)||!x)continue;let rw=0,it=0;for(const k in x.ad||{}){const a=x.ad[k]||{};if(k.startsWith('rw_'))rw+=a.c|0;else if(k.startsWith('it_'))it+=a.s|0;}
-     const o=U[id]||(U[id]={rw:0,it:0,gun:0,sec:0,p:x.p,v:x.v,t:0});o.rw+=rw;o.it+=it;o.sec+=+x.sec||0;if(rw||it||x.sec)o.gun++;o.p=x.p||o.p;o.v=x.v||o.v;o.t=Math.max(o.t,x.t||0);}
+     const o=U[id]||(U[id]={rw:0,it:0,gun:0,sec:0,p:x.p,v:x.v,t:0});if(x.an!=null)o.an=Math.max(o.an||0,+x.an||0);o.rw+=rw;o.it+=it;o.sec+=+x.sec||0;if(rw||it||x.sec)o.gun++;o.p=x.p||o.p;o.v=x.v||o.v;o.t=Math.max(o.t,x.t||0);}
    const L=Object.entries(U).filter(([,o])=>o.rw+o.it).sort((a,b)=>(b[1].rw+b[1].it)-(a[1].rw+a[1].it)||b[1].rw-a[1].rw).slice(0,50);
    TOPAD=L;tpCiz();}
   svCiz(D,days);
@@ -685,23 +675,16 @@ function fillCfg(){const c=DATA.cfg||{},a=c.ads||{},g=GAMES[G],n=c.ann||{},e=c.e
 function prev(){$('pv-t').textContent=$('n-tt').value||'Başlık';$('pv-x').textContent=$('n-xt').value||'Metin';$('pv-b').textContent=$('n-link').value?($('n-lt').value||'Aç'):'Tamam';}
 ['n-tt','n-xt','n-link','n-lt'].forEach(i=>$(i).addEventListener('input',prev));
 const ok=(id,t)=>{$(id).textContent=t||'Kaydedildi ✓';setTimeout(()=>$(id).textContent='',4000);};
-// ---------- reklamcılara torpil: g/<oyun>/cfg/boost = {on, ids:{kimlik:kat}} ----------
+// ---------- kişisel şans: g/<oyun>/cfg/boost = {on, auto:true} (oran oyunun içinde, izlenen reklama göre) ----------
 let TOPAD=[],TP=null;
-const tpKat=v=>{v=Math.round((+v||1)*10)/10;return Math.max(1,Math.min(5,v));};
-function tpYukle(){if(TP&&TP.g===G)return;const b=(DATA&&DATA.game===G&&DATA.cfg&&DATA.cfg.boost)||{};TP={g:G,on:!!b.on,ids:Object.assign({},b.ids||{})};}
+const sansKat=n=>Math.round((1+4*Math.min(30,Math.max(0,+n||0))/30)*100)/100;
+function tpYukle(){if(TP&&TP.g===G)return;const b=(DATA&&DATA.game===G&&DATA.cfg&&DATA.cfg.boost)||{};TP={g:G,on:!!(b.on&&b.auto)};}
 function tpCiz(){if(G!=='yeniceri'||!$('tb-tp'))return;tpYukle();$('tp-on').checked=TP.on;
- const L=TOPAD;$('tb-tp').innerHTML=L.length?'<tr><th class="n">#</th><th>Kimlik</th><th>Cihaz</th><th class="n">Reklam</th><th class="n">Ödüllü</th><th class="n">Geçiş</th><th class="n">Gün</th><th class="n">Süre</th><th class="n">Son görülme</th><th class="n">Torpil (kat)</th><th></th></tr>'+L.map(([id,o],i)=>`<tr><td class="n">${i+1}</td><td><button type="button" class="kopya" data-id="${esc(id)}" style="font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:3px 8px;cursor:pointer">${esc(id.slice(0,8))}…</button></td><td><span class="pill ${esc(o.p)}">${esc(o.p)}</span></td><td class="n"><b>${nf(o.rw+o.it)}</b></td><td class="n">${nf(o.rw)}</td><td class="n">${nf(o.it)}</td><td class="n">${nf(o.gun)}</td><td class="n">${dur(o.sec)}</td><td class="n">${o.t?new Date(o.t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—'}</td><td class="n"><input type="number" inputmode="decimal" min="1" max="5" step="0.1" data-tp="${esc(id)}" value="${TP.ids[id]||1}" style="width:76px;min-height:38px;text-align:right"></td><td><button type="button" class="btn" data-hd="${esc(id)}">Hediye</button></td></tr>`).join(''):'<tr><td class="empty">Bu dönemde reklam izleyen yok.</td></tr>';
- const ic=new Set(L.map(x=>x[0])),dis=Object.entries(TP.ids).filter(([id])=>!ic.has(id));
- $('tp-dis').innerHTML=dis.length?'<h3 class="sub">Bu dönemin listesinde olmayan torpilliler</h3>'+dis.map(([id,k])=>`<div style="display:flex;gap:8px;align-items:center;margin:4px 0"><code>${esc(id.slice(0,8))}…</code><b>${k}×</b><button type="button" class="btn d" data-tpsil="${esc(id)}">Kaldır</button></div>`).join(''):'';}
-function tpAta(id,k){k=tpKat(k);if(k>1)TP.ids[id]=k;else delete TP.ids[id];}
-$('tb-tp').addEventListener('click',e=>{const b=e.target.closest('[data-hd]');if(b)hedefSec(b.dataset.hd);});$('tb-tp').addEventListener('change',e=>{const i=e.target.closest('input[data-tp]');if(!i)return;tpAta(i.dataset.tp,i.value);i.value=TP.ids[i.dataset.tp]||1;});
-$('tp-dis').addEventListener('click',e=>{const b=e.target.closest('[data-tpsil]');if(!b)return;delete TP.ids[b.dataset.tpsil];tpCiz();});
-$('tp-on').addEventListener('change',e=>{tpYukle();TP.on=e.target.checked;});
-const tpSec=()=>TOPAD.slice(0,+$('tp-kim').value);
-$('tp-esit').addEventListener('click',()=>{tpYukle();const k=+$('tp-kat').value;tpSec().forEach(([id])=>tpAta(id,k));TP.on=true;tpCiz();});
-$('tp-oran').addEventListener('click',()=>{tpYukle();const S=tpSec();if(!S.length)return;const k=+$('tp-kat').value,mx=Math.max(1,...S.map(([,o])=>o.rw+o.it));S.forEach(([id,o])=>tpAta(id,Math.max(1.2,1+(k-1)*(o.rw+o.it)/mx)));TP.on=true;tpCiz();});
-$('tp-sil').addEventListener('click',()=>{if(!confirm('Bütün torpiller sıfırlansın mı? (Kaydet\'e basınca geçerli olur)'))return;tpYukle();TP.ids={};tpCiz();});
-$('tp-kay').addEventListener('click',async()=>{tpYukle();const v={on:TP.on,ids:TP.ids,t:Date.now()};try{await set(ref(db,'g/'+G+'/cfg/boost'),v);if(DATA&&DATA.game===G){DATA.cfg=DATA.cfg||{};DATA.cfg.boost=v;}ok('tp-ok','Kaydedildi ✓ ('+Object.keys(v.ids).length+' kişi)');}catch(e){alert('Kaydedilemedi: '+(e.message||e));}});
+ const L=TOPAD,kat=o=>{if(o.an==null)return '<span class="hint">eski sürüm</span>';if(!TP.on)return '<span class="hint">kapalı</span>';const k=sansKat(o.an);return '<b>'+String(k).replace('.',',')+'×</b> <span class="hint">(~%'+String(Math.round(4*k*10)/10).replace('.',',')+')</span>';};
+ $('tb-tp').innerHTML=L.length?'<tr><th class="n">#</th><th>Kimlik</th><th>Cihaz</th><th class="n">Reklam (dönem)</th><th class="n">Ödüllü</th><th class="n">Geçiş</th><th class="n">Toplam reklam</th><th class="n">Gün</th><th class="n">Süre</th><th class="n">Son görülme</th><th class="n">Kişisel şans</th><th></th></tr>'+L.map(([id,o],i)=>`<tr><td class="n">${i+1}</td><td><button type="button" class="kopya" data-id="${esc(id)}" style="font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:3px 8px;cursor:pointer">${esc(id.slice(0,8))}…</button></td><td><span class="pill ${esc(o.p)}">${esc(o.p)}</span></td><td class="n"><b>${nf(o.rw+o.it)}</b></td><td class="n">${nf(o.rw)}</td><td class="n">${nf(o.it)}</td><td class="n">${o.an==null?'—':nf(o.an)}</td><td class="n">${nf(o.gun)}</td><td class="n">${dur(o.sec)}</td><td class="n">${o.t?new Date(o.t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—'}</td><td class="n">${kat(o)}</td><td><button type="button" class="btn" data-hd="${esc(id)}">Hediye</button></td></tr>`).join(''):'<tr><td class="empty">Bu dönemde reklam izleyen yok.</td></tr>';}
+$('tb-tp').addEventListener('click',e=>{const b=e.target.closest('[data-hd]');if(b)hedefSec(b.dataset.hd);});
+$('tp-on').addEventListener('change',e=>{tpYukle();TP.on=e.target.checked;tpCiz();});
+$('tp-kay').addEventListener('click',async()=>{tpYukle();const v={on:TP.on,auto:true,t:Date.now()};try{await set(ref(db,'g/'+G+'/cfg/boost'),v);if(DATA&&DATA.game===G){DATA.cfg=DATA.cfg||{};DATA.cfg.boost=v;}ok('tp-ok',TP.on?'Kaydedildi ✓ (kişisel şans açık)':'Kaydedildi ✓ (kişisel şans kapalı)');}catch(e){alert('Kaydedilemedi: '+(e.message||e));}});
 
 // ---------- duyuru panosu ve hediyeler (yalnız Yeniçeri) ----------
 const yR=p=>ref(db,'g/yeniceri/'+p);
