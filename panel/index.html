@@ -227,6 +227,16 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <div style="display:flex;flex-wrap:wrap;gap:6px 16px"><label class="tg"><input type="checkbox" class="nt-d" data-d="1"> 1. gün</label><label class="tg"><input type="checkbox" class="nt-d" data-d="3"> 3. gün</label><label class="tg"><input type="checkbox" class="nt-d" data-d="7"> 7. gün</label><label class="tg"><input type="checkbox" class="nt-d" data-d="14"> 14. gün</label></div>
     <div class="btns"><button class="btn p" id="nt-kay" type="button">Kaydet</button><span class="saved" id="nt-ok"></span></div>
   </div>
+  <div class="box ycx"><h2>Hafta Sonu Seferi (etkinlik)</h2><p class="d">Her cumartesi 00:00'da başlar, pazartesi 00:00'da biter (oyuncunun telefon saatiyle). 20 haritanın her biri bir adanın milletine ait. 3 dalga gelir; her dalga bitince ödül verilir, her oyuncunun 3 hakkı vardır, aynı hafta aynı ödül iki kez verilmez. Bir hafta için hiçbir şey seçmezsen oyun o haftanın haritasını kendisi rastgele seçer (art arda aynı harita gelmez) ve varsayılan ödül/asker/zorluğu kullanır.</p>
+    <label class="tg"><input type="checkbox" id="ek-on"> Etkinlik açık</label>
+    <h3 class="sub">Varsayılan ayarlar (seçim yapılmayan bütün haftalar)</h3>
+    <div class="form"><div class="f2">
+      <label>1. dalga ödülü<input id="ek-r0" type="number" min="0" inputmode="numeric"></label><label>2. dalga ödülü<input id="ek-r1" type="number" min="0" inputmode="numeric"></label><label>3. dalga ödülü<input id="ek-r2" type="number" min="0" inputmode="numeric"></label></div>
+      <div class="f2"><label>1. dalga asker<input id="ek-n0" type="number" min="1" max="200" inputmode="numeric"></label><label>2. dalga asker<input id="ek-n1" type="number" min="1" max="200" inputmode="numeric"></label><label>3. dalga asker<input id="ek-n2" type="number" min="1" max="200" inputmode="numeric"></label><label>Zorluk %<input id="ek-d" type="number" min="30" max="400" inputmode="numeric"><span class="hint">100 = normal, 150 = düşmanlar %50 daha güçlü</span></label></div></div>
+    <h3 class="sub">Önümüzdeki hafta sonları</h3><p class="hint" style="margin:0 0 6px">Boş bıraktığın kutular varsayılanı kullanır. "Otomatik" yazan harita, oyunun o hafta kendisi seçeceği haritadır.</p>
+    <div id="ek-list" class="hint">Yükleniyor…</div>
+    <div class="btns"><button class="btn p" id="ek-kay" type="button">Kaydet</button><span class="saved" id="ek-ok"></span></div>
+  </div>
   <div class="box ycx"><h2>Duyuru panosu</h2><p class="d">Ana menüdeki pano düğmesinde açılan büyük duyuru sayfası. Yeni duyuru, oyuncu panoyu açıp kapatana kadar düğmede sayı olarak görünür; sonra "Okundu" yazar ama tekrar okunabilir.</p>
     <div class="form">
       <div class="f2"><label>Başlık (Türkçe)<input id="bd-tt" maxlength="80"></label><label>Başlık (İngilizce)<input id="bd-te" maxlength="80"></label></div>
@@ -728,6 +738,33 @@ $('bd-list').addEventListener('click',e=>{const d=e.target.closest('[data-bduz]'
  $('bd-tt').value=g(p.title,'tr');$('bd-te').value=g(p.title,'en');$('bd-xt').value=g(p.text,'tr');$('bd-xe').value=g(p.text,'en');$('bd-img').value=p.img||'';$('bd-link').value=p.link||'';$('bd-lt').value=g(p.linkText,'tr');
  $('bd-gon').textContent='Değişikliği kaydet';$('bd-vaz').style.display='';$('bd-tt').scrollIntoView({behavior:'smooth',block:'center'});});
 $('bd-list').addEventListener('click',async e=>{const b=e.target.closest('[data-bsil]');if(!b||!confirm('Bu duyuru panodan silinsin mi?'))return;try{await remove(ref(db,'g/yeniceri/cfg/board/'+b.dataset.bsil));if(BDE===b.dataset.bsil)bdTemiz();bdCiz();}catch(er){alert(er.message||er);}});
+
+// ---- Hafta Sonu Seferi ----
+const EK_AD=['İstanbul Surları','Haliç','Topkapı Gediği','Kuşatma Kulesi','Rum Ateşi','Belgrad ve Tuna','Mora Dağları','Trabzon Ormanları','Eflak Gecesi','Midilli Kıyıları','Bosna Kanyonları','Arnavutluk Dağları','Eğriboz','Otlukbeli','Kefe ve Kırım','İşkodra','Rodos','Otranto','Kervan Yolu','Kızıl Elma'];
+const EK_MIL=['Bizans','Bizans Donanması','Bizans Topçuları','Bizans Muhafızları','Rum Ateşi Ustaları','Macar','Mora Despotluğu','Trabzon Rum','Eflak','Ceneviz','Bosna','Arnavut','Venedik','Akkoyunlu','Kırım Ceneviz','İşkodra Venedik','Rodos Şövalyeleri','Napoli','Memluk','Kızıl Elma Muhafızları'];
+const EKD={r:[500,1000,2000],n:[20,25,30],d:100};
+const ekKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const ekHash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;};
+const ekAuto=k=>{const m=ekHash('etk|'+k)%20,d=new Date(k+'T00:00:00');d.setDate(d.getDate()-7);const pm=ekHash('etk|'+ekKey(d))%20;return m===pm?(m+7)%20:m;};
+const ekSats=()=>{const n=new Date(),x=new Date(n.getFullYear(),n.getMonth(),n.getDate()),wd=x.getDay();if(wd===0)x.setDate(x.getDate()-1);else if(wd!==6)x.setDate(x.getDate()+(6-wd));const o=[];for(let i=0;i<10;i++){const d=new Date(x);d.setDate(x.getDate()+7*i);o.push(d);}return o;};
+const ekNum=(v,lo,hi)=>{if(v===''||v==null)return null;v=Math.round(+v);return isFinite(v)?Math.min(hi,Math.max(lo,v)):null;};
+let EKV={};
+function ekDraw(){const W=EKV.w||{},D=EKV.def||{},ph=(a,i,b)=>String((a&&a[i]!=null?a[i]:b[i]));
+ $('ek-list').innerHTML=ekSats().map((d,i)=>{const k=ekKey(d),w=W[k]||{},au=ekAuto(k),pz=new Date(d);pz.setDate(d.getDate()+1);
+  const opt='<option value="">Otomatik: '+(au+1)+'. '+EK_AD[au]+' ('+EK_MIL[au]+')</option>'+EK_AD.map((n,j)=>'<option value="'+j+'"'+(w.m===j?' selected':'')+'>'+(j+1)+'. '+n+' — '+EK_MIL[j]+'</option>').join('');
+  const inp=(id,v,pl,mn,mx)=>'<input data-k="'+k+'" data-f="'+id+'" type="number" min="'+mn+'" max="'+mx+'" inputmode="numeric" value="'+(v==null?'':v)+'" placeholder="'+pl+'" style="width:84px">';
+  return '<div style="border:1px solid rgba(128,128,128,.3);border-radius:10px;padding:8px 10px;margin:0 0 8px"><b>'+d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})+' Cumartesi – '+pz.toLocaleDateString('tr-TR',{day:'numeric',month:'long'})+' Pazar</b>'+(i===0?' <span class="hint">(bu hafta)</span>':'')+
+   '<div style="margin:6px 0"><select data-k="'+k+'" data-f="m" style="max-width:100%">'+opt+'</select></div>'+
+   '<div style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center"><span>Ödül:</span>'+[0,1,2].map(j=>inp('r'+j,w.r&&w.r[j],ph(D.r,j,EKD.r),0,10000000)).join('')+'<span>Asker:</span>'+[0,1,2].map(j=>inp('n'+j,w.n&&w.n[j],ph(D.n,j,EKD.n),1,200)).join('')+'<span>Zorluk %:</span>'+inp('d',w.d,String(D.d!=null?D.d:EKD.d),30,400)+'</div></div>';}).join('');}
+(async()=>{let v=null;try{v=(await get(ref(db,'g/yeniceri/cfg/etk'))).val();}catch(e){}EKV=v&&typeof v==='object'?v:{};$('ek-on').checked=EKV.on!==false;const D=EKV.def||{};
+ [0,1,2].forEach(i=>{$('ek-r'+i).value=D.r&&D.r[i]!=null?D.r[i]:EKD.r[i];$('ek-n'+i).value=D.n&&D.n[i]!=null?D.n[i]:EKD.n[i];});$('ek-d').value=D.d!=null?D.d:EKD.d;ekDraw();})();
+$('ek-kay').addEventListener('click',async()=>{const def={r:[0,1,2].map(i=>ekNum($('ek-r'+i).value,0,10000000)??EKD.r[i]),n:[0,1,2].map(i=>ekNum($('ek-n'+i).value,1,200)??EKD.n[i]),d:ekNum($('ek-d').value,30,400)??EKD.d};
+ const w={},keep=new Set(ekSats().map(ekKey)),today=ekKey(ekSats()[0]);for(const k in (EKV.w||{}))if(!keep.has(k)&&k>today)w[k]=EKV.w[k];// listede görünmeyen ileri tarihleri koru
+ document.querySelectorAll('#ek-list [data-k]').forEach(el=>{const k=el.dataset.k,f=el.dataset.f,o=w[k]||(w[k]={});
+  if(f==='m'){if(el.value!=='')o.m=+el.value;}else if(f==='d'){const v=ekNum(el.value,30,400);if(v!=null)o.d=v;}else{const a=f[0],i=+f[1],v=a==='r'?ekNum(el.value,0,10000000):ekNum(el.value,1,200);if(v!=null){o[a]=o[a]||[null,null,null];o[a][i]=v;}}});
+ for(const k in w){const o=w[k];['r','n'].forEach(a=>{if(o[a]){const b=o[a].map((x,i)=>x==null?def[a][i]:x);o[a]=b;}});if(!Object.keys(o).length)delete w[k];}
+ const val={on:$('ek-on').checked,def,w,t:Date.now()};
+ try{await set(ref(db,'g/yeniceri/cfg/etk'),val);EKV=val;ekDraw();ok('ek-ok',val.on?'Kaydedildi ✓':'Kaydedildi ✓ (etkinlik kapalı)');}catch(e){alert('Kaydedilemedi: '+(e.message||e));}});
 const ntD=()=>[...document.querySelectorAll('.nt-d')];
 (async()=>{let v=null;try{v=(await get(ref(db,'g/yeniceri/cfg/notif'))).val();}catch(e){}$('nt-on').checked=!(v&&v.on===false);ntD().forEach(c=>c.checked=!(v&&v.d&&v.d[c.dataset.d]===false));})();
 $('nt-kay').addEventListener('click',async()=>{const on=$('nt-on').checked,d={};ntD().forEach(c=>d[c.dataset.d]=c.checked);const n=Object.values(d).filter(Boolean).length;try{await set(ref(db,'g/yeniceri/cfg/notif'),{on,d,t:Date.now()});ok('nt-ok',!on?'Kaydedildi ✓ (hepsi kapalı)':'Kaydedildi ✓ ('+n+' gün açık)');}catch(e){alert('Kaydedilemedi: '+(e.message||e));}});
