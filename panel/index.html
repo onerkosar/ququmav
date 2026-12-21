@@ -221,6 +221,10 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     </div>
     <h3 class="sub">Gönderilen hediyeler</h3><div id="gf-list" class="hint">Yükleniyor…</div>
   </div>
+  <div class="box ycx"><h2>Hatırlatma bildirimleri</h2><p class="d">Oyun kapalıyken telefona giden komik hatırlatmalar ("Yoklamada adın okundu…", "Köylüler kapıda bekliyor" gibi). Oyuncu son oynadıktan 1, 3, 7 ve 14 gün sonra akşam 19:00–20:30 arası birer tane gider, sonra susar; oynadıkça baştan sayılır. İzni oyuncu 3. bölümden sonra verir. Kapatırsan telefonlar oyunu bir sonraki açışta kurulu bildirimleri siler.</p>
+    <label class="tg"><input type="checkbox" id="nt-on"> Hatırlatma bildirimleri açık</label>
+    <div class="btns"><button class="btn p" id="nt-kay" type="button">Kaydet</button><span class="saved" id="nt-ok"></span></div>
+  </div>
   <div class="box ycx"><h2>Duyuru panosu</h2><p class="d">Ana menüdeki pano düğmesinde açılan büyük duyuru sayfası. Yeni duyuru, oyuncu panoyu açıp kapatana kadar düğmede sayı olarak görünür; sonra "Okundu" yazar ama tekrar okunabilir.</p>
     <div class="form">
       <div class="f2"><label>Başlık (Türkçe)<input id="bd-tt" maxlength="80"></label><label>Başlık (İngilizce)<input id="bd-te" maxlength="80"></label></div>
@@ -722,6 +726,8 @@ $('bd-list').addEventListener('click',e=>{const d=e.target.closest('[data-bduz]'
  $('bd-tt').value=g(p.title,'tr');$('bd-te').value=g(p.title,'en');$('bd-xt').value=g(p.text,'tr');$('bd-xe').value=g(p.text,'en');$('bd-img').value=p.img||'';$('bd-link').value=p.link||'';$('bd-lt').value=g(p.linkText,'tr');
  $('bd-gon').textContent='Değişikliği kaydet';$('bd-vaz').style.display='';$('bd-tt').scrollIntoView({behavior:'smooth',block:'center'});});
 $('bd-list').addEventListener('click',async e=>{const b=e.target.closest('[data-bsil]');if(!b||!confirm('Bu duyuru panodan silinsin mi?'))return;try{await remove(ref(db,'g/yeniceri/cfg/board/'+b.dataset.bsil));if(BDE===b.dataset.bsil)bdTemiz();bdCiz();}catch(er){alert(er.message||er);}});
+(async()=>{try{const v=(await get(ref(db,'g/yeniceri/cfg/notif'))).val();$('nt-on').checked=!(v&&v.on===false);}catch(e){$('nt-on').checked=true;}})();
+$('nt-kay').addEventListener('click',async()=>{const on=$('nt-on').checked;try{await set(ref(db,'g/yeniceri/cfg/notif'),{on,t:Date.now()});ok('nt-ok',on?'Kaydedildi ✓ (açık)':'Kaydedildi ✓ (kapalı)');}catch(e){alert('Kaydedilemedi: '+(e.message||e));}});
 $('bd-gon').addEventListener('click',async()=>{const tt=$('bd-tt').value.trim(),te=$('bd-te').value.trim(),xt=$('bd-xt').value.trim(),xe=$('bd-xe').value.trim();if(!tt&&!te)return alert('Başlık yaz.');
  const p={t:BDE&&BD[BDE]&&BD[BDE].t||Date.now(),title:{tr:tt||te,en:te||tt},text:{tr:xt||xe,en:xe||xt}};const img=$('bd-img').value.trim(),ln=$('bd-link').value.trim(),lt=$('bd-lt').value.trim();
  if(img){if(!/^https:\/\//.test(img))return alert('Resim bağlantısı https ile başlamalı.');p.img=img;}if(ln){if(!/^https:\/\//.test(ln))return alert('Buton bağlantısı https ile başlamalı.');p.link=ln;if(lt)p.linkText={tr:lt,en:lt};}
