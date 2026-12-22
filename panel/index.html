@@ -235,11 +235,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <h3 class="sub">Kod sahiplerine göre</h3><div class="scroll"><table id="tb-ivs"></table></div>
     <h3 class="sub">Kodla kaydolanlar</h3><div class="scroll"><table id="tb-iv"></table></div>
   </div>
-  <div class="box ycx"><h2>Canlı düello</h2><p class="d">Ana menüdeki “Düello” düğmesi. Oyuncular arkadaşıyla oda koduyla ya da rastgele bir rakiple canlı dövüşür; herkes eşit güçtedir. Altın ve Düello sıralaması yalnız rastgele maç galibiyetlerinde verilir.</p>
+  <div class="box ycx"><h2>Canlı düello</h2><p class="d">Ana menüdeki “Düello” düğmesi. Oyuncular arkadaşıyla oda koduyla ya da rastgele bir rakiple canlı dövüşür; herkes eşit güçtedir. Altın ve Düello sıralaması yalnız rastgele maç galibiyetlerinde verilir; galibiyet ödülü her maçta katlanarak artar, günlük sınırdan sonra maçlar ödülsüz sürer.</p>
     <h3 class="sub">Oynanan düellolar <span class="hint" id="du-per"></span></h3><div class="kpis" id="k-du"></div><p class="hint" style="margin:4px 0 10px">Oyuncuların gönderdiği günlük kayıtlardan sayılır, kayıtlar birkaç dakikada bir gelir; düello sürümünden önceki günler boş görünür. Canlı maç iki oyuncunun telefonunda da sayıldığı için ikiye bölünür.</p>
     <div class="form">
       <label>Durum<select id="du-m"><option value="on">Açık</option><option value="soon">Yakında (düğme soluk, “Çok yakında” yazar)</option><option value="off">Kapalı (düğme gizli)</option></select></label>
-      <div class="f2"><label>Galibiyet altını<input id="du-g" type="number" min="0" max="100000" inputmode="numeric"></label><label>Günlük ödüllü maç<input id="du-d" type="number" min="0" max="1000" inputmode="numeric"></label></div>
+      <div class="f2"><label>Günlük toplam ödül (altın)<input id="du-g" type="number" min="0" max="1000000" inputmode="numeric"><span class="hint">Galibiyet ödülleri katlanarak artar: 3000 ve 5 maçta 100, 200, 400, 750, 1550 altın</span></label><label>Günlük ödüllü galibiyet<input id="du-d" type="number" min="0" max="20" inputmode="numeric"><span class="hint">Bundan sonraki galibiyetler ödül vermez, oyun sınırsız oynanır</span></label></div>
       <label>Haritalar <span class="hint">(kapalı harita ne seçilir ne rastgele gelir)</span></label>
       <div class="btns" id="du-maps" style="margin-top:0"></div>
       <label class="tg"><input type="checkbox" id="du-pk"> Arenaya can, kalkan ve öfke düşsün</label>
@@ -853,11 +853,11 @@ const ivYukle=async()=>{try{const v=(await get(ref(db,'g/yeniceri/inv'))).val()|
 $('iv-yen').addEventListener('click',ivYukle);ivYukle();
 (async()=>{try{const now=Date.now(),u={};const r=(await get(ref(db,'g/yeniceri/duel/r'))).val()||{};for(const k in r){const t=r[k]&&r[k].t;if(!(t>now-2*3600e3))u['r/'+k]=null;}const q=(await get(ref(db,'g/yeniceri/duel/q'))).val()||{};for(const k in q){const t=q[k]&&q[k].t;if(!(t>now-600e3))u['q/'+k]=null;}if(Object.keys(u).length)await update(ref(db,'g/yeniceri/duel'),u);}catch(e){}})();// yarım kalan düello odalarını ve eski eşleşme kayıtlarını temizle
 (async()=>{let v=null;try{v=(await get(ref(db,'g/yeniceri/cfg/duel'))).val();}catch(e){}v=v||{};
- $('du-m').value=v.m==='off'||v.m==='soon'?v.m:(v.on===false?'off':'on');$('du-g').value=v.g!=null?v.g:100;$('du-d').value=v.d!=null?v.d:10;$('du-pk').checked=v.pk!==false;
+ $('du-m').value=v.m==='off'||v.m==='soon'?v.m:(v.on===false?'off':'on');$('du-g').value=v.gt!=null?v.gt:3000;$('du-d').value=v.dn!=null?v.dn:5;$('du-pk').checked=v.pk!==false;
  $('du-maps').innerHTML=DU_MAPS.map((n,i)=>`<label class="tg" style="margin:0 12px 6px 0"><input type="checkbox" data-dm="${i}"${Array.isArray(v.maps)&&v.maps[i]===false?'':' checked'}> ${n}</label>`).join('');})();
 $('du-kay').addEventListener('click',async()=>{const maps=[...document.querySelectorAll('#du-maps [data-dm]')].map(x=>x.checked);if(!maps.some(Boolean)){alert('En az bir harita açık olmalı.');return;}
  const num=(id,mx,d)=>{const x=Math.round(+$(id).value);return isFinite(x)&&x>=0?Math.min(mx,x):d;};
- const v={m:$('du-m').value,g:num('du-g',100000,100),d:num('du-d',1000,10),maps,pk:$('du-pk').checked,t:Date.now()};
+ const v={m:$('du-m').value,gt:num('du-g',1000000,3000),dn:num('du-d',20,5),maps,pk:$('du-pk').checked,t:Date.now()};
  try{await set(ref(db,'g/yeniceri/cfg/duel'),v);ok('du-ok',v.m==='on'?'Kaydedildi ✓ Düello açık':v.m==='soon'?'Kaydedildi ✓ “Yakında” görünür':'Kaydedildi ✓ Düello kapalı');}catch(e){alert('Kaydedilemedi: '+(e.message||e));}});
 const ntD=()=>[...document.querySelectorAll('.nt-d')];
 (async()=>{let v=null;try{v=(await get(ref(db,'g/yeniceri/cfg/notif'))).val();}catch(e){}$('nt-on').checked=!(v&&v.on===false);ntD().forEach(c=>c.checked=!(v&&v.d&&v.d[c.dataset.d]===false));})();
