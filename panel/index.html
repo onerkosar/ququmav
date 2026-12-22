@@ -229,6 +229,12 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <div style="display:flex;flex-wrap:wrap;gap:6px 16px"><label class="tg"><input type="checkbox" class="nt-d" data-d="1"> 1. gün</label><label class="tg"><input type="checkbox" class="nt-d" data-d="3"> 3. gün</label><label class="tg"><input type="checkbox" class="nt-d" data-d="7"> 7. gün</label><label class="tg"><input type="checkbox" class="nt-d" data-d="14"> 14. gün</label></div>
     <div class="btns"><button class="btn p" id="nt-kay" type="button">Kaydet</button><span class="saved" id="nt-ok"></span></div>
   </div>
+  <div class="box ycx"><h2>Arkadaş davetleri</h2><p class="d">Davet koduyla oyuna girenler. Kod sahibi: kodu paylaşan oyuncu (kullanıcı adı varsa adı, yoksa telefon kimliğinin başı). Ödüller: kodu giren hemen 1.000 altın alır, davet eden 3.000 altın alır (oyunu açınca); davetli 10. bölüme gelince davet edene 2.000 altın daha verilir. Bir oyuncu en fazla 20 arkadaştan ödül alır.</p>
+    <div class="kpis" id="k-iv"></div>
+    <div class="btns" style="margin-top:0"><button class="btn" id="iv-yen" type="button">Yenile</button><span class="saved" id="iv-ok"></span></div>
+    <h3 class="sub">Kod sahiplerine göre</h3><div class="scroll"><table id="tb-ivs"></table></div>
+    <h3 class="sub">Kodla kaydolanlar</h3><div class="scroll"><table id="tb-iv"></table></div>
+  </div>
   <div class="box ycx"><h2>Canlı düello</h2><p class="d">Ana menüdeki “Düello” düğmesi. Oyuncular arkadaşıyla oda koduyla ya da rastgele bir rakiple canlı dövüşür; herkes eşit güçtedir. Altın ve Düello sıralaması yalnız rastgele maç galibiyetlerinde verilir.</p>
     <div class="form">
       <label>Durum<select id="du-m"><option value="on">Açık</option><option value="soon">Yakında (düğme soluk, “Çok yakında” yazar)</option><option value="off">Kapalı (düğme gizli)</option></select></label>
@@ -816,6 +822,17 @@ $('ms-kay').addEventListener('click',async()=>{const tr=$('ms-tr').value.trim(),
 
 // ---- canlı düello ----
 const DU_MAPS=['Ocak Meydanı','Düz Ova (platformsuz)','Kule','Köprü','Merdiven'];
+const ivYukle=async()=>{try{const v=(await get(ref(db,'g/yeniceri/inv'))).val()||{};const C=v.c||{},U=v.u||{},K=v.k||{},N=v.n||{};const kis=d=>d?String(d).slice(0,8)+'…':'—';
+  const tarih=t=>t?new Date(t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+  const sah=c=>N[c]&&N[c].n?esc(N[c].n):'<span class="hint">adsız · '+esc(kis(C[c]))+'</span>';
+  const R=[];for(const c in K)for(const d in K[c]){const x=K[c][d]||{};R.push({c,d,n:x.n||'',lv:x.lv|0,t:(U[d]&&U[d].t)||x.t||0});}R.sort((a,b)=>b.t-a.t);
+  const S={};for(const r of R){const o=S[r.c]||(S[r.c]={c:r.c,n:0,l:0,son:0});o.n++;if(r.lv>=10)o.l++;o.son=Math.max(o.son,r.t);}const SL=Object.values(S).sort((a,b)=>b.n-a.n||b.son-a.son);
+  const lvN=R.filter(r=>r.lv>=10).length,altin=SL.reduce((s,o)=>s+Math.min(o.n,20)*3000+Math.min(o.l,20)*2000,0)+R.length*1000;
+  $('k-iv').innerHTML=[['Kod sahibi',Object.keys(C).length],['Kodla kaydolan',R.length],['10. bölüme gelen',lvN],['Dağıtılan altın (yaklaşık)',altin]].map(([a,b])=>kpi(a,nf(b),'')).join('');
+  $('tb-ivs').innerHTML=SL.length?'<tr><th>Kod</th><th>Kod sahibi</th><th class="n">Davet ettiği</th><th class="n">10. bölüme gelen</th><th class="n">Davet edenin aldığı</th><th>Son davet</th></tr>'+SL.map(o=>`<tr><td><b>${esc(o.c)}</b></td><td>${sah(o.c)}</td><td class="n">${nf(o.n)}</td><td class="n">${nf(o.l)}</td><td class="n">${nf(Math.min(o.n,20)*3000+Math.min(o.l,20)*2000)} altın</td><td>${tarih(o.son)}</td></tr>`).join(''):'<tr><td>Henüz davet koduyla kaydolan yok.</td></tr>';
+  $('tb-iv').innerHTML=R.length?'<tr><th>Tarih</th><th>Kod</th><th>Kod sahibi</th><th>Kaydolan</th><th class="n">Ulaştığı bölüm</th><th>Ödül durumu</th></tr>'+R.map(r=>`<tr><td>${tarih(r.t)}</td><td><b>${esc(r.c)}</b></td><td>${sah(r.c)}</td><td>${r.n?esc(r.n):'<span class="hint">adsız · '+esc(kis(r.d))+'</span>'}</td><td class="n">${nf(r.lv)}</td><td>${r.lv>=10?'Davet eden 3.000 + 2.000 · kaydolan 1.000':'Davet eden 3.000 · kaydolan 1.000 · 10. bölüm bekleniyor'}</td></tr>`).join(''):'';
+  ok('iv-ok','Güncellendi ✓');}catch(e){$('k-iv').textContent='Yüklenemedi: '+(e.message||e);}};
+$('iv-yen').addEventListener('click',ivYukle);ivYukle();
 (async()=>{try{const now=Date.now(),u={};const r=(await get(ref(db,'g/yeniceri/duel/r'))).val()||{};for(const k in r){const t=r[k]&&r[k].t;if(!(t>now-2*3600e3))u['r/'+k]=null;}const q=(await get(ref(db,'g/yeniceri/duel/q'))).val()||{};for(const k in q){const t=q[k]&&q[k].t;if(!(t>now-600e3))u['q/'+k]=null;}if(Object.keys(u).length)await update(ref(db,'g/yeniceri/duel'),u);}catch(e){}})();// yarım kalan düello odalarını ve eski eşleşme kayıtlarını temizle
 (async()=>{let v=null;try{v=(await get(ref(db,'g/yeniceri/cfg/duel'))).val();}catch(e){}v=v||{};
  $('du-m').value=v.m==='off'||v.m==='soon'?v.m:(v.on===false?'off':'on');$('du-g').value=v.g!=null?v.g:100;$('du-d').value=v.d!=null?v.d:10;$('du-pk').checked=v.pk!==false;
