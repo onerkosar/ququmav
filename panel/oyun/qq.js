@@ -144,7 +144,7 @@
         ev('update_prompt'); return;
       }
       // 2) duyuru
-      var a = cfgGet('ann', null);
+      var a = null; // açılış duyurusu kaldırıldı (duyuru panosu kullanılıyor)
       if (!a || !a.on || !a.id) return;
       if (a.p && a.p !== 'all' && a.p !== P) return;
       var now = Date.now(); if (a.from && now < a.from) return; if (a.to && now > a.to) return;

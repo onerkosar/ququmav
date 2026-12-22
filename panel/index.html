@@ -245,7 +245,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
       <div class="btns"><button class="btn p" id="du-kay" type="button">Kaydet</button><span class="saved" id="du-ok"></span></div>
     </div>
   </div>
-  <div class="box ycx"><h2>Oyun içi mesaj (ana menü şeridi)</h2><p class="d">Ana menüde sağdaki düğme panelinin hemen altında ince bir şerit olarak görünür; hiçbir düğmenin üstüne gelmez. Uzun yazı kayarak akar. Oyuncu şeride dokununca mesajın tamamı açılır, ✕ ile o mesajı kapatabilir (yeni mesaj yazınca tekrar görünür). Türkçe oynayanlar Türkçesini, diğer dillerdekiler İngilizcesini görür.</p>
+  <div style="display:none" class="box ycx"><h2>Oyun içi mesaj (ana menü şeridi)</h2><p class="d">Ana menüde sağdaki düğme panelinin hemen altında ince bir şerit olarak görünür; hiçbir düğmenin üstüne gelmez. Uzun yazı kayarak akar. Oyuncu şeride dokununca mesajın tamamı açılır, ✕ ile o mesajı kapatabilir (yeni mesaj yazınca tekrar görünür). Türkçe oynayanlar Türkçesini, diğer dillerdekiler İngilizcesini görür.</p>
     <label class="tg"><input type="checkbox" id="ms-on"> Mesaj yayında</label>
     <div class="form">
       <label>Mesaj (Türkçe)<textarea id="ms-tr" maxlength="400" placeholder="Hafta sonu seferi cumartesi başlıyor! Ödüller 3 dalgada 3.500 altın."></textarea></label>
@@ -277,7 +277,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     </div>
     <h3 class="sub">Panodaki duyurular <span class="hint" id="bd-say"></span></h3><p class="hint" style="margin:0 0 6px">İstediğin kadar duyuru ekleyebilirsin. Oyunda başlıklar liste olarak görünür, oyuncu başlığa dokununca duyurunun tamamı büyük olarak açılır.</p><div id="bd-list" class="hint"></div>
   </div>
-  <div class="box"><h2>Açılış duyurusu</h2><p class="d">Oyuncular ana menüyü açınca küçük bir pencere olarak bir kez gösterilir. Türkçe telefonlarda Türkçe, diğerlerinde İngilizce metin çıkar.</p>
+  <div class="box noyc"><h2>Açılış duyurusu</h2><p class="d">Oyuncular ana menüyü açınca küçük bir pencere olarak bir kez gösterilir. Türkçe telefonlarda Türkçe, diğerlerinde İngilizce metin çıkar.</p>
     <div class="grid2" style="margin:0">
     <div class="form">
       <label class="tg"><input type="checkbox" id="n-on"> Duyuru yayında</label>
@@ -403,7 +403,7 @@ onAuthStateChanged(auth,u=>{$('login').classList.toggle('hidden',!!u);$('app').c
 // ---------- navigation ----------
 $('on-sira').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ONSIRA=b.dataset.s;[...$('on-sira').children].forEach(x=>x.classList.toggle('on',x===b));canliYaz();});
 document.addEventListener('click',e=>{const b=e.target.closest('button.kopya');if(!b)return;const id=b.dataset.id;(navigator.clipboard?navigator.clipboard.writeText(id):Promise.reject()).then(()=>{const t=b.textContent;b.textContent='kopyalandı ✓';setTimeout(()=>b.textContent=t,1200);},()=>prompt('Kimlik:',id));});
-$('gsw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;G=b.dataset.g;$('tab-bl').classList.toggle('hidden',G!=='yeniceri');$('tab-tp').classList.toggle('hidden',G!=='yeniceri');$('tab-ka').classList.toggle('hidden',G!=='yeniceri');document.querySelectorAll('.ycx').forEach(x=>x.classList.toggle('hidden',G!=='yeniceri'));if((tab==='tp'||tab==='ka')&&G!=='yeniceri')sekme('ad');if(tab==='bl'&&G!=='yeniceri')sekme('lv');[...$('gsw').children].forEach(x=>x.classList.toggle('on',x===b));load();});
+$('gsw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;G=b.dataset.g;$('tab-bl').classList.toggle('hidden',G!=='yeniceri');$('tab-tp').classList.toggle('hidden',G!=='yeniceri');$('tab-ka').classList.toggle('hidden',G!=='yeniceri');document.querySelectorAll('.ycx').forEach(x=>x.classList.toggle('hidden',G!=='yeniceri'));document.querySelectorAll('.noyc').forEach(x=>x.classList.toggle('hidden',G==='yeniceri'));if((tab==='tp'||tab==='ka')&&G!=='yeniceri')sekme('ad');if(tab==='bl'&&G!=='yeniceri')sekme('lv');[...$('gsw').children].forEach(x=>x.classList.toggle('on',x===b));load();});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;$('period').classList.toggle('hidden',tab==='cf'||tab==='dh'||tab==='ka');[...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b));try{b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});scrollTo(0,0)}catch(_){}
   document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='t-'+tab));if(tab==='bl')YC.ac();if(tab==='dh')dhAc();if(tab==='ka')kaAc();});
 
@@ -830,6 +830,7 @@ $('ms-kay').addEventListener('click',async()=>{const tr=$('ms-tr').value.trim(),
 
 // ---- canlı düello ----
 const DU_MAPS=['Ocak Meydanı','Düz Ova (platformsuz)','Kule','Köprü','Merdiven'];
+(async()=>{for(const k of ['ann','msg']){try{const v=(await get(ref(db,'g/yeniceri/cfg/'+k))).val();if(v&&v.on!==false)await update(ref(db,'g/yeniceri/cfg/'+k),{on:false});}catch(e){}}})();// Yeniçeri: açılış duyurusu ve ana menü şeridi kaldırıldı, eski sürümlerde de kapalı kalsın
 const ivYukle=async()=>{try{const v=(await get(ref(db,'g/yeniceri/inv'))).val()||{};const C=v.c||{},U=v.u||{},K=v.k||{},N=v.n||{};const kis=d=>d?String(d).slice(0,8)+'…':'—';
   const tarih=t=>t?new Date(t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
   const sah=c=>N[c]&&N[c].n?esc(N[c].n):'<span class="hint">adsız · '+esc(kis(C[c]))+'</span>';
