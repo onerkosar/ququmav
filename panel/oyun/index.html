@@ -12229,15 +12229,15 @@ function duelCfg(){let c=null;try{c=window.QQ&&QQ.cfg('duel',null);}catch(_){}re
 // panel: cfg/duel = {m:'on'|'off'|'soon', g: galibiyet altını, d: günlük ödüllü maç}
 function duelMode(){const c=duelCfg();const m=c.m||(c.on===false?'off':'on');return m==='off'||m==='soon'?m:'on';}
 function duelOn(){return duelMode()==='on';}
-// galibiyet ödülü katlanarak artar: günde en çok dn galibiyet, toplam gt altın (varsayılan 5 maç, 3000 altın: 100·200·400·750·1550)
-function duelTotal(){const v=+duelCfg().gt;return isFinite(v)&&v>=0?Math.min(1000000,Math.round(v)):3000;}
-function duelLadder(){const n=duelDayMax(),T=duelTotal();if(!n||!T)return [];const w=[];let sw=0;for(let i=0;i<n;i++){w.push(Math.pow(2,i));sw+=Math.pow(2,i);}const L=[];let acc=0;for(let i=0;i<n-1;i++){const a=Math.max(0,Math.round(T*w[i]/sw/50)*50);L.push(a);acc+=a;}L.push(Math.max(0,T-acc));return L;}
-function duelGold(k){const L=duelLadder(),S=SAVE.duel||{},day=new Date().toISOString().slice(0,10),n=k!=null?k:(S.day===day?(S.n|0):0);return n<L.length?L[n]:0;}
+// rastgele (gerçek) rakibe karşı her galibiyet sabit altın (varsayılan 200); panelden günlük sınır konabilir (0 = sınırsız)
+function duelTotal(){return duelWin();}
+function duelWin(){const v=+duelCfg().gw;return isFinite(v)&&v>=0?Math.min(100000,Math.round(v)):200;}
+function duelGold(k){const S=SAVE.duel||{},day=new Date().toISOString().slice(0,10),n=k!=null?k:(S.day===day?(S.n|0):0),m=duelDayMax();return m>0&&n>=m?0:duelWin();}
 const DUEL_MAPS=['Ocak Meydanı','Düz Ova','Kule','Köprü','Merdiven'];
 function duelMapsOn(){const m=duelCfg().maps;const L=[];for(let i=0;i<DUEL_MAPS.length;i++)if(!(Array.isArray(m)&&m[i]===false))L.push(i);return L.length?L:[0];}
 function duelPickMap(want){const L=duelMapsOn();return L.indexOf(want)>=0?want:L[Math.floor(Math.random()*L.length)];}
 function duelPkOn(){return duelCfg().pk!==false;}
-function duelDayMax(){const v=+duelCfg().dn;return isFinite(v)&&v>=0?Math.min(20,Math.round(v)):5;}
+function duelDayMax(){const v=+duelCfg().dl;return isFinite(v)&&v>0?Math.min(1000,Math.round(v)):0;}
 setInterval(()=>{try{const b=document.querySelector('#qsBar [data-k=duel]');if(b){const off=duelMode()==='off';if(b.hidden!==off)b.hidden=off;b.style.display=off?'none':'';b.classList.toggle('soon',duelMode()==='soon');}}catch(_){}},1000);
 function duelId(){try{if(window.QQ&&QQ.did)return String(QQ.did).replace(/[^a-z0-9]/gi,'').toLowerCase().slice(0,24)||'x';}catch(_){}let d='';try{d=localStorage.getItem('yc_duid')||'';}catch(_){}if(!d){d=(Date.now().toString(36)+Math.random().toString(36).slice(2,10)).slice(0,20);try{localStorage.setItem('yc_duid',d);}catch(_){}}return d;}
 function duelName(){try{const m=window.QQS&&QQS.me();if(m&&m.n)return String(m.n).slice(0,14);}catch(_){}return 'Yeniçeri '+duelId().slice(-4).toUpperCase();}
@@ -12384,10 +12384,10 @@ function drawDuelHud(){const D=DUEL;if(!D||!LV||!LV.duel)return;const cx=VW/2,y=
  ctx.restore();}
 function duelFinish(){const D=DUEL;if(!D)return;const win=D.sc[0]>D.sc[1],DUEL_DAY=duelDayMax();let gold=0;
  const S=SAVE.duel||(SAVE.duel={w:0,l:0,day:'',n:0});const day=new Date().toISOString().slice(0,10);if(S.day!==day){S.day=day;S.n=0;}const DUEL_GOLD=duelGold(S.n|0);
- if(D.rnd){if(win){S.w=(S.w|0)+1;if((S.n|0)<DUEL_DAY&&DUEL_GOLD>0){S.n=(S.n|0)+1;gold=DUEL_GOLD;SAVE.gold+=gold;}}else S.l=(S.l|0)+1;}
+ if(D.rnd){if(win){S.w=(S.w|0)+1;if(DUEL_GOLD>0){S.n=(S.n|0)+1;gold=DUEL_GOLD;SAVE.gold+=gold;}}else S.l=(S.l|0)+1;}
  writeSave();try{window.QQS&&QQS.sync(true);window.QQS&&QQS.dirty&&QQS.dirty();}catch(_){}try{window.QQ&&QQ.ev(win?'duel_win':'duel_lose');}catch(_){}
  duelReq('PUT','/r/'+D.code+'/left/'+D.side,1);if(D.side==='a')setTimeout(()=>duelReq('DELETE','/r/'+D.code),8000);
- D.res={win,gold,left:!!D.left,left2:S.n>=DUEL_DAY&&!gold&&D.rnd&&win};duelUI('end');}
+ D.res={win,gold,left:!!D.left,left2:DUEL_DAY>0&&S.n>=DUEL_DAY&&!gold&&D.rnd&&win};duelUI('end');}
 function duelLeave(){const D=DUEL;if(!D)return;DUEL=null;document.body.classList.remove('tkm','duelm');if(D.ph==='vs')duelUI(null);if(D.rnd&&D.ph!=='end'&&D.ph!=='end0'){const S=SAVE.duel||(SAVE.duel={w:0,l:0,day:'',n:0});S.l=(S.l|0)+1;writeSave();}try{D.st&&D.st.close();}catch(_){}if(D.ph!=='end'){duelReq('PUT','/r/'+D.code+'/left/'+D.side,1);}
  if(PS&&PS.maxHp===DUEL_HP)try{applyEquip();}catch(_){}}
 // ---- pencere (oyun temalı) ----
@@ -12476,7 +12476,7 @@ function duelUI(mode,arg){let o=document.getElementById('duelOv');if(mode==null)
  if(mode==='menu'){h='<div class="etkC duelC erM"><h3>'+DUEL_SV+'<span>Er Meydanı · Çevrimiçi</span></h3><div class="erT"><button type="button" data-tk="0" class="'+(DUELTK?'':'on')+'">'+DUEL_SV+'<span>Normal Mod</span></button><button type="button" data-tk="1" class="'+(DUELTK?'on':'')+'">'+ic('slap')+'<span>Tokat Modu</span></button></div><p class="erS" id="duelTkS">'+DTKS()+'</p>'+
    '<div class="erN" id="duelN" data-n=""><i></i><span>Rakip arayanlar sayılıyor…</span></div>'+
    '<button type="button" class="erB erGo" data-d="rnd">Rakip bul</button>'+
-   (DUEL_DAY>0&&duelTotal()>0?'<div class="erR"><span>'+ic('coin')+' <b>Galibiyet: '+DUEL_GOLD+' altın</b></span><span>Bugün kalan: '+left+'</span></div>':'')+
+   (duelWin()>0?'<div class="erR"><span>'+ic('coin')+' <b>Galibiyet: '+DUEL_GOLD+' altın</b></span>'+(DUEL_DAY>0?'<span>Bugün kalan: '+left+'</span>':'')+'</div>':'')+
    '<div class="erL"><span>Arkadaşınla</span></div>'+
    '<div class="erG"><button type="button" class="erB" data-mp="next"><small>Harita:</small> <span id="duelMpN">'+(DUELMAP<0?'Rastgele':DUEL_MAPS[DUELMAP])+'</span></button><button type="button" class="erB" data-d="host">Oda kur</button></div>'+
    '<div class="erG"><input id="duelCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KOD"><button type="button" class="erB" data-d="join">Katıl</button></div>'+
