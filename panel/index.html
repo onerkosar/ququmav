@@ -236,6 +236,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <h3 class="sub">Kodla kaydolanlar</h3><div class="scroll"><table id="tb-iv"></table></div>
   </div>
   <div class="box ycx"><h2>Canlı düello</h2><p class="d">Ana menüdeki “Düello” düğmesi. Oyuncular arkadaşıyla oda koduyla ya da rastgele bir rakiple canlı dövüşür; herkes eşit güçtedir. Altın ve Düello sıralaması yalnız rastgele maç galibiyetlerinde verilir.</p>
+    <h3 class="sub">Oynanan düellolar <span class="hint" id="du-per"></span></h3><div class="kpis" id="k-du"></div><p class="hint" style="margin:4px 0 10px">Oyuncuların gönderdiği günlük kayıtlardan sayılır, kayıtlar birkaç dakikada bir gelir; düello sürümünden önceki günler boş görünür. Canlı maç iki oyuncunun telefonunda da sayıldığı için ikiye bölünür.</p>
     <div class="form">
       <label>Durum<select id="du-m"><option value="on">Açık</option><option value="soon">Yakında (düğme soluk, “Çok yakında” yazar)</option><option value="off">Kapalı (düğme gizli)</option></select></label>
       <div class="f2"><label>Galibiyet altını<input id="du-g" type="number" min="0" max="100000" inputmode="numeric"></label><label>Günlük ödüllü maç<input id="du-d" type="number" min="0" max="1000" inputmode="numeric"></label></div>
@@ -832,6 +833,13 @@ $('ms-kay').addEventListener('click',async()=>{const tr=$('ms-tr').value.trim(),
 // ---- canlı düello ----
 const DU_MAPS=['Ocak Meydanı','Düz Ova (platformsuz)','Kule','Köprü','Merdiven'];
 (async()=>{for(const k of ['ann','msg']){try{const v=(await get(ref(db,'g/yeniceri/cfg/'+k))).val();if(v&&v.on!==false)await update(ref(db,'g/yeniceri/cfg/'+k),{on:false});}catch(e){}}})();// Yeniçeri: açılış duyurusu ve ana menü şeridi kaldırıldı, eski sürümlerde de kapalı kalsın
+let DUSIG='';function duelSay(){if(!DATA||!DATA.day||!$('k-du'))return;const days=(DATA.days||Object.keys(DATA.day)).slice().sort();const sig=DATA.game+days.join()+days.map(d=>Object.keys(DATA.day[d]||{}).length).join();if(sig===DUSIG)return;DUSIG=sig;
+ let st=0,bot=0,win=0,lose=0;const oy=new Set(),boy=new Set();const today=days[days.length-1];let tSt=0,tBot=0;
+ for(const d of days)for(const [id,r] of Object.entries(DATA.day[d]||{})){const e=r&&r.ev||{};const n=k=>(e[k]&&+e[k].n)||0;const a=n('duel_start'),b=n('duel_bot');st+=a;bot+=b;win+=n('duel_win');lose+=n('duel_lose');if(a-b>0)oy.add(id);if(b>0)boy.add(id);if(d===today){tSt+=a;tBot+=b;}}
+ const canli=Math.round(Math.max(0,st-bot)/2),tCanli=Math.round(Math.max(0,tSt-tBot)/2);
+ $('du-per').textContent=days.length?'('+days[0].split('-').reverse().join('.')+' – '+today.split('-').reverse().join('.')+')':'';
+ $('k-du').innerHTML=[['Canlı düello (oyuncuya karşı)',nf(canli),'bugün '+nf(tCanli)],['Talim Ağası ile',nf(bot),'bugün '+nf(tBot)],['Toplam maç',nf(canli+bot),''],['Düello oynayan kişi',nf(new Set([...oy,...boy]).size),nf(oy.size)+' kişi canlı oynadı'],['Kazanılan / kaybedilen',nf(win)+' / '+nf(lose),'Talim Ağası dahil']].map(([a,b,c])=>kpi(a,b,c)).join('');}
+setInterval(()=>{try{duelSay();}catch(e){}},2000);
 const ivYukle=async()=>{try{const v=(await get(ref(db,'g/yeniceri/inv'))).val()||{};const C=v.c||{},U=v.u||{},K=v.k||{},N=v.n||{};const kis=d=>d?String(d).slice(0,8)+'…':'—';
   const tarih=t=>t?new Date(t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
   const sah=c=>N[c]&&N[c].n?esc(N[c].n):'<span class="hint">adsız · '+esc(kis(C[c]))+'</span>';
