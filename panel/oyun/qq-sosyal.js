@@ -566,7 +566,7 @@
   // oyun her kaydettiğinde (bölüm sonu, satın alma, hediye…) birkaç saniye içinde buluta da gider
   var dT = 0, lastS = 0;
   function dirty() { if (!ME) return; clearTimeout(dT); var w = Math.max(3000, 10000 - (Date.now() - lastS)); dT = setTimeout(function () { lastS = Date.now(); sync(false); }, w); }
-  window.QQS = { dirty: dirty, open: { lb: openLb, board: openBoard, gifts: openGifts, acct: openAcct, inv: openInv }, _iv: { sync: ivLvSync, check: ivCheck, code: myCode }, me: function () { return ME; }, badName: badName, nameErr: nameErr, nkey: nkey, sync: sync, _gifts: function () { return GIFTS; } };
+  window.QQS = { bar: function () { try { updBar(); } catch (e) {} }, dirty: dirty, open: { lb: openLb, board: openBoard, gifts: openGifts, acct: openAcct, inv: openInv }, _iv: { sync: ivLvSync, check: ivCheck, code: myCode }, me: function () { return ME; }, badName: badName, nameErr: nameErr, nkey: nkey, sync: sync, _gifts: function () { return GIFTS; } };
   var go = function () { setTimeout(start, 2600); };
   if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
 })();
