@@ -816,6 +816,7 @@ $('ms-kay').addEventListener('click',async()=>{const tr=$('ms-tr').value.trim(),
 
 // ---- canlı düello ----
 const DU_MAPS=['Ocak Meydanı','Düz Ova (platformsuz)','Kule','Köprü','Merdiven'];
+(async()=>{try{const now=Date.now(),u={};const r=(await get(ref(db,'g/yeniceri/duel/r'))).val()||{};for(const k in r){const t=r[k]&&r[k].t;if(!(t>now-2*3600e3))u['r/'+k]=null;}const q=(await get(ref(db,'g/yeniceri/duel/q'))).val()||{};for(const k in q){const t=q[k]&&q[k].t;if(!(t>now-600e3))u['q/'+k]=null;}if(Object.keys(u).length)await update(ref(db,'g/yeniceri/duel'),u);}catch(e){}})();// yarım kalan düello odalarını ve eski eşleşme kayıtlarını temizle
 (async()=>{let v=null;try{v=(await get(ref(db,'g/yeniceri/cfg/duel'))).val();}catch(e){}v=v||{};
  $('du-m').value=v.m==='off'||v.m==='soon'?v.m:(v.on===false?'off':'on');$('du-g').value=v.g!=null?v.g:100;$('du-d').value=v.d!=null?v.d:10;$('du-pk').checked=v.pk!==false;
  $('du-maps').innerHTML=DU_MAPS.map((n,i)=>`<label class="tg" style="margin:0 12px 6px 0"><input type="checkbox" data-dm="${i}"${Array.isArray(v.maps)&&v.maps[i]===false?'':' checked'}> ${n}</label>`).join('');})();
