@@ -16,7 +16,7 @@ function YCAyar(root,{oku,degistir}){
  const savF=k=>typeof S?.fx?.[k]==='number'?S.fx[k]:100,curF=k=>D.fx[k]??savF(k);
  const savR=k=>typeof S?.pr?.[k]==='number'?S.pr[k]:BY[k].p,curR=k=>D.pr[k]??savR(k);
  const setP=(i,v)=>{v=cl(Math.round(v),MIN,MAX);const o=D.lv[i]||(D.lv[i]={});if(v===savP(i))delete o.p;else o.p=v;if(!Object.keys(o).length)delete D.lv[i];};
- const ENG=[['sp','Dikenler'],['mc','Sallanan gürzler'],['rl','Yuvarlanan kütükler'],['fi','Ateşler'],['ar','Okçular ve kuleleri'],['dg','Köpekler'],['cv','Kasa ve siperler'],['es','Düşman gemileri']],ENGA=Object.fromEntries(ENG);let EX=new Set();
+ const ENG=[['sp','Dikenler'],['mc','Sallanan gürzler'],['rl','Yuvarlanan kütükler'],['fi','Ateşler'],['ar','Okçular ve kuleleri'],['cv','Kasa ve siperler'],['es','Düşman gemileri']],ENGA=Object.fromEntries(ENG);let EX=new Set();
  const savA=i=>{const o=S?.lv?.['l'+i];return o&&typeof o.a==='number'?o.a:100;},curA=i=>D.lv[i]?.a??savA(i);
  const savX=i=>{const x=S?.lv?.['l'+i]?.x;const o={};if(x&&typeof x==='object')for(const k in x)if(x[k]===1&&ENGA[k])o[k]=1;return o;},curX=i=>D.lv[i]?.x??savX(i);
  const xs=o=>Object.keys(o).filter(k=>o[k]).sort().join(','),xad=o=>{const a=Object.keys(o).filter(k=>o[k]&&ENGA[k]).map(k=>ENGA[k]);return a.length?a.join(', '):'hiçbiri';};

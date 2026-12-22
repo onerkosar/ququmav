@@ -179,7 +179,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   </div>
 </section>
 <section id="t-er" class="hidden">
-  <div class="kpis" id="k-er"></div><p id="err-note" class="note hidden">30 günden eski hata kayıtları temizlenmiş olabilir.</p><div class="box"><h2>Oyun hataları</h2><p class="d">Oyunda oluşan JavaScript hataları (oturum başına en fazla 5). Aynı mesaj birleştirildi.</p><div class="scroll"><table id="tb-er"></table></div></div>
+  <div class="kpis" id="k-er"></div><p id="err-note" class="note hidden">30 günden eski hata kayıtları temizlenmiş olabilir.</p><div class="box"><h2>Hata veren bölümler</h2><p class="d">Hatanın olduğu anda oyuncunun oynadığı bölüm (bu güncellemeden sonraki sürümler gönderir). Sorunlu bölümü Ayarlar'daki Bölümler listesinden bakıma alabilir ya da “Asker / engel” ile engelini kaldırabilirsin.</p><div class="scroll"><table id="tb-erl"></table></div></div>
+  <div class="box"><h2>Oyun hataları</h2><p class="d">Oyunda oluşan hatalar (oturum başına en fazla 5). Aynı hata birleştirildi. Düzelttiğin hatayı “Çözüldü” ile gizle; aynı hata yeni sürümde yeniden çıkarsa kendiliğinden geri gelir.</p>
+   <div class="btns" style="margin:0 0 8px"><label class="tg"><input type="checkbox" id="er-son"> Sadece en yeni sürüm</label><label class="tg"><input type="checkbox" id="er-giz"> Çözüldü denenleri de göster</label></div><div class="scroll"><table id="tb-er"></table></div></div>
 </section>
 
 <style>
@@ -226,6 +228,16 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <p class="d" style="margin:8px 0 4px">Hangi günler gitsin:</p>
     <div style="display:flex;flex-wrap:wrap;gap:6px 16px"><label class="tg"><input type="checkbox" class="nt-d" data-d="1"> 1. gün</label><label class="tg"><input type="checkbox" class="nt-d" data-d="3"> 3. gün</label><label class="tg"><input type="checkbox" class="nt-d" data-d="7"> 7. gün</label><label class="tg"><input type="checkbox" class="nt-d" data-d="14"> 14. gün</label></div>
     <div class="btns"><button class="btn p" id="nt-kay" type="button">Kaydet</button><span class="saved" id="nt-ok"></span></div>
+  </div>
+  <div class="box ycx"><h2>Oyun içi mesaj (ana menü şeridi)</h2><p class="d">Ana menüde sağdaki düğme panelinin hemen altında ince bir şerit olarak görünür; hiçbir düğmenin üstüne gelmez. Uzun yazı kayarak akar. Oyuncu şeride dokununca mesajın tamamı açılır, ✕ ile o mesajı kapatabilir (yeni mesaj yazınca tekrar görünür). Türkçe oynayanlar Türkçesini, diğer dillerdekiler İngilizcesini görür.</p>
+    <label class="tg"><input type="checkbox" id="ms-on"> Mesaj yayında</label>
+    <div class="form">
+      <label>Mesaj (Türkçe)<textarea id="ms-tr" maxlength="400" placeholder="Hafta sonu seferi cumartesi başlıyor! Ödüller 3 dalgada 3.500 altın."></textarea></label>
+      <label>Mesaj (İngilizce)<textarea id="ms-en" maxlength="400"></textarea></label>
+      <div class="f2"><label>Başlangıç (isteğe bağlı)<input id="ms-from" type="datetime-local"></label><label>Bitiş (isteğe bağlı)<input id="ms-to" type="datetime-local"><span class="hint">Bitişten sonra şerit kendiliğinden kalkar.</span></label></div>
+      <div class="f2"><label>Buton bağlantısı (isteğe bağlı)<input id="ms-link" type="url" placeholder="https://..."></label><label>Buton yazısı<input id="ms-lt" maxlength="24" placeholder="Aç"></label></div>
+      <div class="btns"><button class="btn p" id="ms-kay" type="button">Kaydet</button><span class="saved" id="ms-ok"></span></div>
+    </div>
   </div>
   <div class="box ycx"><h2>Hafta Sonu Seferi (etkinlik)</h2><p class="d">Her cumartesi 00:00'da başlar, pazartesi 00:00'da biter (oyuncunun telefon saatiyle). 20 haritanın her biri bir adanın milletine ait. 3 dalga gelir; her dalga bitince ödül verilir, her oyuncunun 3 hakkı vardır, aynı hafta aynı ödül iki kez verilmez. Bir hafta için hiçbir şey seçmezsen oyun o haftanın haritasını kendisi rastgele seçer (art arda aynı harita gelmez) ve varsayılan ödül/asker/zorluğu kullanır.</p>
     <label class="tg"><input type="checkbox" id="ek-on"> Etkinlik açık</label>
@@ -334,7 +346,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 </main>
 </div>
 <div id="loading" class="hidden">Yükleniyor…</div>
-<link rel="stylesheet" href="yeniceri/ayar.css?v=4"><script src="yeniceri/ayar-veri.js"></script><script src="yeniceri/ozel-gun.js"></script><script src="yeniceri/ayar.js?v=4"></script>
+<link rel="stylesheet" href="yeniceri/ayar.css?v=4"><script src="yeniceri/ayar-veri.js"></script><script src="yeniceri/ozel-gun.js"></script><script src="yeniceri/ayar.js?v=5"></script>
 
 <script type="module">
 {
@@ -655,11 +667,9 @@ function render(){
    $('tb-adv').innerHTML=tb(GV);$('tb-ado').innerHTML=tb(GO);}
   $('tb-ad').innerHTML=P.length?'<tr><th>Yer</th><th class="n">İstek</th><th class="n">İzlendi</th><th class="n">Olmadı</th><th>Neden olmadı</th><th class="n">Reklamsız ödül</th><th class="n">Tamamlama</th></tr>'+P.map(([k,o])=>`<tr><td>${esc(ADN[k]||k)}</td><td class="n">${nf(o.s)}</td><td class="n">${nf(o.c)}</td><td class="n">${nf(o.f)}</td><td>${[['n','bulunamadı'],['i','internet yok'],['k','yarıda kapattı'],['v','ararken vazgeçti']].filter(q=>o[q[0]]).map(q=>nf(o[q[0]])+' '+q[1]).join(', ')||'—'}</td><td class="n">${nf(o.free)}</td><td class="n">${pct(o.c,o.s)}</td></tr>`).join(''):'<tr><td class="empty">Henüz veri yok.</td></tr>';
   // errors
-  const E={};for(const d of days)for(const e of Object.values(D.err[d]||{})){if(isTest(e.d||''))continue;const k=e.m+'|'+e.s+':'+e.ln;const o=E[k]||(E[k]={m:e.m,s:e.s,ln:e.ln,n:0,v:new Set(),p:new Set(),t:0});o.n++;o.v.add(e.v);o.p.add(e.p);o.t=Math.max(o.t,e.t||0);}
-  const EL=Object.values(E).sort((a,b)=>b.n-a.n);
-  $('tb-er').innerHTML=EL.length?'<tr><th>Hata</th><th>Yer</th><th class="n">Sayı</th><th>Sürüm</th><th>Platform</th><th>Son</th></tr>'+EL.map(o=>`<tr><td style="white-space:normal;max-width:420px">${esc(o.m)}</td><td>${esc(o.s)}:${o.ln|0}</td><td class="n">${nf(o.n)}</td><td>${esc([...o.v].join(', '))}</td><td>${esc([...o.p].join(', '))}</td><td>${o.t?new Date(o.t).toLocaleString('tr-TR'):''}</td></tr>`).join(''):'<tr><td class="empty">Seçilen dönemde kayıtlı hata yok.</td></tr>';
+  errCiz(D,days);
   $('err-note').classList.toggle('hidden',days[0]>=daysBack(31)[0]);
-  $('k-er').innerHTML=kpi('Hata kaydı',nf(EL.reduce((sum,o)=>sum+o.n,0)),D.label)+kpi('Farklı hata',nf(EL.length),D.label);
+
   $('r-est').innerHTML=row('Aktif cihaz',100,nf(act.size))+row('İlk kez açan',act.size?100*fresh.size/act.size:0,nf(fresh.size))+row('Önceden oynayan',act.size?100*returning/act.size:0,nf(returning))+
     row('Toplam cihaz',100,nf(known))+row('Dönemde açmayan',known?100*inactive/known:0,nf(inactive));
 }
@@ -765,6 +775,34 @@ $('ek-kay').addEventListener('click',async()=>{const def={r:[0,1,2].map(i=>ekNum
  for(const k in w){const o=w[k];['r','n'].forEach(a=>{if(o[a]){const b=o[a].map((x,i)=>x==null?def[a][i]:x);o[a]=b;}});if(!Object.keys(o).length)delete w[k];}
  const val={on:$('ek-on').checked,def,w,t:Date.now()};
  try{await set(ref(db,'g/yeniceri/cfg/etk'),val);EKV=val;ekDraw();ok('ek-ok',val.on?'Kaydedildi ✓':'Kaydedildi ✓ (etkinlik kapalı)');}catch(e){alert('Kaydedilemedi: '+(e.message||e));}});
+
+// ---- hata ekranı ----
+const ERK='qq_err_ok';const erOk=()=>{try{return JSON.parse(localStorage.getItem(ERK)||'{}');}catch(e){return{};}};
+const vcmp=(a,b)=>{const x=String(a||'0').split('.').map(Number),y=String(b||'0').split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d;}return 0;};
+function erYer(g){if(!g)return '';if(g==='etk')return 'Hafta Sonu Seferi';if(g==='kizil')return 'Kızıl Elma';const i=+String(g).slice(1);const V=window.YC_VERI;if(!i||!V)return g;const a=Math.floor((i-1)/50),y=(i-1)%50+1;return (a+1)+'. ada · '+y+'. bölüm'+(y%10===0?' (boss)':'')+(V.bolum&&V.bolum[i-1]?' – '+V.bolum[i-1]:'');}
+const SCN={menu:'Ana menü',map:'Harita',play:'Oyunda',win:'Kazanma ekranı',lose:'Kaybetme ekranı',pause:'Duraklatma',shop:'Çarşı',settings:'Ayarlar',pasha:'Paşa'};
+function errCiz(D,days){if(!D)return;const all=[];let son='0';for(const d of days)for(const e of Object.values(D.err[d]||{})){if(isTest(e.d||''))continue;all.push(e);if(vcmp(e.v,son)>0)son=e.v;}
+ const sadeceSon=$('er-son').checked,goster=$('er-giz').checked,OK=erOk();const L=sadeceSon?all.filter(e=>e.v===son):all;
+ const E={};for(const e of L){const k=e.m+'|'+e.s+':'+e.ln;const o=E[k]||(E[k]={k,m:e.m,s:e.s,ln:e.ln,n:0,v:new Set(),p:new Set(),u:new Set(),g:{},sc:{},t:0,st:''});o.n++;o.v.add(e.v);o.p.add(e.p);if(e.d)o.u.add(e.d);if(e.g)o.g[e.g]=(o.g[e.g]||0)+1;if(e.sc)o.sc[e.sc]=(o.sc[e.sc]||0)+1;if(e.k&&!o.st)o.st=e.k;o.t=Math.max(o.t,e.t||0);}
+ let EL=Object.values(E);for(const o of EL){const ok=OK[o.k];o.cz=ok&&[...o.v].every(v=>vcmp(v,ok.v)<=0);}const gizli=EL.filter(o=>o.cz).length;if(!goster)EL=EL.filter(o=>!o.cz);EL.sort((a,b)=>b.n-a.n);
+ const top=(m,f)=>Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,n])=>esc(f(k))+' ('+nf(n)+')').join('<br>')||'—';
+ $('tb-er').innerHTML=EL.length?'<tr><th>Hata</th><th>Nerede</th><th class="n">Sayı</th><th class="n">Oyuncu</th><th>Sürüm</th><th>Platform</th><th>Son</th><th></th></tr>'+EL.map(o=>`<tr${o.cz?' style="opacity:.5"':''}><td style="white-space:normal;max-width:380px">${esc(o.m)}<br><small class="hint">${esc(o.s)}:${o.ln|0}</small>${o.st?`<details><summary class="hint">Ayrıntı</summary><pre style="white-space:pre-wrap;font-size:11px;margin:4px 0">${esc(o.st)}</pre></details>`:''}</td><td style="white-space:normal;min-width:150px">${top(o.g,erYer)}${Object.keys(o.sc).length?'<br><small class="hint">'+top(o.sc,k=>SCN[k]||k)+'</small>':''}</td><td class="n">${nf(o.n)}</td><td class="n">${nf(o.u.size)}</td><td>${esc([...o.v].sort(vcmp).join(', '))}</td><td>${esc([...o.p].join(', '))}</td><td>${o.t?new Date(o.t).toLocaleString('tr-TR'):''}</td><td><button type="button" class="btn sm" data-erk="${esc(o.k)}" data-erv="${esc([...o.v].sort(vcmp).pop()||'')}">${o.cz?'Geri al':'Çözüldü'}</button></td></tr>`).join(''):`<tr><td class="empty">${gizli?'Gösterilecek hata yok ('+nf(gizli)+' hata çözüldü olarak gizli).':'Seçilen dönemde kayıtlı hata yok.'}</td></tr>`;
+ const G={};for(const e of L){if(!e.g)continue;const o=G[e.g]||(G[e.g]={g:e.g,n:0,u:new Set(),m:{}});o.n++;if(e.d)o.u.add(e.d);o.m[e.m]=(o.m[e.m]||0)+1;}
+ const GL=Object.values(G).sort((a,b)=>b.n-a.n);
+ $('tb-erl').innerHTML=GL.length?'<tr><th>Bölüm</th><th class="n">Hata</th><th class="n">Oyuncu</th><th>En sık hata</th></tr>'+GL.slice(0,50).map(o=>`<tr><td>${esc(erYer(o.g))}</td><td class="n">${nf(o.n)}</td><td class="n">${nf(o.u.size)}</td><td style="white-space:normal;max-width:420px">${esc(Object.entries(o.m).sort((a,b)=>b[1]-a[1])[0][0])}</td></tr>`).join(''):'<tr><td class="empty">Bölüm bilgisiyle gelen hata yok.</td></tr>';
+ $('k-er').innerHTML=kpi('Hata kaydı',nf(L.length),D.label)+kpi('Farklı hata',nf(Object.keys(E).length),D.label)+kpi('Hata gören oyuncu',nf(new Set(L.map(e=>e.d).filter(Boolean)).size),D.label)+kpi('En yeni sürüm',son==='0'?'—':son,sadeceSon?'sadece bu sürüm':'bütün sürümler');}
+['er-son','er-giz'].forEach(id=>$(id).addEventListener('change',()=>{try{errCiz(DATA,DATA.days);}catch(e){console.error(e);}}));
+$('tb-er').addEventListener('click',e=>{const b=e.target.closest('[data-erk]');if(!b)return;const O=erOk(),k=b.dataset.erk;if(O[k]&&b.textContent==='Geri al')delete O[k];else O[k]={v:b.dataset.erv,t:Date.now()};try{localStorage.setItem(ERK,JSON.stringify(O));}catch(_){}try{errCiz(DATA,DATA.days);}catch(x){console.error(x);}});
+
+// ---- oyun içi mesaj ----
+const dtl=t=>{if(!t)return'';const d=new Date(t);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);};
+let MSV=null;
+(async()=>{let v=null;try{v=(await get(ref(db,'g/yeniceri/cfg/msg'))).val();}catch(e){}MSV=v||{};$('ms-on').checked=!!(v&&v.on!==false&&(v.tr||v.en));$('ms-tr').value=v&&v.tr||'';$('ms-en').value=v&&v.en||'';$('ms-from').value=dtl(v&&v.from);$('ms-to').value=dtl(v&&v.to);$('ms-link').value=v&&v.link||'';$('ms-lt').value=v&&v.lt||'';})();
+$('ms-kay').addEventListener('click',async()=>{const tr=$('ms-tr').value.trim(),en=$('ms-en').value.trim(),on=$('ms-on').checked,link=$('ms-link').value.trim();
+ if(on&&!tr&&!en){alert('Önce mesajı yaz.');return;}if(link&&!/^https:\/\//.test(link)){alert('Bağlantı https:// ile başlamalı.');return;}
+ const from=$('ms-from').value?new Date($('ms-from').value).getTime():null,to=$('ms-to').value?new Date($('ms-to').value).getTime():null;if(from&&to&&to<=from){alert('Bitiş, başlangıçtan sonra olmalı.');return;}
+ const same=MSV&&MSV.tr===tr&&(MSV.en||'')===en;const v={on,tr,en,id:same&&MSV.id?MSV.id:String(Date.now()),t:Date.now()};if(from)v.from=from;if(to)v.to=to;if(link){v.link=link;v.lt=$('ms-lt').value.trim().slice(0,24);}
+ try{await set(ref(db,'g/yeniceri/cfg/msg'),v);MSV=v;ok('ms-ok',on?(to&&to<Date.now()?'Kaydedildi ama bitiş geçmiş, görünmez':'Kaydedildi ✓ Oyuncular en geç 15 dakikada görür'):'Kaydedildi ✓ (yayında değil)');}catch(e){alert('Kaydedilemedi: '+(e.message||e));}});
 const ntD=()=>[...document.querySelectorAll('.nt-d')];
 (async()=>{let v=null;try{v=(await get(ref(db,'g/yeniceri/cfg/notif'))).val();}catch(e){}$('nt-on').checked=!(v&&v.on===false);ntD().forEach(c=>c.checked=!(v&&v.d&&v.d[c.dataset.d]===false));})();
 $('nt-kay').addEventListener('click',async()=>{const on=$('nt-on').checked,d={};ntD().forEach(c=>d[c.dataset.d]=c.checked);const n=Object.values(d).filter(Boolean).length;try{await set(ref(db,'g/yeniceri/cfg/notif'),{on,d,t:Date.now()});ok('nt-ok',!on?'Kaydedildi ✓ (hepsi kapalı)':'Kaydedildi ✓ ('+n+' gün açık)');}catch(e){alert('Kaydedilemedi: '+(e.message||e));}});
