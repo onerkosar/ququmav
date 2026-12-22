@@ -7902,10 +7902,11 @@ function minionPlat(e,dt){e.jcd=(e.jcd||0)-dt;if(!e.alive||e.hop||e.pj)return;
  if(['windup','strike','hurt','stun','recover','block','dodge','flee','eshoot'].includes(e.state)||!pActive()||e.jcd>0)return;
  const dy=e.y-P.y;
  if(dy>40&&P.onGround){let best=null;const tp=PLATS.find(p=>P.x>p.x-6&&P.x<p.x+p.w+6&&Math.abs(p.y-P.y)<3);
-  for(const p of PLATS){const rise=e.y-p.y;if(rise<20||rise>205)continue;const cx=clamp(e.x,p.x+18,p.x+p.w-18),hd=Math.abs(cx-e.x);if(hd>150)continue;const sc=hd+Math.abs(p.x+p.w/2-P.x)*0.5-(p===tp?250:0);if(!best||sc<best.sc)best={p,cx,sc};}
-  if(best){const vy=-Math.sqrt(2*2100*(e.y-best.p.y+34)),tUp=-vy/2100;e.pj={vy,vx:clamp((best.cx-e.x)/(tUp*1.15),-380,380)};e.jcd=0.7;e.state='chase';voEn('e_swing',e);}
-  else if(!onPlat){/* yakında çıkılacak platform yoksa en yakın basamağa yürür */let nb=null;for(const p of PLATS){const rise=e.y-p.y;if(rise<20||rise>205)continue;const cx=clamp(e.x,p.x+18,p.x+p.w-18),hd=Math.abs(cx-e.x);if(!nb||hd<nb.hd)nb={cx,hd};}if(nb){const sg=Math.sign(nb.cx-e.x)||1,sp=Math.max(90,(e.spd||120)*0.9);e.x=clamp(e.x+sg*sp*dt,e.minX,e.maxX);e.vx=sg*sp;e.face=sg;}}
-  else if(onPlat&&Math.abs(P.x-e.x)>60){e.pj={vy:-260,vx:Math.sign(P.x-e.x||1)*230};e.jcd=0.7;}}// yol yoksa aşağı inip başka yoldan dene
+  for(const p of PLATS){const rise=e.y-p.y;if(rise<20||rise>112)continue;/* oyuncu kadar zıplar: basamak basamak çıkar */const cx=clamp(e.x,p.x+18,p.x+p.w-18),hd=Math.abs(cx-e.x);if(hd>150)continue;const sc=hd+Math.abs(p.x+p.w/2-P.x)*0.5-(p===tp?250:0);if(!best||sc<best.sc)best={p,cx,sc};}
+  if(best){const vy=-Math.sqrt(2*2100*Math.min(146,e.y-best.p.y+34)),tUp=-vy/2100;e.pj={vy,vx:clamp((best.cx-e.x)/(tUp*1.15),-380,380)};e.jcd=0.7;e.state='chase';voEn('e_swing',e);}
+  else{/* yakında çıkılacak basamak yoksa en yakın basamağın altına yürür (platformdaysa platformun içinde kalarak) */const cur=onPlat?PLATS.find(q=>e.x>q.x-6&&e.x<q.x+q.w+6&&Math.abs(q.y-e.y)<3):null;let nb=null;for(const p of PLATS){const rise=e.y-p.y;if(rise<20||rise>112)continue;let cx=clamp(e.x,p.x+18,p.x+p.w-18);if(cur){const nx=clamp(cx,cur.x+10,cur.x+cur.w-10);if(Math.abs(nx-cx)>150)continue;cx=nx;}const hd=Math.abs(cx-e.x);if(!nb||hd<nb.hd)nb={cx,hd};}
+   if(nb&&nb.hd>2){const sg=Math.sign(nb.cx-e.x)||1,sp=Math.max(90,(e.spd||120)*0.9);e.x=clamp(e.x+sg*Math.min(sp*dt,nb.hd),e.minX,e.maxX);e.vx=sg*sp;e.face=sg;}
+   else if(!nb&&onPlat&&Math.abs(P.x-e.x)>60){e.pj={vy:-260,vx:Math.sign(P.x-e.x||1)*230};e.jcd=0.7;}}}// yol yoksa aşağı inip başka yoldan dene
  else if(dy<-40&&onPlat&&Math.abs(P.x-e.x)<700){e.pj={vy:-260,vx:Math.sign(P.x-e.x||1)*220};e.jcd=0.7;}}
 // v51: düşmanlar hiçbir katı engelin (siper, taş blok, duvar, kapı, mağara duvarı) içinden geçmez; kenarda durur
 function eWallX(e,nx){const dir=Math.sign(nx-e.x);if(!dir)return nx;const s=e.sc||1,hw=16*s,eh=60*s;for(const c of SOLIDS){if(c.off||e.y<=c.y+1||e.y-eh>c.y+c.h)continue;
