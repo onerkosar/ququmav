@@ -217,11 +217,12 @@
       ['pointerdown', 'touchstart'].forEach(function (ev) { b.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
       bar.appendChild(b);
     });
-    document.body.appendChild(bar);
+    (document.getElementById('menu') || document.body).appendChild(bar);
   }
   function vis(id) { try { var e = document.getElementById(id); if (!e) return false; var c = getComputedStyle(e); return c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity > 0.05; } catch (x) { return false; } }
   function menuOn() { var ib = document.getElementById('intro'); if (ib && ib.parentNode && !ib.classList.contains('hide') && vis('intro')) return false; var m = document.getElementById('menu'); return !!(m && m.classList.contains('show')) && !vis('boot'); }
   function place() {
+    return; // konum CSS ile sabit (ana menünün parçası)
     if (!bar) return;
     var m = document.getElementById('mute'); if (!m) return;
     var r = m.getBoundingClientRect(); if (!r.width) return;
@@ -232,7 +233,7 @@
   }
   function updBar() {
     if (!bar) return;
-    var on = menuOn() && !document.getElementById('qsOv');
+    var on = menuOn();
     bar.classList.toggle('on', on);
     if (on) place();
     var n = pending().length, gi = bar.querySelector('[data-k=gift] i'), bi = bar.querySelector('[data-k=board] i');

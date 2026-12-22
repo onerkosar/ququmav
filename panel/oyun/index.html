@@ -10334,7 +10334,7 @@ function fitOv(){const id=OVS.find(o=>$(o).classList.contains('show'));if(!id)re
  c.style.zoom='';const cs=getComputedStyle(ov),aw=ov.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-8,ah=ov.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-8;
  const w=c.offsetWidth,h=c.offsetHeight;let z=Math.min(1,aw/Math.max(1,w),ah/Math.max(1,h));const z0=+c.__z||1;if(Math.abs(z-z0)<0.02)z=z0;c.__z=z;if(z<0.995)c.style.zoom=z.toFixed(3);}
 setInterval(fitOv,400);addEventListener('resize',()=>setTimeout(fitOv,60));
-function showOv(id){if(id==='menu'){ETK=null;if(DUEL)duelLeave();}if(id==='menu'&&CURSEF)setSefer(0);if(id==='map'||id==='sefer'||id==='menu')rvTry();try{window.QQ&&(QQ.menu(id==='menu'),QQ.scene(id||gstate));}catch(_){}OVS.forEach(o=>$(o).classList.toggle('show',o===id));try{window.QQS&&QQS.bar&&QQS.bar();}catch(_){}touchEl.classList.toggle('on',isTouch&&!id&&gstate==='play');$('pause').style.display=gstate==='play'&&!id?'block':'none';refreshGold();fitOv();}
+function showOv(id){if(id==='menu'){ETK=null;if(DUEL)duelLeave();}if(id==='menu'&&CURSEF)setSefer(0);if(id==='map'||id==='sefer'||id==='menu')rvTry();try{window.QQ&&(QQ.menu(id==='menu'),QQ.scene(id||gstate));}catch(_){}OVS.forEach(o=>$(o).classList.toggle('show',o===id));document.body.classList.toggle('inmenu',id==='menu');try{window.QQS&&QQS.bar&&QQS.bar();}catch(_){}touchEl.classList.toggle('on',isTouch&&!id&&gstate==='play');$('pause').style.display=gstate==='play'&&!id?'block':'none';refreshGold();fitOv();}
 function refreshGold(){document.querySelectorAll('.gval').forEach(e=>e.textContent=(SAVE.gold|0));if(typeof dailyBadge==='function')dailyBadge();const ct=contTarget();$('contBtn').innerHTML=isBossN(ct)?ic('play')+' Devam: '+ic('skull')+' Bölüm '+(10*(ct-100)):ic('play')+' Devam: Bölüm '+ct;
  const eb=$('endlessBtn');if(eb){eb.innerHTML=ic('apple')+' Kızıl Elma'+(endlessOpen()?((SAVE.endBest|0)?' · Rekor: '+(SAVE.endBest|0)+'. dalga':' · Sonsuz dalgalar'):' '+ic('lock')+' 1. boss\'u yen');eb.classList.toggle('lockd',!endlessOpen());}}
 function starsOf(n){const d=SAVE.done[n];return d?(d.s|0)||1:0;}
@@ -12111,26 +12111,16 @@ function etkIsl(){const m=document.getElementById('menu');if(!m)return;let el=do
  el.style.display='flex';el.style.left=Math.round(cx)+'px';el.classList.toggle('off',!st.act||!!st.lock);
  el.querySelector('.et').textContent=st.act?(st.lock==='win'?'Sefer kazanıldı ✓':st.lock==='out'?'Haklar bitti':'HAFTA SONU SEFERİ'):'HAFTA SONU SEFERİ';
  el.querySelector('.ec').textContent=st.act?(st.lock?'Yenisi: '+etkFmt(st.left):'Bitişe '+etkFmt(st.left)):'Başlamasına '+etkFmt(st.left);}
-function menuGold(){const m=document.getElementById('menu'),g=m&&m.querySelector('.mtitle .goldrow');if(!g)return;if(!m.classList.contains('show'))return;if(document.getElementById('qsOv')&&g.style.position==='fixed')return;
+function menuGold(){return;const m=document.getElementById('menu'),g=m&&m.querySelector('.mtitle .goldrow');if(!g)return;if(!m.classList.contains('show'))return;if(document.getElementById('qsOv')&&g.style.position==='fixed')return;
  const bar=document.getElementById('qsBar'),mu=document.getElementById('mute');let ref=bar&&bar.classList.contains('on')&&bar.getBoundingClientRect().width?bar:mu;if(!ref)return;const r=ref.getBoundingClientRect(),h=mu?mu.getBoundingClientRect().height:40;
  Object.assign(g.style,{position:'fixed',left:'auto',right:Math.round(innerWidth-r.left+8)+'px',top:Math.round(r.top+(r.height-h)/2)+'px',height:Math.round(h)+'px',bottom:'auto',transform:'none',margin:'0',zIndex:'15',display:'flex',alignItems:'center',justifyContent:'flex-end',maxWidth:'none'});}
 setInterval(()=>{try{menuGold();}catch(_){}},400);
 // ana menü: üst düğmeler + sağ panel birlikte dikeyde ortalanır, üst düğmeler panelin üstünde yatayda ortalanır (yalnız telefon yatay)
 setInterval(()=>{try{const e=document.getElementById('duelS');if(e&&DQ&&DQ.t0)e.textContent=Math.max(0,30-Math.floor((Date.now()-DQ.t0)/1000));}catch(_){}},250);
-let MLC=null,MLS=0,MLA=false;function menuLay(){const m=document.getElementById('menu'),bar=document.getElementById('qsBar'),mu=document.getElementById('mute'),pn=m&&m.querySelector('.mright'),g=m&&m.querySelector('.mtitle .goldrow');if(!mu)return;
- const other=OVS.some(o=>o!=='menu'&&ovOpen(o));
- const on=m&&m.classList.contains('show')&&!other&&gstate!=='play'&&innerHeight<520&&innerWidth>innerHeight&&pn;
- const vis=v=>{mu.style.visibility=v;if(bar)bar.style.visibility=v;if(g)g.style.visibility=v;};
- if(!on){MLS=0;if(MLA){MLA=false;mu.style.top='';mu.style.right='';vis('');}return;}
- const sz=innerWidth+'x'+innerHeight;
- if(MLC&&MLC.sz===sz){if(!MLA){mu.style.top=MLC.top+'px';mu.style.right=MLC.right+'px';MLA=true;vis('');try{window.QQS&&QQS.bar&&QQS.bar();menuGold();}catch(_){}}return;}
- // ilk kez (ya da ekran boyutu değişti): ölçülene kadar üst satır gizli kalır, sonra tek seferde yerine oturur
- vis('hidden');if(!MLS)MLS=performance.now();if(performance.now()-MLS<600)return;
- if(!bar||!bar.classList.contains('on'))return;
- const rp=pn.getBoundingClientRect(),bw=bar.getBoundingClientRect().width,mr=mu.getBoundingClientRect(),gw=g?g.getBoundingClientRect().width:0;if(!rp.width||!bw||!mr.width)return;
- const W=Math.max(gw,90)+8+bw+8+mr.width,cx=(rp.left+rp.right)/2,right=Math.max(6,Math.round(innerWidth-(cx+W/2))),top=Math.max(4,Math.round(rp.top-mr.height-10));
- MLC={sz,top,right};mu.style.top=top+'px';mu.style.right=right+'px';MLA=true;try{window.QQS&&QQS.bar&&QQS.bar();menuGold();}catch(_){}vis('');}
-setInterval(()=>{try{menuLay();}catch(_){}},500);
+// ana menünün üst satırı (altın, davet, hediye, pano, enler, ses) CSS ile sabit: hiçbir şey hesaplanmaz
+{const st=document.createElement('style');st.textContent='#menu #qsBar{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + var(--mtop,10px))!important;right:calc(env(safe-area-inset-right,0px) + 18px + var(--mb,44px))!important;left:auto!important;gap:8px}#menu #qsBar button{width:var(--mb,44px)!important;height:var(--mb,44px)!important}#menu>.goldrow.mgold{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + var(--mtop,10px))!important;right:calc(env(safe-area-inset-right,0px) + 50px + var(--mb,44px)*5)!important;height:var(--mb,44px)!important;left:auto!important;bottom:auto!important;transform:none!important;margin:0!important;z-index:15;display:flex!important;align-items:center;justify-content:flex-end;max-width:none}body.inmenu #mute{top:calc(env(safe-area-inset-top,0px) + var(--mtop,10px))!important}body{--mb:44px}body.touch{--mb:clamp(34px,calc(var(--vh,1vh)*10),44px)}body.short{--mtop:14px}#menu>.goldrow .gold{white-space:nowrap;height:100%!important;box-sizing:border-box;display:inline-flex!important;align-items:center;flex:none;margin:0!important}';document.head.appendChild(st);
+ const mv=()=>{const m=document.getElementById('menu'),g=m&&m.querySelector('.mtitle .goldrow');if(g){g.classList.add('mgold');g.removeAttribute('style');m.appendChild(g);}if(m&&m.classList.contains('show'))document.body.classList.add('inmenu');};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mv);else mv();}
+
 setInterval(()=>{try{etkIsl();if(!(gstate==='play'&&LV&&LV.etk)){const b=document.getElementById('etkBar');if(b)b.style.display='none';}}catch(_){}},1000);
 {const st=document.createElement('style');st.textContent=
  '#etkIsl{position:fixed;bottom:max(6px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:14;width:clamp(96px,calc(var(--vh,1vh)*27),140px);border:0;background:none;padding:0;cursor:pointer;display:none;flex-direction:column;align-items:center;-webkit-tap-highlight-color:transparent}'+
