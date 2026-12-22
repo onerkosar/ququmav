@@ -229,6 +229,16 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <div style="display:flex;flex-wrap:wrap;gap:6px 16px"><label class="tg"><input type="checkbox" class="nt-d" data-d="1"> 1. gün</label><label class="tg"><input type="checkbox" class="nt-d" data-d="3"> 3. gün</label><label class="tg"><input type="checkbox" class="nt-d" data-d="7"> 7. gün</label><label class="tg"><input type="checkbox" class="nt-d" data-d="14"> 14. gün</label></div>
     <div class="btns"><button class="btn p" id="nt-kay" type="button">Kaydet</button><span class="saved" id="nt-ok"></span></div>
   </div>
+  <div class="box ycx"><h2>Canlı düello</h2><p class="d">Ana menüdeki “Düello” düğmesi. Oyuncular arkadaşıyla oda koduyla ya da rastgele bir rakiple canlı dövüşür; herkes eşit güçtedir. Altın ve Düello sıralaması yalnız rastgele maç galibiyetlerinde verilir.</p>
+    <div class="form">
+      <label>Durum<select id="du-m"><option value="on">Açık</option><option value="soon">Yakında (düğme soluk, “Çok yakında” yazar)</option><option value="off">Kapalı (düğme gizli)</option></select></label>
+      <div class="f2"><label>Galibiyet altını<input id="du-g" type="number" min="0" max="100000" inputmode="numeric"></label><label>Günlük ödüllü maç<input id="du-d" type="number" min="0" max="1000" inputmode="numeric"></label></div>
+      <label>Haritalar <span class="hint">(kapalı harita ne seçilir ne rastgele gelir)</span></label>
+      <div class="btns" id="du-maps" style="margin-top:0"></div>
+      <label class="tg"><input type="checkbox" id="du-pk"> Arenaya can, kalkan ve öfke düşsün</label>
+      <div class="btns"><button class="btn p" id="du-kay" type="button">Kaydet</button><span class="saved" id="du-ok"></span></div>
+    </div>
+  </div>
   <div class="box ycx"><h2>Oyun içi mesaj (ana menü şeridi)</h2><p class="d">Ana menüde sağdaki düğme panelinin hemen altında ince bir şerit olarak görünür; hiçbir düğmenin üstüne gelmez. Uzun yazı kayarak akar. Oyuncu şeride dokununca mesajın tamamı açılır, ✕ ile o mesajı kapatabilir (yeni mesaj yazınca tekrar görünür). Türkçe oynayanlar Türkçesini, diğer dillerdekiler İngilizcesini görür.</p>
     <label class="tg"><input type="checkbox" id="ms-on"> Mesaj yayında</label>
     <div class="form">
@@ -803,6 +813,16 @@ $('ms-kay').addEventListener('click',async()=>{const tr=$('ms-tr').value.trim(),
  const from=$('ms-from').value?new Date($('ms-from').value).getTime():null,to=$('ms-to').value?new Date($('ms-to').value).getTime():null;if(from&&to&&to<=from){alert('Bitiş, başlangıçtan sonra olmalı.');return;}
  const same=MSV&&MSV.tr===tr&&(MSV.en||'')===en;const v={on,tr,en,id:same&&MSV.id?MSV.id:String(Date.now()),t:Date.now()};if(from)v.from=from;if(to)v.to=to;if(link){v.link=link;v.lt=$('ms-lt').value.trim().slice(0,24);}
  try{await set(ref(db,'g/yeniceri/cfg/msg'),v);MSV=v;ok('ms-ok',on?(to&&to<Date.now()?'Kaydedildi ama bitiş geçmiş, görünmez':'Kaydedildi ✓ Oyuncular en geç 15 dakikada görür'):'Kaydedildi ✓ (yayında değil)');}catch(e){alert('Kaydedilemedi: '+(e.message||e));}});
+
+// ---- canlı düello ----
+const DU_MAPS=['Ocak Meydanı','Düz Ova (platformsuz)','Kule','Köprü','Merdiven'];
+(async()=>{let v=null;try{v=(await get(ref(db,'g/yeniceri/cfg/duel'))).val();}catch(e){}v=v||{};
+ $('du-m').value=v.m==='off'||v.m==='soon'?v.m:(v.on===false?'off':'on');$('du-g').value=v.g!=null?v.g:100;$('du-d').value=v.d!=null?v.d:10;$('du-pk').checked=v.pk!==false;
+ $('du-maps').innerHTML=DU_MAPS.map((n,i)=>`<label class="tg" style="margin:0 12px 6px 0"><input type="checkbox" data-dm="${i}"${Array.isArray(v.maps)&&v.maps[i]===false?'':' checked'}> ${n}</label>`).join('');})();
+$('du-kay').addEventListener('click',async()=>{const maps=[...document.querySelectorAll('#du-maps [data-dm]')].map(x=>x.checked);if(!maps.some(Boolean)){alert('En az bir harita açık olmalı.');return;}
+ const num=(id,mx,d)=>{const x=Math.round(+$(id).value);return isFinite(x)&&x>=0?Math.min(mx,x):d;};
+ const v={m:$('du-m').value,g:num('du-g',100000,100),d:num('du-d',1000,10),maps,pk:$('du-pk').checked,t:Date.now()};
+ try{await set(ref(db,'g/yeniceri/cfg/duel'),v);ok('du-ok',v.m==='on'?'Kaydedildi ✓ Düello açık':v.m==='soon'?'Kaydedildi ✓ “Yakında” görünür':'Kaydedildi ✓ Düello kapalı');}catch(e){alert('Kaydedilemedi: '+(e.message||e));}});
 const ntD=()=>[...document.querySelectorAll('.nt-d')];
 (async()=>{let v=null;try{v=(await get(ref(db,'g/yeniceri/cfg/notif'))).val();}catch(e){}$('nt-on').checked=!(v&&v.on===false);ntD().forEach(c=>c.checked=!(v&&v.d&&v.d[c.dataset.d]===false));})();
 $('nt-kay').addEventListener('click',async()=>{const on=$('nt-on').checked,d={};ntD().forEach(c=>d[c.dataset.d]=c.checked);const n=Object.values(d).filter(Boolean).length;try{await set(ref(db,'g/yeniceri/cfg/notif'),{on,d,t:Date.now()});ok('nt-ok',!on?'Kaydedildi ✓ (hepsi kapalı)':'Kaydedildi ✓ ('+n+' gün açık)');}catch(e){alert('Kaydedilemedi: '+(e.message||e));}});
