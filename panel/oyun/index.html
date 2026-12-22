@@ -12190,6 +12190,10 @@ setInterval(()=>{try{fitTxt();}catch(_){}},600);
  setInterval(()=>{try{const want=!!AC&&soundOn&&gstate!=='play'&&ovOpen('menu')&&!DUEL&&!(typeof mus!=='undefined'&&mus.on);
   if(!want){M.on=false;return;}if(AC.state!=='running')return;if(!M.on){M.on=true;M.next=AC.currentTime+0.15;M.i=0;}if(M.next<AC.currentTime-0.2)M.next=AC.currentTime+0.05;
   while(M.next<AC.currentTime+0.25){const t=M.next,f=MEL[M.i%MEL.length],s=M.i%8;if(f)bell(t,f,0.42);if(s===0)kdum(t,0.32);else if(s===4)ktek(t,0.22);else if(s===6)ktek(t,0.12);if(M.i%32===0)bell(t,N.D/2,0.35);M.next+=0.32;M.i++;}}catch(_){}},40);}
+// ---- ses motorunu menü açılınca dokunmadan başlatmayı dene; telefon izin vermezse ilk dokunuşta başlar ----
+{let tried=false;const wake=()=>{try{if(AC&&AC.state!=='running'){AC.resume&&AC.resume().catch(()=>{});typeof acWake==='function'&&acWake();}}catch(_){}};
+ ['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev,wake,true));
+ setInterval(()=>{if(tried||AC)return;if(document.getElementById('intro')||!ovOpen('menu'))return;tried=true;try{initAudio();wake();}catch(_){}},300);}
 // ---- düğme tık sesi ----
 document.addEventListener('pointerdown',e=>{try{const b=e.target.closest&&e.target.closest('button,.it,[data-d],[data-mp]');if(!b||b.closest('#touch')||b.disabled)return;if(!AC||!soundOn||AC.state!=='running')return;const t=AC.currentTime;tone(t,'triangle',1100,700,0.05,0.13,SFXG,0.002);tone(t,'sine',2200,1800,0.03,0.04,SFXG,0.001);}catch(_){}},true);
 {const st=document.createElement('style');st.textContent='#menu .mright>#startBtn,#menu .mright>#contBtn,#menu .mright>#duelBtn,#menu .mright>#endlessBtn{height:54px!important;min-height:0!important;padding:0 12px!important;font-size:21px!important;line-height:1!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;box-sizing:border-box!important}'+
