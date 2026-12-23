@@ -12273,7 +12273,7 @@ function btUpd(dt){const L=LV;if(!L||gstate!=='play'||phase!=='field')return;
  const D=btDoor();if(D&&D.on){if(!L.endState){if(D.cave&&P.x>D.x-12)P.x=Math.min(P.x,D.x-12);if((D.cave?P.x>D.x-16:Math.abs(P.x-D.x)<30)&&P.state!=='dead'){const fl=btKalan();if(fl.length||BT.q.length){}else if(P.onGround&&P.y>G-8&&(P.state==='free'||P.state==='attack')){P.state='free';L.endState=1;L.endT=0;L.btIn=D;if(L.cigLv)for(const e of enemies)if(e.alive){e.alive=false;e.gone=e.dead=true;}SF.fanfare&&SF.fanfare();addText(P.x-40,P.y-180,D.cave?'KURTULDUN!':'KALEYE GİRDİN!',34,'#ffe14d',1.6);}}}
   if(L.btIn){fadeA=clamp((L.endT-0.75)/0.7,0,1);if(L.endT>1.55&&!L.won){L.won=true;showWin();}}}
  {const B=btSinir();if(B!=null&&P.x>B-30&&!L.btIn){P.x=B-30;P.vx=Math.min(0,P.vx);}}
- const px=btPole();if(px==null)return;if(L.bf){const b=L.bf;b.t+=dt;b.r=(b.r||0)-dt;if(b.t<2.5&&b.r<=0){b.r=0.3;SF.rope&&SF.rope();}if(b.t>2.5&&!b.f){b.f=1;L.bfOk=1;SF.fanfare&&SF.fanfare();addText(L.wallL?px-150:px,btPY()-(L.wallL?170:290),'BAYRAĞIMIZ DALGALANIYOR!',30,'#ffe14d',2);for(let i=0;i<50;i++)addP({type:'confetti',x:px+rnd(-220,220),y:btPY()-rnd(240,400),vx:rnd(-80,80),vy:rnd(-60,40),g:220,life:rnd(1.6,2.8),size:rnd(4,8),vr:rnd(-12,12),col:['#f2c14e','#c1272d','#ffffff','#1f8a9e'][i%4],drag:0.99});}}
+ const px=btPole();if(px==null)return;if(L.bf){const b=L.bf;b.t+=dt;b.r=(b.r||0)-dt;if(b.t<2.5&&b.r<=0){b.r=0.3;SF.rope&&SF.rope();}if(b.t>2.5&&!b.f){b.f=1;L.bfOk=1;SF.fanfare&&SF.fanfare();addText(L.wallL?px-150:px,Math.max(btPY()-(L.wallL?170:290),(typeof VT==='number'&&isFinite(VT)?VT:-1e9)+110),'BAYRAĞIMIZ DALGALANIYOR!',30,'#ffe14d',2);for(let i=0;i<50;i++)addP({type:'confetti',x:px+rnd(-220,220),y:btPY()-rnd(240,400),vx:rnd(-80,80),vy:rnd(-60,40),g:220,life:rnd(1.6,2.8),size:rnd(4,8),vr:rnd(-12,12),col:['#f2c14e','#c1272d','#ffffff','#1f8a9e'][i%4],drag:0.99});}}
  if(L.arena&&bossFx&&!bossFx.won&&!L.endless){L.btA=(L.btA||0)+dt;if(!L.bfOk&&L.btA<11)bossFx.t=Math.min(bossFx.t,2.9);}
  if(L.bf||L.won)return;
  if(btPoleOn()){if(!L.btSay){L.btSay=1;addText(P.x,P.y-(L.iobj?245:185),'DÜŞMAN BAYRAĞINI İNDİR!',30,'#ffe14d',2.2);}if(Math.abs(P.x-(px-24))<26&&P.onGround&&P.state==='free'&&P.y>btPY()-8){L.bf={t:0};P.x=px-24;P.vx=0;P.face=P.fv=1;if(!L.arena){L.endState=1;L.endT=0;}}}
@@ -12518,7 +12518,7 @@ function howShow(){const pg=HOW[howI];$('howSub').textContent='Nasıl Oynanır �
  $('howPrev').style.visibility=howI>0?'visible':'hidden';$('howNext').innerHTML=howI<HOW.length-1?'İleri '+ic('play'):ic('replay')+' Baştan';
  howT0=performance.now();if(!howRaf)howRaf=requestAnimationFrame(howDraw);}
 // pose helper: borrow the real player pose code with a temporary state
-function howJ(st){const keep={};for(const k in st)keep[k]=P[k];const ps=PS;try{if(!PS)PS=pstat();Object.assign(P,st);return janPose();}catch(_){return P0();}finally{Object.assign(P,keep);PS=ps;}}
+function howJ(st){st=Object.assign({pz:null,rideK:0,mount:null,mclimb:false,carry:null,rl:0},st);const keep={};for(const k in st)keep[k]=P[k];const ps=PS,lv=LV;try{if(!PS)PS=pstat();LV=null;Object.assign(P,st);return janPose();}catch(_){return P0();}finally{LV=lv;Object.assign(P,keep);PS=ps;}}
 const HJ0={state:'free',onGround:true,vx:0,vy:0,runPh:0,sq:0,combo:1,atkT:0,slapT:0,strikeAt:null,aimT:0,aimAng:-0.05,pow:0};
 function howE(st,kind){const e={state:st,seed:0,vx:0,ph:0,kind:kind||'sword',face:-1,st:0,wind:0.5,aimT:1};try{return kind==='archer'?archerPose(e):swPose(e);}catch(_){return P0();}}
 function howCap(g,t,x,y,sz,col){g.save();g.font='900 '+sz+'px Oyun, "Arial Black", sans-serif';g.textAlign='center';g.lineWidth=sz/4;g.strokeStyle='#2a0a10';g.strokeText(t,x,y);g.fillStyle=col||'#ffe14d';g.fillText(t,x,y);g.restore();}
@@ -13240,7 +13240,7 @@ function duelWsOff(){const F=duelFB();if(F)try{F.db.goOffline();}catch(_){}}
 function duelStreamWs(code,os,on){const F=duelFB();if(!F)return null;const L=[];const off=()=>L.forEach(([r,e,f])=>{try{r.off(e,f);}catch(_){}});try{const R=F.ref.child('r/'+code);const sub=(r,ev,fn)=>{r.on(ev,fn,()=>{});L.push([r,ev,fn]);};let first=true,had=false;sub(R.child('s/'+os),'value',x=>{const v=x.val();if(v)on('put','/s/'+os,v);});sub(R.child('e/'+os),'child_added',x=>on('put','/e/'+os+'/'+x.key,x.val()));sub(R.child('left/'+os),'value',x=>{const v=x.val();if(v)on('put','/left/'+os,v);});sub(R.child('a/u'),'value',x=>{const v=x.val();if(v!=null)had=true;else if(had||first)on('put','/',null);first=false;});}catch(_){off();return null;}return{close:off};}
 function duelSet(path,v){const F=duelFB();if(!F)return false;try{F.ref.child(String(path).replace(/^\/+/,'')).set(v).catch(()=>{});return true;}catch(_){return false;}}
 var DUEL=null;// {code,side,rnd,go,opp:{n,c,s,lastT},sc:[0,0],rd,ph,t,cd,...}
-const DUEL_HP=400,DUEL_CAN=80,DUEL_RT=180,DUEL_WIN=3;
+const DUEL_HP=200,DUEL_CAN=40,DUEL_RT=180,DUEL_WIN=3;
 function duelCfg(){let c=null;try{c=window.QQ&&QQ.cfg('duel',null);}catch(_){}return c&&typeof c==='object'?c:{};}
 // panel: cfg/duel = {m:'on'|'off'|'soon', g: galibiyet altını, d: günlük ödüllü maç}
 function duelMode(){const c=duelCfg();const m=c.m||(c.on===false?'off':'on');return m==='off'||m==='soon'?m:'on';}
@@ -13262,7 +13262,7 @@ function duelReq(method,path,body){if(/^\/r\/null(\/|$)/.test(path))return Promi
 function duelCode(n){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<n;i++)s+=A[Math.floor(Math.random()*A.length)];return s;}
 // görünüş: renkler + silah/yay kimliği (güç değil; düelloda herkes eşit)
 function duelLook(){const c={};const J=CFG.jan||{};for(const k in J){const v=J[k];if(k==='wpn'||k==='bowI')continue;if(typeof v==='string'||typeof v==='number'||typeof v==='boolean')c[k]=v;}c.wpn=(J.wpn&&J.wpn.id)||'';c.bowI=(J.bowI&&J.bowI.id)||'';return c;}
-function duelLookCfg(c){const o=Object.assign({},CFG.jan||{},c||{});o.wpn=(c&&c.wpn&&SHOP.weapons.find(i=>i.id===c.wpn))||SHOP.weapons[0];o.bowI=(c&&c.bowI&&SHOP.bows.find(i=>i.id===c.bowI))||SHOP.bows[0];return o;}
+function duelLookCfg(c){const o=Object.assign({},CFG.jan||{},c||{});if(c&&typeof c==='object'&&Object.keys(c).length>3)for(const k in o){if(k!=='wpn'&&k!=='bowI'&&!(k in c))o[k]=null;}o.wpn=(c&&c.wpn&&SHOP.weapons.find(i=>i.id===c.wpn))||SHOP.weapons[0];o.bowI=(c&&c.bowI&&SHOP.bows.find(i=>i.id===c.bowI))||SHOP.bows[0];return o;}
 // ---- canlı akış (Server-Sent Events) ----
 function duelStream(path,on){let es=null,dead=false;const open=()=>{if(dead)return;try{es=new EventSource(DUELDB+path+'.json');}catch(_){return;}
   const h=ev=>{let d=null;try{d=JSON.parse(ev.data);}catch(_){return;}if(d)on(ev.type,d.path||'/',d.data);};es.addEventListener('put',h);es.addEventListener('patch',h);
