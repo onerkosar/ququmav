@@ -320,8 +320,13 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     </div>
     <div class="scroll"><table id="tb-ka"></table></div>
   </div>
-  <div class="box"><h2>Yasak kelimeler</h2><p class="d">Oyunun kendi filtresine ek olarak bu parçaları içeren adlar alınamaz (büyük/küçük harf, Türkçe harf, 0→o, 1→i gibi oyunlar fark etmez). Virgülle ya da alt alta yaz.</p>
-    <div class="form"><textarea id="ka-bw" placeholder="örnek, baskakelime"></textarea><div class="btns"><button class="btn p" id="ka-bws">Kaydet</button><span class="saved" id="ka-bwok"></span></div></div>
+  <div class="box"><h2>Yasak kelimeler <span class="hint" id="ka-bwn"></span></h2><p class="d">Oyunun kendi filtresine ek olarak bu parçaları içeren adlar alınamaz (büyük/küçük harf, Türkçe harf, boşluk, 0→o, 1→i gibi oyunlar fark etmez). Bir kelimeyi serbest bırakmak için yanındaki × işaretine bas; değişiklik hemen kaydedilir ve oyunlara güncelleme atmadan uygulanır. Daha önce alınmış adlar etkilenmez.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px">
+      <input id="ka-bwq" placeholder="Listede ara" style="min-height:40px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card);color:inherit">
+      <input id="ka-bwa" placeholder="Ekle (virgülle birden fazla)" style="flex:1;min-width:200px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card);color:inherit">
+      <button type="button" class="btn p" id="ka-bwadd">Ekle</button><span class="saved" id="ka-bwok"></span>
+    </div>
+    <div id="ka-bwl" style="display:flex;flex-wrap:wrap;gap:6px;max-height:420px;overflow:auto"></div>
   </div>
 </section>
 <section id="t-cf" class="hidden">
@@ -870,7 +875,7 @@ function dhAc(){if(G==='yeniceri'){gfCiz();bdCiz();}}
 
 // ---------- kullanıcı adları ----------
 let KA=null;
-async function kaYukle(){$('ka-say').textContent='Yükleniyor…';try{const [n,r,c]=await Promise.all([get(yR('names')),get(yR('rep')),get(ref(db,'g/yeniceri/cfg/banw'))]);KA={n:n.val()||{},r:r.val()||{}};const bw=c.val();$('ka-bw').value=Array.isArray(bw)?bw.join(', '):(bw||'');kaCiz();}catch(e){$('ka-say').textContent='Okunamadı: '+(e.message||e);}}
+async function kaYukle(){$('ka-say').textContent='Yükleniyor…';try{const [n,r,c]=await Promise.all([get(yR('names')),get(yR('rep')),get(ref(db,'g/yeniceri/cfg/banw'))]);KA={n:n.val()||{},r:r.val()||{}};const bw=c.val();BW=(Array.isArray(bw)?bw:String(bw||'').split(/[,\n]/)).map(x=>String(x).trim().toLowerCase()).filter(x=>x.length>=2);bwCiz();kaCiz();}catch(e){$('ka-say').textContent='Okunamadı: '+(e.message||e);}}
 function kaCiz(){if(!KA)return;const f=$('ka-f').value,q=nkey($('ka-q').value);const R=Object.entries(KA.n).map(([k,o])=>({k,o,r:Object.keys(KA.r[k]||{}).length})).filter(x=>(f==='all'||(f==='w'&&!x.o.ok&&!x.o.b)||(f==='b'&&x.o.b)||(f==='o'&&x.o.ok&&!x.o.b)||(f==='r'&&x.r))&&(!q||x.k.includes(q))).sort((a,b)=>b.r-a.r||(b.o.t||0)-(a.o.t||0));
  KA.gor=R;$('ka-say').textContent=R.length+' ad · toplam '+Object.keys(KA.n).length;
  $('tb-ka').innerHTML=R.length?'<tr><th>Ad</th><th>Durum</th><th class="n">Bildirim</th><th>Alındı</th><th></th></tr>'+R.map(x=>`<tr><td><b>${esc(x.o.n)}</b><br><span class="hint">${esc(x.k)}</span></td><td>${x.o.b?'<span class="pill" style="background:var(--bad);color:#fff">Yasaklı</span>':x.o.ok?'<span class="pill">Onaylı</span>':'<span class="pill" style="background:var(--br2)">Bekliyor</span>'}</td><td class="n">${x.r?'<b>'+x.r+'</b>':'—'}</td><td>${tarih(x.o.t)}</td><td style="white-space:nowrap">${x.o.b?`<button type="button" class="btn" data-ka="ac" data-k="${esc(x.k)}">Yasağı kaldır</button>`:`${x.o.ok?'':`<button type="button" class="btn p" data-ka="ok" data-k="${esc(x.k)}">Onayla</button> `}<button type="button" class="btn d" data-ka="ban" data-k="${esc(x.k)}">Yasakla</button>`} <button type="button" class="btn" data-ka="sil" data-k="${esc(x.k)}" title="Adı ve buluttaki kaydı tamamen siler">Sil</button></td></tr>`).join(''):'<tr><td class="empty">Bu listede ad yok.</td></tr>';}
@@ -884,7 +889,15 @@ async function kaIs(k,is){const u={},o=KA.n[k]||{};
 $('tb-ka').addEventListener('click',async e=>{const b=e.target.closest('[data-ka]');if(!b)return;b.disabled=true;try{await kaIs(b.dataset.k,b.dataset.ka);}catch(er){alert('Olmadı: '+(er.message||er));b.disabled=false;}});
 $('ka-hep').addEventListener('click',async()=>{const L=(KA&&KA.gor||[]).filter(x=>!x.o.ok&&!x.o.b);if(!L.length)return;if(!confirm(L.length+' ad onaylansın mı?'))return;const u={};for(const x of L){u['names/'+x.k+'/ok']=1;u['rep/'+x.k]=null;}try{await update(ref(db,'g/yeniceri'),u);L.forEach(x=>{x.o.ok=1;delete KA.r[x.k];});kaCiz();}catch(e){alert(e.message||e);}});
 $('ka-f').addEventListener('change',kaCiz);$('ka-q').addEventListener('input',kaCiz);$('ka-yen').addEventListener('click',kaYukle);
-$('ka-bws').addEventListener('click',async()=>{const L=$('ka-bw').value.split(/[,\n]/).map(x=>x.trim().toLowerCase()).filter(x=>x.length>=2);try{await set(ref(db,'g/yeniceri/cfg/banw'),L.length?L:null);ok('ka-bwok','Kaydedildi ✓ ('+L.length+')');}catch(e){alert(e.message||e);}});
+let BW=[];
+function bwCiz(){const q=($('ka-bwq').value||'').trim().toLowerCase(),box=$('ka-bwl');box.innerHTML='';const L=BW.map((w,i)=>[w,i]).filter(([w])=>!q||w.includes(q));
+ $('ka-bwn').textContent=BW.length+' kelime'+(q?' · '+L.length+' eşleşti':'');
+ for(const [w,i] of L){const c=document.createElement('span');c.style.cssText='display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;background:var(--card);font-size:14px';c.textContent=w;const x=document.createElement('button');x.type='button';x.textContent='×';x.title='Serbest bırak';x.style.cssText='border:0;background:transparent;color:inherit;font-size:18px;line-height:1;cursor:pointer;padding:0 6px';x.onclick=()=>bwSil(w);c.appendChild(x);box.appendChild(c);}}
+async function bwKaydet(msg){try{await set(ref(db,'g/yeniceri/cfg/banw'),BW.length?BW:null);ok('ka-bwok',msg+' ✓ ('+BW.length+')');}catch(e){alert(e.message||e);}}
+function bwSil(w){BW=BW.filter(x=>x!==w);bwCiz();bwKaydet('"'+w+'" serbest');}
+$('ka-bwq').addEventListener('input',bwCiz);
+$('ka-bwadd').addEventListener('click',()=>{const N=$('ka-bwa').value.split(/[,\n]/).map(x=>x.trim().toLowerCase()).filter(x=>x.length>=2&&!BW.includes(x));if(!N.length)return;BW=N.concat(BW);$('ka-bwa').value='';bwCiz();bwKaydet(N.length+' eklendi');});
+$('ka-bwa').addEventListener('keydown',e=>{if(e.key==='Enter')$('ka-bwadd').click();});
 function kaAc(){if(G==='yeniceri')kaYukle();}
 
 const W=async(path,val,okId)=>{try{await set(ref(db,'g/'+G+'/cfg/'+path),val);DATA.cfg=DATA.cfg||{};DATA.cfg[path]=val;ok(okId);}catch(e){alert('Kaydedilemedi: '+(e.message||e));}};
