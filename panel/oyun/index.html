@@ -13237,6 +13237,7 @@ var DFB=null;// canlı düello: Firebase websocket (tek kalıcı bağlantı; RES
 function duelFB(){if(DFB!==null)return DFB;DFB=false;if(!window.__WSOK)return DFB;try{const m=/^(https:\/\/[^\/]*firebasedatabase\.app)\/(.*)$/.exec(DUELDB);if(!m||!window.firebase||!firebase.initializeApp)return DFB;const app=(firebase.apps||[]).find(a=>a.name==='duel')||firebase.initializeApp({databaseURL:m[1]},'duel');const db=app.database();DFB={db,ref:db.ref(m[2])};}catch(_){DFB=false;}return DFB;}
 function duelWsOn(){const F=duelFB();if(F)try{F.db.goOnline();F.db.ref('.info/connected').once('value').catch(()=>{});}catch(_){}}
 function duelWsOff(){const F=duelFB();if(F)try{F.db.goOffline();}catch(_){}}
+function duelStreamWs(code,os,on){const F=duelFB();if(!F)return null;const L=[];const off=()=>L.forEach(([r,e,f])=>{try{r.off(e,f);}catch(_){}});try{const R=F.ref.child('r/'+code);const sub=(r,ev,fn)=>{r.on(ev,fn,()=>{});L.push([r,ev,fn]);};let first=true,had=false;sub(R.child('s/'+os),'value',x=>{const v=x.val();if(v)on('put','/s/'+os,v);});sub(R.child('e/'+os),'child_added',x=>on('put','/e/'+os+'/'+x.key,x.val()));sub(R.child('left/'+os),'value',x=>{const v=x.val();if(v)on('put','/left/'+os,v);});sub(R.child('a/u'),'value',x=>{const v=x.val();if(v!=null)had=true;else if(had||first)on('put','/',null);first=false;});}catch(_){off();return null;}return{close:off};}
 function duelSet(path,v){const F=duelFB();if(!F)return false;try{F.ref.child(String(path).replace(/^\/+/,'')).set(v).catch(()=>{});return true;}catch(_){return false;}}
 var DUEL=null;// {code,side,rnd,go,opp:{n,c,s,lastT},sc:[0,0],rd,ph,t,cd,...}
 const DUEL_HP=400,DUEL_CAN=80,DUEL_RT=180,DUEL_WIN=3;
@@ -13303,7 +13304,7 @@ async function duelRandom(){duelStop();const tk=DUELTK;DQ={mode:'rnd',tk,t0:Date
 function duelBegin(code,side,R,rnd){if(DQ){try{DQ.stream&&DQ.stream.close();}catch(_){}try{DQ.qs&&DQ.qs.close();}catch(_){}clearTimeout(DQ.timer);clearInterval(DQ.poll);DQ=null;}const o=side==='a'?R.b:R.a;DUEL={code,side,tk:duelK(R),rnd:!!rnd&&!R.bot,bot:!!R.bot,go:true,opp:{n:String(o.n||'?').slice(0,14),c:duelLookCfg(o.c),s:null,prev:null,lastT:performance.now(),seen:{}},
   sc:[0,0],rd:1,ph:'cd',t:3.2,rt:DUEL_RT,evN:0,sendT:0,busy:false,hitSw:null,res:null,ar:{},map:clamp((R.m|0),0,DUEL_MAPS.length-1),pk:{},pkT:9,pkN:0,sh:0,rg:0};
  document.body.classList.add('duelm');document.body.classList.toggle('tkm',DUEL.tk);DGF=0;duelUI('vs');ETK=null;try{window.QQ&&QQ.ev('duel_start');}catch(_){}startGame(ENDN);duelPrep();DUEL.ph='vs';DUEL.t=3;try{SF.horn&&SF.horn();}catch(_){}
- if(!DUEL.bot)duelWsOn();DUEL.st=DUEL.bot?null:duelStream('/r/'+code,(ty,path,data)=>{if(!DUEL||DUEL.code!==code)return;duelOnData(ty,path,data);});}
+ if(!DUEL.bot)duelWsOn();if(!DUEL.bot){const cb=(ty,path,data)=>{if(!DUEL||DUEL.code!==code)return;duelOnData(ty,path,data);};DUEL.st=duelStreamWs(code,DUEL.side==='a'?'b':'a',cb)||duelStream('/r/'+code,cb);}else DUEL.st=null;}
 function duelPlats(m){const W=AX2-AX1,c=AX1+W/2;
  if(m===1)return [];
  if(m===2)return [{x:AX1+110,y:G-100,w:170},{x:AX2-280,y:G-100,w:170},{x:c-95,y:G-100,w:190},{x:c-80,y:G-195,w:160},{x:c-65,y:G-290,w:130}];
@@ -13327,7 +13328,7 @@ function duelEv(o){const D=DUEL;if(!D)return;if(D.bot){dbotEv(o);return;}o.n=++D
 function duelOnData(ty,path,data){const D=DUEL;if(!D)return;const os=D.side==='a'?'b':'a';const p=String(path||'/');
  // tam oda ya da parça: rakibin durumunu ve olaylarını çıkar
  let room={};room=dSet(room,p,data,ty==='patch');
- const S=(room.s&&room.s[os])||null;if(S&&typeof S==='object'&&S.x!=null&&!(D.opp.s&&S.t&&D.opp.s.t&&S.t<D.opp.s.t)){D.opp.prev=D.opp.s?Object.assign({},D.opp.s,{_rt:D.opp.rt}):null;D.opp.s=S;D.opp.rt=performance.now();if(D.ph==='fight'&&D.opp.prev&&S.hp<D.opp.prev.hp)Meydan.hit(S.x,D.opp.prev.hp-S.hp);D.opp.lastT=performance.now();}
+ const S=(room.s&&room.s[os])||null;if(S&&typeof S==='object'&&S.x!=null&&!(D.opp.s&&S.t&&D.opp.s.t&&S.t<=D.opp.s.t)){D.opp.prev=D.opp.s?Object.assign({},D.opp.s,{_rt:D.opp.rt}):null;D.opp.s=S;D.opp.rt=performance.now();if(D.ph==='fight'&&D.opp.prev&&S.hp<D.opp.prev.hp)Meydan.hit(S.x,D.opp.prev.hp-S.hp);D.opp.lastT=performance.now();}
  const E=room.e&&room.e[os];if(E&&typeof E==='object'){const L=Array.isArray(E)?E.map((v,i)=>[i,v]):Object.entries(E);L.sort((a,b)=>(+a[0])-(+b[0]));for(const [k,v] of L){if(!v||D.opp.seen[k])continue;D.opp.seen[k]=1;D.opp.lastT=performance.now();duelOnEv(v);}}
  if(room.left&&room.left[os])duelOppLeft();
  if(p==='/'&&data==null&&D.ph!=='end')duelOppLeft();}
@@ -13356,8 +13357,8 @@ function duelRoundOver(r){if(r!=='draw')Meydan.finish(r);const D=DUEL;D.ph='inte
  if(r==='win')addText(P.x,P.y-150,'RAUNDU KAZANDIN!',30,'#7dff6a',2.2);else if(r==='lose')addText(P.x,P.y-150,'RAUNDU KAYBETTİN',30,'#ff6a5a',2.2);else addText(P.x,P.y-150,'BERABERE',30,'#ffe14d',2.2);}
 function duelOppLeft(){const D=DUEL;if(!D||D.ph==='end'||D.ph==='end0')return;D.left=true;D.sc[0]=Math.max(D.sc[0],DUEL_WIN);Meydan.finish('win');addText(P.x,P.y-150,'RAKİP OYUNDAN ÇIKTI',28,'#ffe14d',2.2);D.ph='end0';D.t=2;}
 function updDuel(dt){const D=DUEL;if(!D)return;if(D.bot)dbotUpd(dt);const p=P;if(p.x<AX1+40){p.x=AX1+40;if(p.vx<0)p.vx=0;}else if(p.x>AX2-40){p.x=AX2-40;if(p.vx>0)p.vx=0;}
- // canlı gönderim: saniyede ~12
- D.sendT-=dt;if(D.sendT<=0){D.sendT=1/12;duelSend();}
+ // canlı gönderim: websocket ile saniyede ~20 (REST yedekte ~12)
+ D.sendT-=dt;if(D.sendT<=0){D.sendT=duelFB()?1/20:1/12;duelSend();}
  if(D.ph!=='end'&&D.ph!=='end0'&&performance.now()-D.opp.lastT>9000)duelOppLeft();
  if(D.ph==='vs'){D.t-=dt;for(const k in keys)keys[k]=false;for(const k in pressed)pressed[k]=false;p.vx=0;if(D.t<=0){D.ph='cd';D.t=3.2;duelUI(null);}return;}
  if(D.ph==='cd'){const c0=Math.ceil(D.t);D.t-=dt;const c1=Math.ceil(D.t);if(c1!==c0&&AC&&soundOn){try{const t=AC.currentTime;if(c1>=1&&c1<=3){tone(t,'square',660,660,0.12,0.18,SFXG,0.003);tone(t,'sine',1320,1320,0.12,0.08,SFXG,0.003);}else if(c1<=0){tone(t,'square',990,990,0.35,0.22,SFXG,0.003);tone(t,'sine',1980,1980,0.3,0.1,SFXG,0.003);SF.clash&&SF.clash();}}catch(_){}}for(const k in keys)keys[k]=false;for(const k in pressed)pressed[k]=false;p.vx=0;if(D.t<=0){D.ph='fight';D.t=0;const jd=window.__joyD|0;if(jd){keys.left=jd<0;keys.right=jd>0;}}return;}
