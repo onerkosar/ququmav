@@ -4126,7 +4126,7 @@ function voEnVol(t){if(!t||t.x==null||!P)return 1;const dy=t.y!=null?t.y-P.y:0,d
 function voEnPan(t){if(!t||t.x==null||!P)return 0;return clamp((t.x-P.x)/380,-1,1)*0.92;}
 function voEnemyTick(){if(!AC||!VO.G)return;const now=AC.currentTime;if(!VO.bagY){VO.bagY=1;VO_BAG.forEach(voLoad);}
  for(const n of ['enemy1','enemy2']){const c=VO.ch[n];if(!c||!c.trk||now>=c.end)continue;const t=c.trk;let v=voEnVol(t);
- if(t.y!=null&&c.y0!=null&&t.y>c.y0+20)v*=Math.max(0.02,Math.pow(Math.max(0,1-(t.y-c.y0)/600),1.3));c.gn.gain.setTargetAtTime(c.bg*v,now,0.04);if(c.sp&&t.x!=null)c.sp.pan.setTargetAtTime(voEnPan(t),now,0.05);}}
+ if(t.y!=null&&c.y0!=null&&t.y>c.y0+20)v*=Math.max(0.02,Math.pow(Math.max(0,1-(t.y-c.y0)/600),1.3));if(isFinite(c.bg*v))c.gn.gain.setTargetAtTime(c.bg*v,now,0.04);if(c.sp&&t.x!=null){const pn=voEnPan(t);if(isFinite(pn))c.sp.pan.setTargetAtTime(pn,now,0.05);}}}
 // köylüler: mesafeye göre ses (yaklaşınca artar, uzaklaşınca azalır)
 const voDist=x=>clamp(1.12-Math.abs(x-P.x)/950,0,1);
 function voVillage(dt){if(!AC||!VO.G)return;const c=VO.ch.vil;if(c&&c.sx!=null&&AC.currentTime<c.end)c.gn.gain.setTargetAtTime(c.bg*Math.max(0.05,voDist(c.sx)),AC.currentTime,0.08);
@@ -4477,7 +4477,7 @@ function sparks(x,y,n,col){for(let i=0;i<n;i++){const a=rnd(0,TAU),v=rnd(150,520
 function stars(x,y,n){for(let i=0;i<n;i++){const a=rnd(0,TAU),v=rnd(120,380);addP({type:'star',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-100,g:600,life:rnd(0.5,0.9),size:rnd(6,11),vr:rnd(-10,10),drag:0.97});}}
 function ring(x,y,s,col){addP({type:'ring',x,y,life:0.4,size:s,col:col||'#fff'});}
 function addText(x,y,s,size,col,life){texts.push({x,y,s,size:size||28,col:col||'#fff',t:0,life:life||1.1});}
-function doShake(v){shake=Math.max(shake,v*(SAVE.set.shake===false||SAVE.set.shake===0?0:1));if(v>=14)HAP.imp(3);else if(v>=8)HAP.imp(2);}
+function doShake(v){shake=Math.max(shake,v*(SAVE.set.shake===false||SAVE.set.shake===0?0:1));if(v>=14)HAP.imp(3);}
 function flashScr(a,c){flashA=Math.max(flashA,a);flashCol=c||'#fff';}
 function vib(ms){HAP.imp(ms>=60?3:ms>=30?2:1);}
 // Titreşim (dokunsal geri bildirim): büyük oyunlardaki gibi yalnız anlamlı anlarda, hafif/orta/ağır vuruş + zafer/yenilgi bildirimi.
@@ -4490,7 +4490,10 @@ const HAP=(()=>{let last=0,lastLv=0;const P_=()=>{try{const c=window.Capacitor;r
   fire(MS[lv]);}
  function note(k){if(!on())return;last=performance.now();lastLv=3;
   const seq=NT[k]||NT.WARNING;let t=0;for(let i=0;i<seq.length;i+=2){const ms=seq[i];setTimeout(()=>{if(on())fire(ms);},t);t+=ms+(seq[i+1]||0);}}
- return{imp,note,on};})();
+ // ok germe: kiriş gerildikçe hafiften sertleşen tıkırtılar, tam gerilince belirgin bir tık; bırakınca kısa kiriş vuruşu
+ function raw(ms){if(!on())return;last=performance.now();lastLv=1;fire(ms);}
+ function bow(st){if(!on())return;const now=performance.now();if(now-last<45)return;last=now;lastLv=1;fire([0,6,8,11,18][Math.max(0,Math.min(4,st))]);}
+ return{imp,note,on,raw,bow};})();
 
 
 // ================= PROGRESSION / SAVE / SHOP DATA =================
@@ -5802,7 +5805,7 @@ function updPlayer(dt){if(campaignCelebrating()&&P.onGround){P.vx=0;return;}if(L
    p.vx=0;if(dir){p.state='free';p.cover=null;}else if(p.jbuf>0){p.state='free';p.cover=null;p.vy=-800;p.jbuf=0;SF.jump();}
    else if(keys.bow&&p.st>0.08)startAim();else if(pressed.sword){p.cover=null;startAttack();}break;}
   case 'aim':{
-   p.vx=appr(p.vx,0,3000*dt);if(p.rl>0){p.aimT=0.2;p.pow=0;}else{p.aimT+=dt;if(p.aimT>0.2){p.pow=Math.min(1,p.pow+dt*PS.draw/0.45);if(!p.creak){p.creak=true;SF.bowDraw();}}}
+   p.vx=appr(p.vx,0,3000*dt);if(p.rl>0){p.aimT=0.2;p.pow=0;}else{p.aimT+=dt;if(p.aimT>0.2){p.pow=Math.min(1,p.pow+dt*PS.draw/0.45);if(!p.creak){p.creak=true;SF.bowDraw();}const hs=Math.floor(p.pow*4+0.001);if(hs>(p.hapS|0)){p.hapS=hs;HAP.bow(hs);}}}
    const tg=targetArcher(p.face)||(p.cover?null:targetArcher(0))||targetFoe(p.face);if(tg&&!p.cover)p.face=Math.sign(tg.x-p.x)||p.face;
    const o=bowOrigin(),v=arrowSpeed(Math.max(0.01,p.pow));
    if(tg){const s=aimSolve(o.x,o.y,tg.x,tg.y-(tg.type==='archer'?58:44*(tg.sc||1)),v,900);p.aimAng=Math.atan2(s.vy,Math.abs(s.vx));}else p.aimAng=keys.up?-0.55:keys.down?0.1:-0.18;
@@ -5841,7 +5844,7 @@ function startAirAtk(){const p=P;p.state='airatk';p.atkT=0;p.hits.clear();p.vy=M
 function startRoll(d){const p=P;p.face=d;p.state='roll';p.rollT=0;p.rollCd=PS.rollCd;p.cover=null;p.creak=false;SF.whoosh(0.3,0.3,400,1500);dust(p.x,p.y,5);}
 function usePotion(){const p=P;if(p.state==='dead')return;if(LV&&LV.duel){addText(p.x,p.y-110,'Düelloda şerbet yok',20,'#ffb3a0',1.2);return;}const k=SAVE.inv.serbet|0;if(k<=0){addText(p.x,p.y-110,'Şerbet yok! (Çarşı)',20,'#ffb3a0',1.2);return;}if(p.hp>=p.maxHp){addText(p.x,p.y-110,'Canın dolu',20,'#e8f7ff',1);return;}
  SAVE.inv.serbet=k-1;const h=Math.round(p.maxHp*Math.min(1,0.4*ycFx('it_serbet')));p.hp=Math.min(p.maxHp,p.hp+h);SAVE.hp=p.hp;writeSave();SF.glug();SF.coin();addText(p.x,p.y-110,'+'+h+' CAN',26,'#7dff6a',1.2);for(let i=0;i<14;i++)addP({type:'twinkle',x:p.x+rnd(-18,18),y:p.y-rnd(10,70),vy:-60,life:0.8,size:rnd(4,8)});}
-function dmgText(d){addText(P.x+rnd(-10,10),P.y-90,'-'+d,22,'#ff6a5a',0.9);}
+function dmgText(d){HAP.imp(2);addText(P.x+rnd(-10,10),P.y-90,'-'+d,22,'#ff6a5a',0.9);}
 // enemies notice when the player starts swinging (smart ones react)
 function alertAttack(){for(const e of enemies){if(!e.alive||e.type!=='sword'||e.titan)continue;const d=Math.abs(e.x-P.x);if(e.state==='sleep'&&d<320){wakeEnemy(e);continue;}
  if(d<(e.reach||66)*(e.sc||1)+90&&Math.sign(P.x-e.x)===e.face&&(e.state==='guard'||e.state==='chase'||e.state==='recover')&&!(e.reactT>T)&&Math.random()<e.smart*0.7){e.reactT=T+(e.boss||e.champ?2.2:1.4)+Math.random();
@@ -5860,7 +5863,7 @@ const p=P,W=PS.W,cm=p.state==='airatk'?1.3:[1,1,1.1,1.8][p.combo],facing=e.face=
  else if(facing&&!(W.shieldBreak&&p.combo>=2)&&p.combo<3&&(e.state==='block'||(e.kind==='shield'&&e.state!=='hurt'&&e.state!=='stun'&&e.state!=='strike'&&Math.random()<e.blk)||((e.state==='guard'||e.state==='chase')&&Math.random()<e.blk*0.7))){SF.block();sparks(e.x+e.face*16,my,10,'#ffd27a');if(T-hintT>4){hintT=T;addText(p.x,p.y-130,e.kind==='shield'?'3. vuruş kalkanı deler! (ya da TOKAT)':'Arkasına dolan ya da kombo yap!',20,'#ffe14d',1.6);}e.vx=0;if(e.state!=='block'){e.state='guard';e.st=0;e.wait=rnd(0.15,0.3);}e.recV=-6;p.vx=-p.face*90;addText(e.x,my-40,'KALKAN!',20,'#e8eef5',0.7);}
  else if(e.state==='dodge'&&e.st<0.25){addText(e.x,my-40,'KAÇTI!',18,'#e8eef5',0.6);}
  else{if(!facing&&e.state!=='hurt')dmg*=1.35;hitEnemy(e,dmg,p.face);slapGain(p.combo===3?0.2:0.1);if(W.stun&&(p.combo===3||Math.random()<0.3)&&e.alive){e.state='stun';e.st=0;}hitStop(p.combo===3?0.1:0.05);sparks(e.x,my,8,'#ffffff');doShake(p.combo===3?7:3);}}
-function hitEnemy(e,dmg,kx){if(!e.alive)return;try{if(gstate==='play')setTimeout(()=>{HAP.imp(e.alive?1:2);},0);}catch(_){}if(buffOn('ofke'))dmg*=1.7;if(e.runner){explodeAt(e,e.x,e.y-30);return;}dmg=Math.round(dmg);e.hp-=dmg;if(LV.etk)Meydan.hit(e.x,dmg,e.hp<=0);e.flash=0.12;e.recV=-12;addText(e.x+rnd(-8,8),e.y-86*(e.sc||1),''+dmg,18,'#fff3a0',0.6);
+function hitEnemy(e,dmg,kx){if(!e.alive)return;if(buffOn('ofke'))dmg*=1.7;if(e.runner){explodeAt(e,e.x,e.y-30);return;}dmg=Math.round(dmg);e.hp-=dmg;if(LV.etk)Meydan.hit(e.x,dmg,e.hp<=0);e.flash=0.12;e.recV=-12;addText(e.x+rnd(-8,8),e.y-86*(e.sc||1),''+dmg,18,'#fff3a0',0.6);
  if(e.sleep){wakeEnemy(e);}
  if(e.hp<=0){SF.flesh();killEnemy(e,kx,false);return;}
  SF.flesh();voEn('e_hurt',e);if(e.type==='sword'&&!e.titan&&e.state!=='down'){e.state='hurt';e.st=0;e.vx=0;if(e.hp<e.maxHp*0.3&&!e.champ&&Math.random()<e.smart){e.retreatT=1.2;voEn('e_retreat',e,{delay:0.4});}}}
@@ -5943,7 +5946,7 @@ function bowPress(){const p=P;let c=nearestCover();
   if(Math.abs(p.x-p.coverX)<6){p.state='cover';p.st=0;}else{p.state='toCover';p.st=0;SF.whoosh(0.2,0.25);}}
  else{p.cover=null;startAim();}}
 const BOW_RL=2;// iki ok arası: sadaktan ok alıp yaya takma süresi (sn)
-function startAim(){P.state='aim';P.aimT=0;P.pow=0;P.creak=false;}
+function startAim(){P.state='aim';P.aimT=0;P.pow=0;P.creak=false;P.hapS=0;}
 function bowOrigin(){return{x:P.x+P.face*14,y:P.y-42};}
 function arrowSpeed(pw){return 420+700*pw;}
 function aimSolve(sx,sy,tx,ty,v,g){const dx=tx-sx,dyU=sy-ty,ax=Math.max(1,Math.abs(dx)),v2=v*v,disc=v2*v2-g*(g*ax*ax+2*dyU*v2);const ang=disc<0?PI/4:Math.atan((v2-Math.sqrt(disc))/(g*ax));return{vx:(Math.sign(dx)||1)*Math.cos(ang)*v,vy:-Math.sin(ang)*v};}
@@ -6136,7 +6139,7 @@ const ArrowFX=(()=>{
  return {advance,flight,impact,paint,trail,clear(){events.length=0}}
 })();
 
-function shootArrow(){const p=P,o=bowOrigin(),v=arrowSpeed(p.pow),B=PS.B,dm=PS.arrow*(0.55+0.45*p.pow);const a=p.aimAng;for(const off of (B.n>1?[-2.5,2.5]:[0]))arrows.push({x:o.x+p.face*(Math.cos(a)*12-Math.sin(a)*off),y:o.y+Math.sin(a)*12+Math.cos(a)*off,vx:p.face*Math.cos(a)*v,vy:Math.sin(a)*v,owner:'p',artBow:B,fxSide:off,g:900,t:0,ang:0,fire:CURSEF>=1,dmg:dm,pierce:B.pierce?2:0,hit:new Set(),gold:!!B.pierce});SF.bowShoot();p.lastShot=T;p.rl=BOW_RL;p.rlS=0;}
+function shootArrow(){P.hapS=0;HAP.raw(9);const p=P,o=bowOrigin(),v=arrowSpeed(p.pow),B=PS.B,dm=PS.arrow*(0.55+0.45*p.pow);const a=p.aimAng;for(const off of (B.n>1?[-2.5,2.5]:[0]))arrows.push({x:o.x+p.face*(Math.cos(a)*12-Math.sin(a)*off),y:o.y+Math.sin(a)*12+Math.cos(a)*off,vx:p.face*Math.cos(a)*v,vy:Math.sin(a)*v,owner:'p',artBow:B,fxSide:off,g:900,t:0,ang:0,fire:CURSEF>=1,dmg:dm,pierce:B.pierce?2:0,hit:new Set(),gold:!!B.pierce});SF.bowShoot();p.lastShot=T;p.rl=BOW_RL;p.rlS=0;}
 function hurtPlayer(d,fx,raw){const p=P;if(p.inv>0||p.state==='dead'||p.state==='finale'||p.state==='flag'||p.state==='roll'||gstate!=='play'||trans)return false;
  if(buffOn('hizir'))return false;if(p.state==='aim'&&p.pow>0.25)shootArrow();d=Math.max(1,Math.round((raw?d:d*(1-PS.arm))*(buffOn('zirh')?0.4:1)*(raw?1:Math.pow(1-0.025*ycFx('up_deri'),upL('deri')))));p.hp-=d;dmgText(d);if(LV.etk||LV.duel)Meydan.hit(p.x,d);p.inv=1.1;(p.hp<p.maxHp*0.35&&voSay('hurt_low',p,{x:p.x}))||(Math.random()<0.4&&voSay('yo_hasar',p,{x:p.x}))||voSay('ye_hurt',p,{x:p.x});SF.flesh();doShake(9);flashScr(0.25,'#ff3b3b');stars(p.x,p.y-80,4);
  if(p.hp<=0){p.hp=0;killPlayer(fx);return true;}
