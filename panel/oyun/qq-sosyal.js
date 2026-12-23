@@ -95,6 +95,40 @@
       });
     });
   }
+  // kullanıcı adını değiştir: yeni ad + aynı şifre; kayıt, sıralama ve ilerleme yeni ada taşınır, eski ad serbest kalır
+  function rename(name, pin) {
+    if (!ME) return Promise.resolve(t('Önce kullanıcı adı al.', 'Get a username first.'));
+    name = String(name || '').trim();
+    var er = nameErr(name); if (er) return Promise.resolve(er);
+    if (!/^\d{4}$/.test(pin)) return Promise.resolve(t('Şifre 4 rakam olmalı.', 'PIN must be 4 digits.'));
+    var old = { k: ME.k, h: ME.h, n: ME.n }, key = nkey(name);
+    return pinHash(old.k, pin).then(function (oh) {
+      if (oh !== old.h) return t('Şifre yanlış.', 'Wrong PIN.');
+      if (key === old.k) {
+        if (name === old.n) return t('Bu zaten senin adın.', 'This is already your name.');
+        return t('Bu ad şu anki adınla aynı sayılır, başka bir ad seç.', 'This counts as your current name, pick another.');
+      }
+      return req('GET', R + '/names/' + key).then(function (r) {
+        if (!r.ok) return t('İnternet yok, sonra dene.', 'No connection, try later.');
+        if (r.j) return t('Bu ad alınmış, başka bir ad seç.', 'This name is taken, pick another.');
+        return pinHash(key, pin).then(function (h) {
+          var up = {}; up['auth/' + key + '/' + h] = true; up['names/' + key] = { n: name, t: SV, d: (Q() && Q().did) || '', ok: 0 };
+          return req('PATCH', R, up).then(function (w) {
+            if (!w.ok) return t('Bu ad alınamadı, başka bir ad dene.', 'Could not take this name, try another.');
+            var s = ''; try { s = A().saveStr(); } catch (e) {}
+            return req('PUT', R + '/save/' + key + '/' + h, { s: s, t: SV, v: (Q() && Q().ver) || '' }).then(function (sv) {
+              if (!sv.ok) { var bk = {}; bk['names/' + key] = null; bk['auth/' + key + '/' + h] = null; req('PATCH', R, bk); return t('Ad değiştirilemedi, internetini kontrol et.', 'Could not rename, check your connection.'); }
+              setMe({ k: key, h: h, n: name }); BANNED = false; lastLb = ''; lbCache = {}; sync(true);
+              var del = {}; del['save/' + old.k + '/' + old.h] = null; del['lb/' + old.k] = null; del['names/' + old.k] = null; del['auth/' + old.k + '/' + old.h] = null;
+              req('PATCH', R, del);
+              try { Q() && Q().ev('acct_rename'); } catch (e) {}
+              return '';
+            });
+          });
+        });
+      });
+    });
+  }
   function delAccount() {
     if (!ME) return Promise.resolve(false);
     var up = {}; up['save/' + ME.k + '/' + ME.h] = null; up['lb/' + ME.k] = null; up['names/' + ME.k] = null; up['auth/' + ME.k + '/' + ME.h] = null;
@@ -194,7 +228,7 @@
       '#qsOv .gift{display:flex;gap:10px;align-items:center;border:1px solid rgba(201,162,74,.45);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:rgba(5,16,26,.45)}#qsOv .gift div{flex:1}#qsOv .gift b{display:block;color:#f6d27a}#qsOv .gift em{display:block;font-style:normal;color:#c7d3dc;font-size:14px;margin-top:3px;white-space:pre-wrap}' +
       '#qsOv .btn{font:400 16px Oyun,system-ui,sans-serif;border:2px solid #7a5418;border-radius:11px;padding:9px 14px;min-height:44px;background:linear-gradient(180deg,#f8d98a,#d9a441);color:#2a1810;cursor:pointer;box-shadow:0 3px 0 #7a5418}#qsOv .btn:disabled{opacity:.5}#qsOv .btn.s{background:#173247;color:#f3e6c8;border-color:#c9a24a;box-shadow:0 3px 0 #0a1824}#qsOv .btn.d{background:#8e1b22;color:#fff;border-color:#4a0c10;box-shadow:0 3px 0 #4a0c10}' +
       '#qsOv .emp{text-align:center;color:#9fb3c2;padding:30px 10px;line-height:1.5}#qsOv label{display:block;font-weight:700;margin:0 0 10px;color:#f3e6c8}#qsOv input{display:block;width:100%;box-sizing:border-box;font:600 18px system-ui;padding:10px 12px;border:1.5px solid #c9a24a;border-radius:11px;margin-top:4px;background:#0a1a27;color:#fff4d6}#qsOv input::placeholder{color:#6f8494}' +
-      '#qsOv .msg{min-height:20px;color:#ff8a8a;font-weight:700;margin:4px 0 8px}#qsOv .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}#qsOv .note{font-size:13px;color:#c7d3dc;line-height:1.45}#qsOv .note b{color:#f6d27a}' +
+      '#qsOv .msg{min-height:20px;color:#ff8a8a;font-weight:700;margin:4px 0 8px}#qsOv .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}#qsOv .row.col{flex-direction:column;flex-wrap:nowrap;align-items:center}#qsOv .row.col .btn{width:min(300px,100%);margin:0}#qsOv .note{font-size:13px;color:#c7d3dc;line-height:1.45}#qsOv .note b{color:#f6d27a}' +
       '#qsOv .tag{display:inline-block;font:700 12px system-ui;padding:3px 8px;border-radius:99px;background:rgba(201,162,74,.22);color:#f3d27a;vertical-align:middle;white-space:nowrap}#qsOv .tag.new{background:#b3122e;color:#fff}#qsOv .gift.done{opacity:.6}' +
       '#qsAcctRow button{font:700 13px system-ui;border:2px solid #7a5418;border-radius:10px;padding:6px 10px;background:linear-gradient(180deg,#f8d98a,#d9a441);color:#2a1810;cursor:pointer}';
     document.head.appendChild(s);
@@ -386,8 +420,8 @@
   }
 
   // --- enler
-  function LBK() { return [['kz', t('Kızıl Elma', 'Red Apple')], ['lv', t('En yüksek bölüm', 'Highest level')], ['wv', t('En değerli kılıç', 'Best sword')], ['gd', t('En zengin', 'Richest')], ['du', t('Düello', 'Duel')]]; }
-  var lbCache = {}, lbTab = 'kz';
+  function LBK() { return [['du', t('Er Meydanı', 'Arena')], ['kz', t('Kızıl Elma', 'Red Apple')], ['gd', t('En zengin', 'Richest')], ['lv', t('En yüksek bölüm', 'Highest level')]]; }
+  var lbCache = {}, lbTab = 'du';
   function openLb() {
     var w = overlay(t('Enler', 'Leaderboards'), true);
     LBK().forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.textContent = x[1]; b.dataset.k = x[0]; b.onclick = function () { lbTab = x[0]; drawLb(w); }; w.t.appendChild(b); });
@@ -486,7 +520,9 @@
         w.b.innerHTML = '<p style="font-size:18px;margin:0 0 6px">' + t('Adın: ', 'Your name: ') + '<b>' + esc(ME.n) + '</b></p>' +
           (BANNED ? '<p class="msg">' + t('Bu ad uygun bulunmadı, enler listesinde görünmüyorsun. Kaydın yine de bulutta saklanıyor. İstersen hesabını silip yeni bir ad alabilirsin.', 'This name was not approved, so you are hidden from leaderboards. Your save is still kept in the cloud.') + '</p>' : '') +
           '<p class="note">' + t('İlerlemen bulutta saklanıyor. Oyunu silsen ya da telefon değiştirsen bile adını ve 4 haneli şifreni girerek geri yükleyebilirsin. Şifreni unutma, kimseye söyleme.', 'Your progress is saved in the cloud. Restore it on any phone with your name and 4-digit PIN. Keep your PIN secret.') + '</p>' +
-          '<div class="row"><button type="button" class="btn s" id="qsOut">' + t('Bu telefonda çıkış yap', 'Sign out on this phone') + '</button><button type="button" class="btn d" id="qsDel">' + t('Hesabımı sil', 'Delete my account') + '</button></div><div class="msg" id="qsM"></div>';
+          '<div class="row col"><button type="button" class="btn" id="qsRen">' + t('Adımı değiştir', 'Change my name') + '</button>' +
+          '<button type="button" class="btn s" id="qsOut">' + t('Bu telefonda çıkış yap', 'Sign out on this phone') + '</button><button type="button" class="btn d" id="qsDel">' + t('Hesabımı sil', 'Delete my account') + '</button></div><div class="msg" id="qsM"></div>';
+        w.b.querySelector('#qsRen').onclick = renForm;
         w.b.querySelector('#qsOut').onclick = function () { if (confirm(t('Çıkış yapılsın mı? İlerlemen bu telefonda kalır; buluttaki kaydı adın ve şifrenle geri alabilirsin.', 'Sign out? Your progress stays on this phone.'))) { setMe(null); home(); } };
         w.b.querySelector('#qsDel').onclick = function () {
           if (!confirm(t('Hesabın silinsin mi? Kullanıcı adın, buluttaki kaydın ve enler listesindeki yerin kalıcı olarak silinir. Bu telefondaki ilerleme kalır.', 'Delete your account? Your username, cloud save and leaderboard entries are permanently deleted. Progress on this phone stays.'))) return;
@@ -499,6 +535,23 @@
         '<div class="row"><button type="button" class="btn" id="qsNew">' + t('Kullanıcı adı al', 'Get a username') + '</button><button type="button" class="btn s" id="qsRes">' + t('Kaydımı geri yükle', 'Restore my save') + '</button></div>';
       w.b.querySelector('#qsNew').onclick = function () { form(true); };
       w.b.querySelector('#qsRes').onclick = function () { form(false); };
+    }
+    function renForm() {
+      w.b.innerHTML = '<div style="display:flex;gap:10px;flex-wrap:wrap"><label style="flex:2 1 180px;margin-top:0">' + t('Yeni kullanıcı adı', 'New username') + '<input id="qsN" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(ME.n) + '"></label>' +
+        '<label style="flex:1 1 110px;margin-top:0">' + t('Şifren', 'Your PIN') + '<input id="qsP" inputmode="numeric" pattern="[0-9]*" maxlength="4" type="password" autocomplete="off"></label></div>' +
+        '<p class="note" style="margin:6px 0">' + t('İlerlemen ve sıralamadaki yerin yeni adına taşınır, şifren aynı kalır.', 'Your progress and leaderboard place move to the new name; your PIN stays the same.') + '</p>' +
+        '<div class="msg" id="qsM"></div><div class="row col"><button type="button" class="btn" id="qsGo">' + t('Adı değiştir', 'Change name') + '</button><button type="button" class="btn s" id="qsBack">' + t('Geri', 'Back') + '</button></div>';
+      var N = w.b.querySelector('#qsN'), P = w.b.querySelector('#qsP'), M = w.b.querySelector('#qsM'), go = w.b.querySelector('#qsGo');
+      P.addEventListener('input', function () { P.value = P.value.replace(/\D/g, '').slice(0, 4); });
+      w.b.querySelector('#qsBack').onclick = home;
+      go.onclick = function () {
+        var n = N.value.trim(), p = P.value, er = nameErr(n);
+        if (er) { M.textContent = er; return; }
+        if (!/^\d{4}$/.test(p)) { M.textContent = t('Şifre 4 rakam olmalı.', 'PIN must be 4 digits.'); return; }
+        go.disabled = true; M.style.color = '#2a1810'; M.textContent = '…';
+        rename(n, p).then(function (e) { go.disabled = false; M.style.color = ''; if (e) { M.textContent = e; return; } home(); });
+      };
+      setTimeout(function () { try { N.focus(); } catch (e) {} }, 50);
     }
     function form(isNew) {
       w.b.innerHTML = '<label>' + t('Kullanıcı adı', 'Username') + '<input id="qsN" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false"></label>' +

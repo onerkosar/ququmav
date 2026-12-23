@@ -249,14 +249,14 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <div style="display:none" class="box ycx"><h2>Oyun içi mesaj (ana menü şeridi)</h2><p class="d">Ana menüde sağdaki düğme panelinin hemen altında ince bir şerit olarak görünür; hiçbir düğmenin üstüne gelmez. Uzun yazı kayarak akar. Oyuncu şeride dokununca mesajın tamamı açılır, ✕ ile o mesajı kapatabilir (yeni mesaj yazınca tekrar görünür). Türkçe oynayanlar Türkçesini, diğer dillerdekiler İngilizcesini görür.</p>
     <label class="tg"><input type="checkbox" id="ms-on"> Mesaj yayında</label>
     <div class="form">
-      <label>Mesaj (Türkçe)<textarea id="ms-tr" maxlength="400" placeholder="Hafta sonu seferi cumartesi başlıyor! Ödüller 3 dalgada 3.500 altın."></textarea></label>
+      <label>Mesaj (Türkçe)<textarea id="ms-tr" maxlength="400" placeholder="Etkinlik cumartesi başlıyor! Ödüller 3 dalgada 3.500 altın."></textarea></label>
       <label>Mesaj (İngilizce)<textarea id="ms-en" maxlength="400"></textarea></label>
       <div class="f2"><label>Başlangıç (isteğe bağlı)<input id="ms-from" type="datetime-local"></label><label>Bitiş (isteğe bağlı)<input id="ms-to" type="datetime-local"><span class="hint">Bitişten sonra şerit kendiliğinden kalkar.</span></label></div>
       <div class="f2"><label>Buton bağlantısı (isteğe bağlı)<input id="ms-link" type="url" placeholder="https://..."></label><label>Buton yazısı<input id="ms-lt" maxlength="24" placeholder="Aç"></label></div>
       <div class="btns"><button class="btn p" id="ms-kay" type="button">Kaydet</button><span class="saved" id="ms-ok"></span></div>
     </div>
   </div>
-  <div class="box ycx"><h2>Hafta Sonu Seferi (etkinlik)</h2><p class="d">Her cumartesi 00:00'da başlar, pazartesi 00:00'da biter (oyuncunun telefon saatiyle). 20 haritanın her biri bir adanın milletine ait. 3 dalga gelir; her dalga bitince ödül verilir, her oyuncunun 3 hakkı vardır, aynı hafta aynı ödül iki kez verilmez. Bir hafta için hiçbir şey seçmezsen oyun o haftanın haritasını kendisi rastgele seçer (art arda aynı harita gelmez) ve varsayılan ödül/asker/zorluğu kullanır.</p>
+  <div class="box ycx"><h2>Etkinlik</h2><p class="d">Her cumartesi 00:00'da başlar, pazartesi 00:00'da biter (oyuncunun telefon saatiyle). 20 haritanın her biri bir adanın milletine ait. 3 dalga gelir; her dalga bitince ödül verilir, her oyuncunun 3 hakkı vardır, aynı hafta aynı ödül iki kez verilmez. Bir hafta için hiçbir şey seçmezsen oyun o haftanın haritasını kendisi rastgele seçer (art arda aynı harita gelmez) ve varsayılan ödül/asker/zorluğu kullanır.</p>
     <label class="tg"><input type="checkbox" id="ek-on"> Etkinlik açık</label>
     <h3 class="sub">Varsayılan ayarlar (seçim yapılmayan bütün haftalar)</h3>
     <div class="form"><div class="f2">
@@ -805,7 +805,7 @@ $('ek-kay').addEventListener('click',async()=>{const def={r:[0,1,2].map(i=>ekNum
 // ---- hata ekranı ----
 const ERK='qq_err_ok';const erOk=()=>{try{return JSON.parse(localStorage.getItem(ERK)||'{}');}catch(e){return{};}};
 const vcmp=(a,b)=>{const x=String(a||'0').split('.').map(Number),y=String(b||'0').split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d;}return 0;};
-function erYer(g){if(!g)return '';if(g==='etk')return 'Hafta Sonu Seferi';if(g==='kizil')return 'Kızıl Elma';const i=+String(g).slice(1);const V=window.YC_VERI;if(!i||!V)return g;const a=Math.floor((i-1)/50),y=(i-1)%50+1;return (a+1)+'. ada · '+y+'. bölüm'+(y%10===0?' (boss)':'')+(V.bolum&&V.bolum[i-1]?' – '+V.bolum[i-1]:'');}
+function erYer(g){if(!g)return '';if(g==='etk')return 'Etkinlik';if(g==='kizil')return 'Kızıl Elma';const i=+String(g).slice(1);const V=window.YC_VERI;if(!i||!V)return g;const a=Math.floor((i-1)/50),y=(i-1)%50+1;return (a+1)+'. ada · '+y+'. bölüm'+(y%10===0?' (boss)':'')+(V.bolum&&V.bolum[i-1]?' – '+V.bolum[i-1]:'');}
 const SCN={menu:'Ana menü',map:'Harita',play:'Oyunda',win:'Kazanma ekranı',lose:'Kaybetme ekranı',pause:'Duraklatma',shop:'Çarşı',settings:'Ayarlar',pasha:'Paşa'};
 function errCiz(D,days){if(!D)return;const all=[];let son='0';for(const d of days)for(const e of Object.values(D.err[d]||{})){if(isTest(e.d||''))continue;all.push(e);if(vcmp(e.v,son)>0)son=e.v;}
  const sadeceSon=$('er-son').checked,goster=$('er-giz').checked,OK=erOk();const L=sadeceSon?all.filter(e=>e.v===son):all;
