@@ -13235,8 +13235,8 @@ document.addEventListener('pointerdown',e=>{try{const b=e.target.closest&&e.targ
 const DUELDB='https://ququmav-panel-default-rtdb.europe-west1.firebasedatabase.app/g/yeniceri/duel';
 var DFB=null;// canlı düello: Firebase websocket (tek kalıcı bağlantı; REST'e göre ~2 kat hızlı, sırası korunur)
 function duelFB(){if(DFB!==null)return DFB;DFB=false;if(!window.__WSOK)return DFB;try{const m=/^(https:\/\/[^\/]*firebasedatabase\.app)\/(.*)$/.exec(DUELDB);if(!m||!window.firebase||!firebase.initializeApp)return DFB;const app=(firebase.apps||[]).find(a=>a.name==='duel')||firebase.initializeApp({databaseURL:m[1]},'duel');const db=app.database();DFB={db,ref:db.ref(m[2])};}catch(_){DFB=false;}return DFB;}
-function duelOn(){const F=duelFB();if(F)try{F.db.goOnline();F.db.ref('.info/connected').once('value').catch(()=>{});}catch(_){}}
-function duelOff(){const F=duelFB();if(F)try{F.db.goOffline();}catch(_){}}
+function duelWsOn(){const F=duelFB();if(F)try{F.db.goOnline();F.db.ref('.info/connected').once('value').catch(()=>{});}catch(_){}}
+function duelWsOff(){const F=duelFB();if(F)try{F.db.goOffline();}catch(_){}}
 function duelSet(path,v){const F=duelFB();if(!F)return false;try{F.ref.child(String(path).replace(/^\/+/,'')).set(v).catch(()=>{});return true;}catch(_){return false;}}
 var DUEL=null;// {code,side,rnd,go,opp:{n,c,s,lastT},sc:[0,0],rd,ph,t,cd,...}
 const DUEL_HP=400,DUEL_CAN=80,DUEL_RT=180,DUEL_WIN=3;
@@ -13277,7 +13277,7 @@ function duelK(x){return !!(x&&x.k);}
 var DQ=null;// eşleşme/oda bekleme durumu {mode,code,room,stream,timer,...}
 function duelStop(){if(!DQ)return;try{DQ.stream&&DQ.stream.close();}catch(_){}try{DQ.qs&&DQ.qs.close();}catch(_){}clearTimeout(DQ.timer);clearInterval(DQ.poll);
  const d=DQ;DQ=null;if(d.mode==='rnd'&&!d.started)duelReq('DELETE','/q/'+duelId());if(d.host&&!d.started&&d.code)duelReq('DELETE','/r/'+d.code);}
-function duelWatchRoom(code,side){duelOn();DQ.code=code;DQ.side=side;DQ.room={};DQ.stream=duelStream('/r/'+code,(ty,path,data)=>{if(!DQ||DQ.code!==code)return;DQ.room=dSet(DQ.room,path,data,ty==='patch');
+function duelWatchRoom(code,side){duelWsOn();DQ.code=code;DQ.side=side;DQ.room={};DQ.stream=duelStream('/r/'+code,(ty,path,data)=>{if(!DQ||DQ.code!==code)return;DQ.room=dSet(DQ.room,path,data,ty==='patch');
   const R=DQ.room;if(R&&R.a&&R.b&&!DQ.started){DQ.started=true;clearTimeout(DQ.timer);clearInterval(DQ.poll);try{DQ.qs&&DQ.qs.close();}catch(_){}duelBegin(code,side,R,DQ.mode==='rnd');}});}
 async function duelHost(){duelStop();DQ={mode:'friend',host:true};duelUI('wait');for(let i=0;i<6&&DQ;i++){const code=duelCode(4);const r=await duelReq('PUT','/r/'+code,{a:{u:duelId(),n:duelName(),c:duelLook()},f:1,k:DUELTK?1:null,m:duelPickMap(DUELMAP),t:{'.sv':'timestamp'}});
   if(!DQ)return;if(r.ok){DQ.code=code;duelUI('host',code);duelWatchRoom(code,'a');DQ.timer=setTimeout(()=>{if(DQ&&!DQ.started){duelStop();duelUI('msg','Arkadaşın gelmedi. Tekrar dene.');}},5*60000);return;}if(r.st===0)break;}
@@ -13303,7 +13303,7 @@ async function duelRandom(){duelStop();const tk=DUELTK;DQ={mode:'rnd',tk,t0:Date
 function duelBegin(code,side,R,rnd){if(DQ){try{DQ.stream&&DQ.stream.close();}catch(_){}try{DQ.qs&&DQ.qs.close();}catch(_){}clearTimeout(DQ.timer);clearInterval(DQ.poll);DQ=null;}const o=side==='a'?R.b:R.a;DUEL={code,side,tk:duelK(R),rnd:!!rnd&&!R.bot,bot:!!R.bot,go:true,opp:{n:String(o.n||'?').slice(0,14),c:duelLookCfg(o.c),s:null,prev:null,lastT:performance.now(),seen:{}},
   sc:[0,0],rd:1,ph:'cd',t:3.2,rt:DUEL_RT,evN:0,sendT:0,busy:false,hitSw:null,res:null,ar:{},map:clamp((R.m|0),0,DUEL_MAPS.length-1),pk:{},pkT:9,pkN:0,sh:0,rg:0};
  document.body.classList.add('duelm');document.body.classList.toggle('tkm',DUEL.tk);DGF=0;duelUI('vs');ETK=null;try{window.QQ&&QQ.ev('duel_start');}catch(_){}startGame(ENDN);duelPrep();DUEL.ph='vs';DUEL.t=3;try{SF.horn&&SF.horn();}catch(_){}
- if(!DUEL.bot)duelOn();DUEL.st=DUEL.bot?null:duelStream('/r/'+code,(ty,path,data)=>{if(!DUEL||DUEL.code!==code)return;duelOnData(ty,path,data);});}
+ if(!DUEL.bot)duelWsOn();DUEL.st=DUEL.bot?null:duelStream('/r/'+code,(ty,path,data)=>{if(!DUEL||DUEL.code!==code)return;duelOnData(ty,path,data);});}
 function duelPlats(m){const W=AX2-AX1,c=AX1+W/2;
  if(m===1)return [];
  if(m===2)return [{x:AX1+110,y:G-100,w:170},{x:AX2-280,y:G-100,w:170},{x:c-95,y:G-100,w:190},{x:c-80,y:G-195,w:160},{x:c-65,y:G-290,w:130}];
@@ -13403,7 +13403,7 @@ function duelFinish(){const D=DUEL;if(!D)return;const win=D.sc[0]>D.sc[1],DUEL_D
  writeSave();try{window.QQS&&QQS.sync(true);window.QQS&&QQS.dirty&&QQS.dirty();}catch(_){}try{window.QQ&&QQ.ev(win?'duel_win':'duel_lose');}catch(_){}
  duelReq('PUT','/r/'+D.code+'/left/'+D.side,1);if(D.side==='a')setTimeout(()=>duelReq('DELETE','/r/'+D.code),8000);
  D.res={win,gold,left:!!D.left,left2:DUEL_DAY>0&&S.n>=DUEL_DAY&&!gold&&D.rnd&&win};duelUI('end');}
-function duelLeave(){const D=DUEL;if(!D)return;DUEL=null;document.body.classList.remove('tkm','duelm');if(D.ph==='vs')duelUI(null);if(D.rnd&&D.ph!=='end'&&D.ph!=='end0'){const S=SAVE.duel||(SAVE.duel={w:0,l:0,day:'',n:0});S.l=(S.l|0)+1;writeSave();}try{D.st&&D.st.close();}catch(_){}if(D.ph!=='end'){const pl='/r/'+D.code+'/left/'+D.side;if(!duelSet(pl,1))duelReq('PUT',pl,1);}if(!D.bot)setTimeout(()=>{if(!DUEL)duelOff();},3000);
+function duelLeave(){const D=DUEL;if(!D)return;DUEL=null;document.body.classList.remove('tkm','duelm');if(D.ph==='vs')duelUI(null);if(D.rnd&&D.ph!=='end'&&D.ph!=='end0'){const S=SAVE.duel||(SAVE.duel={w:0,l:0,day:'',n:0});S.l=(S.l|0)+1;writeSave();}try{D.st&&D.st.close();}catch(_){}if(D.ph!=='end'){const pl='/r/'+D.code+'/left/'+D.side;if(!duelSet(pl,1))duelReq('PUT',pl,1);}if(!D.bot)setTimeout(()=>{if(!DUEL)duelWsOff();},3000);
  if(PS&&PS.maxHp===DUEL_HP)try{applyEquip();}catch(_){}}
 // ---- pencere (oyun temalı) ----
 // ---- yapay zekâ rakip (rakip bulunamayınca, sorulup kabul edilirse) ----
