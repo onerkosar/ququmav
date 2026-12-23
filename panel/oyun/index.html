@@ -13234,7 +13234,7 @@ document.addEventListener('pointerdown',e=>{try{const b=e.target.closest&&e.targ
 // ===== CANLI DÜELLO: iki oyuncu karşı karşıya (arkadaşla oda kodu, rastgele eşleşme). Firebase RTDB REST + canlı akış (SSE). Eşit güç. =====
 const DUELDB='https://ququmav-panel-default-rtdb.europe-west1.firebasedatabase.app/g/yeniceri/duel';
 var DFB=null;// canlı düello: Firebase websocket (tek kalıcı bağlantı; REST'e göre ~2 kat hızlı, sırası korunur)
-function duelFB(){if(DFB!==null)return DFB;DFB=false;try{const m=/^(https:\/\/[^\/]*firebasedatabase\.app)\/(.*)$/.exec(DUELDB);if(!m||!window.firebase||!firebase.initializeApp)return DFB;const app=(firebase.apps||[]).find(a=>a.name==='duel')||firebase.initializeApp({databaseURL:m[1]},'duel');const db=app.database();DFB={db,ref:db.ref(m[2])};}catch(_){DFB=false;}return DFB;}
+function duelFB(){if(DFB!==null)return DFB;DFB=false;if(!window.__WSOK)return DFB;try{const m=/^(https:\/\/[^\/]*firebasedatabase\.app)\/(.*)$/.exec(DUELDB);if(!m||!window.firebase||!firebase.initializeApp)return DFB;const app=(firebase.apps||[]).find(a=>a.name==='duel')||firebase.initializeApp({databaseURL:m[1]},'duel');const db=app.database();DFB={db,ref:db.ref(m[2])};}catch(_){DFB=false;}return DFB;}
 function duelOn(){const F=duelFB();if(F)try{F.db.goOnline();F.db.ref('.info/connected').once('value').catch(()=>{});}catch(_){}}
 function duelOff(){const F=duelFB();if(F)try{F.db.goOffline();}catch(_){}}
 function duelSet(path,v){const F=duelFB();if(!F)return false;try{F.ref.child(String(path).replace(/^\/+/,'')).set(v).catch(()=>{});return true;}catch(_){return false;}}
