@@ -4495,8 +4495,9 @@ const HAP=(()=>{let last=0,lastLv=0;const P_=()=>{try{const c=window.Capacitor;r
  function bow(st){if(!on())return;const now=performance.now();if(now-last<45)return;last=now;lastLv=1;fire([0,6,8,11,18][Math.max(0,Math.min(4,st))]);}
  // tokat: tok bir darbe ve ardından kısa bir yankı; okun düşmana isabeti: ufak bir tık
  let gotT=0;
- function slap(){if(!on())return;const now=performance.now();if(now-gotT<150)return;last=now;lastLv=3;fire(24);setTimeout(()=>{if(on())fire(9);},55);}
- function slapGot(){if(!on())return;gotT=last=performance.now();lastLv=3;fire(36);setTimeout(()=>{if(on())fire(22);},95);setTimeout(()=>{if(on())fire(10);},185);}
+ function slap(){if(!on())return;const now=performance.now();if(now-gotT<150)return;last=now;lastLv=3;fire(34);setTimeout(()=>{if(on())fire(14);},80);}
+ // tokat yiyince: bizim tokattan hafif, iki kısa titrek vuruş (darbe aldığını anlatır)
+ function slapGot(){if(!on())return;gotT=last=performance.now();lastLv=3;fire(18);setTimeout(()=>{if(on())fire(12);},60);setTimeout(()=>{if(on())fire(8);},120);}
  function tick(ms){if(!on())return;const now=performance.now();if(now-last<60)return;last=now;lastLv=1;fire(ms||7);}
  return{imp,note,on,raw,bow,slap,slapGot,tick};})();
 
