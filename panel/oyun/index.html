@@ -4209,7 +4209,7 @@ function panX(x){return clamp((x-camX)/(VW/2),-1,1)*0.7;}
 const SF={
  ok(){return !!AC&&soundOn;},
  _rl:{},rl(k,ms){const n=performance.now();if(n-(this._rl[k]||0)<ms)return false;this._rl[k]=n;return true;},
- slap(big){if(!this.ok())return;const t=AC.currentTime,d=out(SFXG,0,big?0.55:0.3);
+ slap(big){try{HAP.slap();}catch(_){}if(!this.ok())return;const t=AC.currentTime,d=out(SFXG,0,big?0.55:0.3);
   noiseHit(t,0.05,'highpass',2600,0.7,big?1.5:1.1,d,0.001);noiseHit(t,0.17,'bandpass',1100,0.9,big?1.0:0.8,d,0.002);
   tone(t,'sine',big?190:160,40,big?0.4:0.24,1.0,d,0.002);noiseHit(t+0.01,0.25,'lowpass',420,0.7,0.6,d,0.002);
   if(big){tone(t,'triangle',95,30,0.7,0.8,d,0.002);noiseHit(t+0.02,0.6,'highpass',6000,0.5,0.25,d,0.01);}},
@@ -4493,7 +4493,10 @@ const HAP=(()=>{let last=0,lastLv=0;const P_=()=>{try{const c=window.Capacitor;r
  // ok germe: kiriş gerildikçe hafiften sertleşen tıkırtılar, tam gerilince belirgin bir tık; bırakınca kısa kiriş vuruşu
  function raw(ms){if(!on())return;last=performance.now();lastLv=1;fire(ms);}
  function bow(st){if(!on())return;const now=performance.now();if(now-last<45)return;last=now;lastLv=1;fire([0,6,8,11,18][Math.max(0,Math.min(4,st))]);}
- return{imp,note,on,raw,bow};})();
+ // tokat: tok bir darbe ve ardından kısa bir yankı; okun düşmana isabeti: ufak bir tık
+ function slap(){if(!on())return;last=performance.now();lastLv=3;fire(34);setTimeout(()=>{if(on())fire(14);},80);}
+ function tick(ms){if(!on())return;const now=performance.now();if(now-last<60)return;last=now;lastLv=1;fire(ms||7);}
+ return{imp,note,on,raw,bow,slap,tick};})();
 
 
 // ================= PROGRESSION / SAVE / SHOP DATA =================
@@ -8066,7 +8069,7 @@ function updFlyers(dt){for(const f of flyers){f.t+=dt;
  flyers=flyers.filter(f=>!f.gone);}
 function updArrows(dt){ArrowFX.advance(dt);const _bs=bossNear();for(let i=arrows.length-1;i>=0;i--){const a=arrows[i];a.t+=dt;a.vy+=a.g*dt;a.x+=a.vx*dt;a.y+=a.vy*dt;a.ang=Math.atan2(a.vy,a.vx);if(a.artBow)ArrowFX.flight(a,dt);let done=false;
  if(a.owner==='p'){for(const e of enemies){if(!e.alive)continue;if(_bs&&e!==_bs)continue;/* boss bölümünde oklar askerlerin içinden geçer, yalnız bossa değer */let b=null;if(e.type==='archer'){if(e.state!=='duck')b={x:e.x-15,y:e.y-86,w:30,h:54};}else if(e.type==='sword')b=eBox(e);else if(e.type==='dog'&&!e.flee)b={x:e.x-26,y:e.y-46,w:52,h:46};
-   if(b&&(ptIn(a.x,a.y,b)||ptIn(a.x-a.vx*dt*0.33,a.y-a.vy*dt*0.33,b)||ptIn(a.x-a.vx*dt*0.66,a.y-a.vy*dt*0.66,b))&&!(a.hit&&a.hit.has(e))){{ArrowFX.impact(a,a.y);questEv('arrow');hitEnemy(e,(a.dmg||20)*(e.am||1),Math.sign(a.vx));if(e.alive)voSay('yo_ok',P,{x:P.x,delay:0.15});if(e.alive&&e.type==='sword')voEn('e_arrowed',e,{delay:0.3});if(e.alive&&e.type==='sword'&&!e.boss&&!e.titan&&!e.runner&&['sword','spear','axe'].includes(e.kind)&&!e.provoked&&(CURSEF||!e.navCrew)){e.provoked=true;e.shCd=0.45;}SF.arrowHit(panX(a.x));if(e.type==='archer')addText(e.x,e.y-110,'İSABET!',26,'#ffe14d');if(a.pierce>0){a.pierce--;a.hit.add(e);}else{arrows.splice(i,1);done=true;}}break;}}}
+   if(b&&(ptIn(a.x,a.y,b)||ptIn(a.x-a.vx*dt*0.33,a.y-a.vy*dt*0.33,b)||ptIn(a.x-a.vx*dt*0.66,a.y-a.vy*dt*0.66,b))&&!(a.hit&&a.hit.has(e))){{ArrowFX.impact(a,a.y);questEv('arrow');hitEnemy(e,(a.dmg||20)*(e.am||1),Math.sign(a.vx));if(e.alive)voSay('yo_ok',P,{x:P.x,delay:0.15});if(e.alive&&e.type==='sword')voEn('e_arrowed',e,{delay:0.3});if(e.alive&&e.type==='sword'&&!e.boss&&!e.titan&&!e.runner&&['sword','spear','axe'].includes(e.kind)&&!e.provoked&&(CURSEF||!e.navCrew)){e.provoked=true;e.shCd=0.45;}HAP.tick(7);SF.arrowHit(panX(a.x));if(e.type==='archer')addText(e.x,e.y-110,'İSABET!',26,'#ffe14d');if(a.pierce>0){a.pierce--;a.hit.add(e);}else{arrows.splice(i,1);done=true;}}break;}}}
  if(a.pot){a.rot=(a.rot||0)+dt*12;if(Math.random()<0.6)addP({type:'ember',x:a.x,y:a.y,vx:rnd(-20,20),vy:rnd(-40,0),life:0.4,size:3});const b=pBox();
    if((pActive()&&ptIn(a.x,a.y,{x:b.x-6,y:b.y,w:b.w+12,h:b.h}))||(a.y>=groundY(a.x)&&!inPit(a.x))){if(pActive()&&ptIn(a.x,a.y,{x:b.x-6,y:b.y,w:b.w+12,h:b.h}))hurtPlayer(16*BZ(),a.x);const fy=Math.min(floorAt(a.x,a.y-40),G);fires.push({x:a.x,y:fy,w:80,t:0,life:2.2});SF.sizzle();SF.thud(0.5);for(let k=0;k<12;k++)addP({type:'ember',x:a.x+rnd(-20,20),y:fy-rnd(0,20),vx:rnd(-120,120),vy:rnd(-220,-60),g:500,life:rnd(0.4,0.8),size:rnd(2,4)});doShake(4);arrows.splice(i,1);}continue;}
  else if(a.owner==='e'&&pActive()){const b=pBox();if(ptIn(a.x,a.y,{x:b.x-3,y:b.y,w:b.w+6,h:b.h})){if(P.state==='cover'&&P.cover){const c=P.cover;stuck.push({x:P.face>0?c.x+c.w-6:c.x+6,y:c.y+rnd(8,24),ang:a.ang,t:0});SF.arrowHit(panX(a.x));voSay('siper',P,{x:P.x});if(a.src&&a.src.alive)voEn('e_cover',a.src,{delay:0.5});if(Math.random()<0.4)addText(P.x,P.y-80,'Siper!',20,'#e8eef5',0.7);}else if(hurtPlayer(a.dmg||10,a.x-a.vx*0.05)&&a.src&&a.src.alive)voEn('e_archit',a.src,{delay:0.3});arrows.splice(i,1);continue;}}
