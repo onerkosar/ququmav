@@ -4484,11 +4484,12 @@ function vib(ms){HAP.imp(ms>=60?3:ms>=30?2:1);}
 // Ayarlar'dan kapatılabilir (SAVE.set.vib). Sık tekrarda telefonu yormamak için hız sınırı var.
 const HAP=(()=>{let last=0,lastLv=0;const P_=()=>{try{const c=window.Capacitor;return c&&c.isNativePlatform&&c.isNativePlatform()&&c.Plugins&&c.Plugins.Haptics||null;}catch(_){return null;}};
  const on=()=>{try{if(typeof APPBG!=='undefined'&&APPBG)return false;return !(SAVE&&SAVE.set&&(SAVE.set.vib===0||SAVE.set.vib===false));}catch(_){return true;}};
- const ST=['','LIGHT','MEDIUM','HEAVY'],MS=[0,12,24,42];
- function imp(lv){if(!on())return;const now=performance.now();if(now-last<(lv>lastLv?25:70))return;last=now;lastLv=lv;const H=P_();
-  if(H&&H.impact){try{const r=H.impact({style:ST[lv]});r&&r.catch&&r.catch(()=>{});}catch(_){}}else{try{navigator.vibrate&&navigator.vibrate(MS[lv]);}catch(_){}}}
- function note(k){if(!on())return;last=performance.now();lastLv=3;const H=P_();
-  if(H&&H.notification){try{const r=H.notification({type:k});r&&r.catch&&r.catch(()=>{});}catch(_){}}else{try{navigator.vibrate&&navigator.vibrate(k==='SUCCESS'?[18,70,28]:k==='ERROR'?[45,60,45,60,70]:[30,50,30]);}catch(_){}}}
+ const MS=[0,12,22,40],NT={SUCCESS:[16,90,26],WARNING:[26,90,26],ERROR:[38,90,38,90,60]};let rep=false;
+ const fire=ms=>{const H=P_();if(!rep){rep=true;try{window.QQ&&QQ.ev(H?'hap_ok':'hap_yok');}catch(_){}}if(H&&H.vibrate){try{const r=H.vibrate({duration:ms});r&&r.catch&&r.catch(()=>{try{navigator.vibrate&&navigator.vibrate(ms);}catch(_){}});}catch(_){}}else{try{navigator.vibrate&&navigator.vibrate(ms);}catch(_){}}};
+ function imp(lv){if(!on())return;const now=performance.now();if(now-last<(lv>lastLv?25:70))return;last=now;lastLv=lv;
+  fire(MS[lv]);}
+ function note(k){if(!on())return;last=performance.now();lastLv=3;
+  const seq=NT[k]||NT.WARNING;let t=0;for(let i=0;i<seq.length;i+=2){const ms=seq[i];setTimeout(()=>{if(on())fire(ms);},t);t+=ms+(seq[i+1]||0);}}
  return{imp,note,on};})();
 
 
@@ -13256,7 +13257,8 @@ const DUELDB='https://ququmav-panel-default-rtdb.europe-west1.firebasedatabase.a
 var DFB=null;// canlı düello: Firebase websocket (tek kalıcı bağlantı; REST'e göre ~2 kat hızlı, sırası korunur)
 function duelFB(){if(DFB!==null)return DFB;DFB=false;if(!window.__WSOK)return DFB;try{const m=/^(https:\/\/[^\/]*firebasedatabase\.app)\/(.*)$/.exec(DUELDB);if(!m||!window.firebase||!firebase.initializeApp)return DFB;const app=(firebase.apps||[]).find(a=>a.name==='duel')||firebase.initializeApp({databaseURL:m[1]},'duel');const db=app.database();DFB={db,ref:db.ref(m[2])};}catch(_){DFB=false;}return DFB;}
 function duelWsOn(){const F=duelFB();if(F)try{F.db.goOnline();F.db.ref('.info/connected').once('value').catch(()=>{});}catch(_){}}
-function duelWsOff(){const F=duelFB();if(F)try{F.db.goOffline();}catch(_){}}
+function duelOdc(path){const F=duelFB();if(!F)return;try{F.ref.child(path).onDisconnect().remove().catch(()=>{});}catch(_){}}
+function duelWsOff(){if(DUEL||DQ)return;const F=duelFB();if(F)try{F.db.goOffline();}catch(_){}}
 function duelStreamWs(code,os,on){const F=duelFB();if(!F)return null;const L=[];const off=()=>L.forEach(([r,e,f])=>{try{r.off(e,f);}catch(_){}});try{const R=F.ref.child('r/'+code);const sub=(r,ev,fn)=>{r.on(ev,fn,()=>{});L.push([r,ev,fn]);};let first=true,had=false;sub(R.child('s/'+os),'value',x=>{const v=x.val();if(v)on('put','/s/'+os,v);});sub(R.child('e/'+os),'child_added',x=>on('put','/e/'+os+'/'+x.key,x.val()));sub(R.child('left/'+os),'value',x=>{const v=x.val();if(v)on('put','/left/'+os,v);});sub(R.child('a/u'),'value',x=>{const v=x.val();if(v!=null)had=true;else if(had||first)on('put','/',null);first=false;});}catch(_){off();return null;}return{close:off};}
 function duelSet(path,v){const F=duelFB();if(!F)return false;try{F.ref.child(String(path).replace(/^\/+/,'')).set(v).catch(()=>{});return true;}catch(_){return false;}}
 var DUEL=null;// {code,side,rnd,go,opp:{n,c,s,lastT},sc:[0,0],rd,ph,t,cd,...}
@@ -13281,7 +13283,7 @@ function duelReq(method,path,body){if(/^\/r\/null(\/|$)/.test(path))return Promi
  fetch(DUELDB+path+'.json',{method,body:body===undefined?undefined:JSON.stringify(body),signal:ctl?ctl.signal:undefined,cache:'no-store'}).then(r=>{clearTimeout(to);return r.json().catch(()=>null).then(j=>res({ok:r.ok,st:r.status,j}));},()=>{clearTimeout(to);res({ok:false,st:0,j:null});});}catch(_){res({ok:false,st:0,j:null});}});}
 function duelCode(n){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<n;i++)s+=A[Math.floor(Math.random()*A.length)];return s;}
 // görünüş: renkler + silah/yay kimliği (güç değil; düelloda herkes eşit)
-function duelLook(){const c={};const J=CFG.jan||{};for(const k in J){const v=J[k];if(k==='wpn'||k==='bowI')continue;if(typeof v==='string'||typeof v==='number'||typeof v==='boolean')c[k]=v;}c.wpn=(J.wpn&&J.wpn.id)||'';c.bowI=(J.bowI&&J.bowI.id)||'';return c;}
+function duelLook(){try{buildJanCfg();}catch(_){}const c={};const J=CFG.jan||{};for(const k in J){const v=J[k];if(k==='wpn'||k==='bowI')continue;if(typeof v==='string'||typeof v==='number'||typeof v==='boolean')c[k]=v;}c.wpn=(J.wpn&&J.wpn.id)||'';c.bowI=(J.bowI&&J.bowI.id)||'';return c;}
 function duelLookCfg(c){const o=Object.assign({},CFG.jan||{},c||{});if(c&&typeof c==='object'&&Object.keys(c).length>3)for(const k in o){if(k!=='wpn'&&k!=='bowI'&&!(k in c))o[k]=null;}o.wpn=(c&&c.wpn&&SHOP.weapons.find(i=>i.id===c.wpn))||SHOP.weapons[0];o.bowI=(c&&c.bowI&&SHOP.bows.find(i=>i.id===c.bowI))||SHOP.bows[0];return o;}
 // ---- canlı akış (Server-Sent Events) ----
 function duelStream(path,on){let es=null,dead=false;const open=()=>{if(dead)return;try{es=new EventSource(DUELDB+path+'.json');}catch(_){return;}
@@ -13310,7 +13312,7 @@ async function duelJoin(code){code=String(code||'').toUpperCase().replace(/[^A-Z
 // rastgele: yeni gelen, bekleyen en eski oyuncuyu "kapar" (kural: kapma yalnız bir kez yazılabilir → iki kişi aynı rakibi alamaz)
 async function duelRandom(){duelStop();const tk=DUELTK;DQ={mode:'rnd',tk,t0:Date.now()};duelUI('search');const me=duelId();
  const w=await duelReq('PUT','/q/'+me,{n:duelName(),k:tk?1:null,t:{'.sv':'timestamp'}});if(!DQ)return;if(!w.ok||!w.j){duelStop();duelUI('msg','Bağlantı yok, sonra dene.');return;}
- const myT=+w.j.t||Date.now();DQ.off=myT-Date.now();DUELOFF=DQ.off;
+ const myT=+w.j.t||Date.now();DQ.off=myT-Date.now();DUELOFF=DQ.off;duelWsOn();duelOdc('q/'+me);
  DQ.qs=duelStream('/q/'+me,(ty,path,data)=>{if(!DQ||DQ.mode!=='rnd'||DQ.code)return;let code=null;if(path==='/'&&data&&data.r)code=data.r;else if(path==='/r'&&typeof data==='string')code=data;
   if(code){DQ.code=code;duelReq('PUT','/r/'+code+'/b',{u:me,n:duelName(),c:duelLook()}).then(r=>{if(!DQ)return;duelReq('DELETE','/q/'+me);if(r.ok)duelWatchRoom(code,'b');else{DQ.code=null;}});}});
  const tryClaim=async()=>{if(!DQ||DQ.code||DQ.claiming)return;DQ.claiming=true;try{const l=await duelReq('GET','/q');if(!DQ)return;if(l.ok)duelCntSet(l.j);
@@ -13324,7 +13326,7 @@ async function duelRandom(){duelStop();const tk=DUELTK;DQ={mode:'rnd',tk,t0:Date
 function duelBegin(code,side,R,rnd){if(DQ){try{DQ.stream&&DQ.stream.close();}catch(_){}try{DQ.qs&&DQ.qs.close();}catch(_){}clearTimeout(DQ.timer);clearInterval(DQ.poll);DQ=null;}const o=side==='a'?R.b:R.a;DUEL={code,side,tk:duelK(R),rnd:!!rnd&&!R.bot,bot:!!R.bot,go:true,opp:{n:String(o.n||'?').slice(0,14),c:duelLookCfg(o.c),s:null,prev:null,lastT:performance.now(),seen:{}},
   sc:[0,0],rd:1,ph:'cd',t:3.2,rt:DUEL_RT,evN:0,sendT:0,busy:false,hitSw:null,res:null,ar:{},map:clamp((R.m|0),0,DUEL_MAPS.length-1),pk:{},pkT:9,pkN:0,sh:0,rg:0};
  document.body.classList.add('duelm');document.body.classList.toggle('tkm',DUEL.tk);DGF=0;duelUI('vs');ETK=null;try{window.QQ&&QQ.ev('duel_start');}catch(_){}startGame(ENDN);duelPrep();DUEL.ph='vs';DUEL.t=3;try{SF.horn&&SF.horn();}catch(_){}
- if(!DUEL.bot)duelWsOn();if(!DUEL.bot){const cb=(ty,path,data)=>{if(!DUEL||DUEL.code!==code)return;duelOnData(ty,path,data);};DUEL.st=duelStreamWs(code,DUEL.side==='a'?'b':'a',cb)||duelStream('/r/'+code,cb);}else DUEL.st=null;}
+ if(!DUEL.bot){duelWsOn();duelOdc('r/'+code);}if(!DUEL.bot){const cb=(ty,path,data)=>{if(!DUEL||DUEL.code!==code)return;duelOnData(ty,path,data);};DUEL.st=duelStreamWs(code,DUEL.side==='a'?'b':'a',cb)||duelStream('/r/'+code,cb);}else DUEL.st=null;}
 function duelPlats(m){const W=AX2-AX1,c=AX1+W/2;
  if(m===1)return [];
  if(m===2)return [{x:AX1+110,y:G-100,w:170},{x:AX2-280,y:G-100,w:170},{x:c-95,y:G-100,w:190},{x:c-80,y:G-195,w:160},{x:c-65,y:G-290,w:130}];
@@ -13348,7 +13350,7 @@ function duelEv(o){const D=DUEL;if(!D)return;if(D.bot){dbotEv(o);return;}o.n=++D
 function duelOnData(ty,path,data){const D=DUEL;if(!D)return;const os=D.side==='a'?'b':'a';const p=String(path||'/');
  // tam oda ya da parça: rakibin durumunu ve olaylarını çıkar
  let room={};room=dSet(room,p,data,ty==='patch');
- const S=(room.s&&room.s[os])||null;if(S&&typeof S==='object'&&S.x!=null&&!(D.opp.s&&S.t&&D.opp.s.t&&S.t<=D.opp.s.t)){D.opp.prev=D.opp.s?Object.assign({},D.opp.s,{_rt:D.opp.rt}):null;D.opp.s=S;D.opp.rt=performance.now();if(D.ph==='fight'&&D.opp.prev&&S.hp<D.opp.prev.hp)Meydan.hit(S.x,D.opp.prev.hp-S.hp);D.opp.lastT=performance.now();}
+ const S=(room.s&&room.s[os])||null;if(S&&typeof S==='object'&&S.x!=null&&!(D.opp.s&&S.t&&D.opp.s.t&&S.t<=D.opp.s.t)){D.opp.prev=D.opp.s?Object.assign({},D.opp.s,{_rt:D.opp.rt}):null;D.opp.s=S;D.opp.rt=performance.now();if(D.ph==='fight'&&D.opp.prev&&S.hp<D.opp.prev.hp)Meydan.hit(S.x,D.opp.prev.hp-S.hp);D.opp.lastT=performance.now();duelBuf(D,S);}
  const E=room.e&&room.e[os];if(E&&typeof E==='object'){const L=Array.isArray(E)?E.map((v,i)=>[i,v]):Object.entries(E);L.sort((a,b)=>(+a[0])-(+b[0]));for(const [k,v] of L){if(!v||D.opp.seen[k])continue;D.opp.seen[k]=1;D.opp.lastT=performance.now();duelOnEv(v);}}
  if(room.left&&room.left[os])duelOppLeft();
  if(p==='/'&&data==null&&D.ph!=='end')duelOppLeft();}
@@ -13378,7 +13380,7 @@ function duelRoundOver(r){if(r!=='draw')Meydan.finish(r);const D=DUEL;if(r==='wi
 function duelOppLeft(){const D=DUEL;if(!D||D.ph==='end'||D.ph==='end0')return;D.left=true;D.sc[0]=Math.max(D.sc[0],DUEL_WIN);Meydan.finish('win');addText(P.x,P.y-150,'RAKİP OYUNDAN ÇIKTI',28,'#ffe14d',2.2);D.ph='end0';D.t=2;}
 function updDuel(dt){const D=DUEL;if(!D)return;if(D.bot)dbotUpd(dt);const p=P;if(p.x<AX1+40){p.x=AX1+40;if(p.vx<0)p.vx=0;}else if(p.x>AX2-40){p.x=AX2-40;if(p.vx>0)p.vx=0;}
  // canlı gönderim: websocket ile saniyede ~20 (REST yedekte ~12)
- D.sendT-=dt;if(D.sendT<=0){D.sendT=duelFB()?1/20:1/12;duelSend();}
+ D.sendT-=dt;if(D.sendT<=0){D.sendT=duelFB()?1/30:1/12;duelSend();}
  if(D.ph!=='end'&&D.ph!=='end0'&&performance.now()-D.opp.lastT>9000)duelOppLeft();
  if(D.ph==='vs'){D.t-=dt;for(const k in keys)keys[k]=false;for(const k in pressed)pressed[k]=false;p.vx=0;if(D.t<=0){D.ph='cd';D.t=3.2;duelUI(null);}return;}
  if(D.ph==='cd'){const c0=Math.ceil(D.t);D.t-=dt;const c1=Math.ceil(D.t);if(c1!==c0&&AC&&soundOn){try{const t=AC.currentTime;if(c1>=1&&c1<=3){tone(t,'square',660,660,0.12,0.18,SFXG,0.003);tone(t,'sine',1320,1320,0.12,0.08,SFXG,0.003);}else if(c1<=0){tone(t,'square',990,990,0.35,0.22,SFXG,0.003);tone(t,'sine',1980,1980,0.3,0.1,SFXG,0.003);SF.clash&&SF.clash();}}catch(_){}}for(const k in keys)keys[k]=false;for(const k in pressed)pressed[k]=false;p.vx=0;if(D.t<=0){D.ph='fight';D.t=0;const jd=window.__joyD|0;if(jd){keys.left=jd<0;keys.right=jd>0;}}return;}
@@ -13397,7 +13399,21 @@ function updDuel(dt){const D=DUEL;if(!D)return;if(D.bot)dbotUpd(dt);const p=P;if
   if(u>0.3&&u<0.75&&!(D.hitSw&&D.hitSw.k===key)){const dx=(S.x-p.x)*p.face,dy=S.y-p.y,reach=sl?95:82;
    if(dx>-14&&dx<reach&&Math.abs(dy)<80&&!S.roll&&S.s!=='dead'){D.hitSw={k:key,u};if(sl)p.slapHit=true;const dmg=Math.round((sl?22:p.state==='airatk'?12:p.combo===3?14:10)*(D.rg>T?1.5:1));
     duelEv({k:'hit',d:dmg,fx:Math.round(p.x),st:sl?1:0});D.opp.fl=0.14;sparks(S.x,S.y-50,8,'#ffffff');if(sl){try{SF.slap&&SF.slap(true);hitStop&&hitStop(0.1);ring&&ring(S.x,S.y-60,70);stars&&stars(S.x,S.y-90,6);}catch(_){}doShake(10);addText(S.x,S.y-140,'TOKAT!',34,'#ffe14d',0.9);}else{SF.flesh&&SF.flesh();doShake(3);p.slapE=Math.min(1,(p.slapE||0)+0.08);}addText(S.x+rnd(-8,8),S.y-96,''+dmg,18,'#fff3a0',0.6);}}}}
-function duelOppPos(){const D=DUEL;if(!D||!D.opp.s)return null;if(D.bot){const b=D.opp.s;return{x:b.x,y:b.y,f:b.f,q:b.q,hp:b.hp,s:b.s,r:b.r,i:b.i,sh:b.sh,rg:b.rg,roll:b.s==='roll'};}const a=D.opp.prev,b=D.opp.s;let x=b.x,y=b.y;
+// gelen durumlar gönderenin saatine göre sıraya dizilir; ekranda biraz geriden (tampon) iki durum arası yumuşakça çizilir. Tahmin yok.
+function duelBuf(D,S){const o=D.opp,now=performance.now(),st=+S.t||0;if(!o.buf)o.buf=[];
+ if(st){const d=now-st;o.off=o.off==null?d:Math.min(o.off+0.02*(1000/30),d);}// saat farkı + en kısa gecikme (yavaşça unutulur)
+ const lt=st&&o.off!=null?st+o.off:now;if(o.buf.length&&lt<=o.buf[o.buf.length-1].lt)return;
+ if(o.buf.length){const g=lt-o.buf[o.buf.length-1].lt;o.gap=o.gap==null?g:o.gap*0.9+g*0.1;o.jit=o.jit==null?0:o.jit*0.9+Math.abs(g-o.gap)*0.1;}
+ o.buf.push({lt,s:S});if(o.buf.length>40)o.buf.splice(0,o.buf.length-40);}
+function duelLerpQ(a,b,k){if(!a||!b)return b||a;const q={};for(const n in b){const u=a[n],v=b[n];if(typeof v==='number'&&typeof u==='number')q[n]=u+(v-u)*k;else if(Array.isArray(v)&&Array.isArray(u)&&u.length===v.length)q[n]=v.map((x,i)=>typeof x==='number'&&typeof u[i]==='number'?u[i]+(x-u[i])*k:x);else q[n]=k<0.5&&u!==undefined?u:v;}return q;}
+function duelOppPos(){const D=DUEL;if(!D||!D.opp.s)return null;if(!D.bot&&D.opp.buf&&D.opp.buf.length){const o=D.opp,B=o.buf,b0=B[B.length-1].s;
+  const delay=clamp((o.gap||33)*1.6+(o.jit||0)*2+8,45,160),rt=performance.now()-delay;let a=null,b=null;
+  for(let i=B.length-1;i>=0;i--){if(B[i].lt<=rt){a=B[i];b=B[i+1]||null;break;}}
+  let S,x,y,r;if(!a){S=B[0].s;x=S.x;y=S.y;r=S.r;}else if(!b){S=a.s;x=S.x;y=S.y;r=S.r;}
+  else{const k=clamp((rt-a.lt)/Math.max(1,b.lt-a.lt),0,1),A=a.s,Bs=b.s,jump=Math.abs(Bs.x-A.x)>220||A.s==='dead'&&Bs.s!=='dead';S=k<0.5?A:Bs;
+   if(jump){S=Bs;x=Bs.x;y=Bs.y;r=Bs.r;}else{x=A.x+(Bs.x-A.x)*k;y=A.y+(Bs.y-A.y)*k;r=(A.r||0)+((Bs.r||0)-(A.r||0))*k;S=Object.assign({},S,{q:duelLerpQ(A.q,Bs.q,k),f:(typeof A.f==='number'&&typeof Bs.f==='number'&&Math.sign(A.f)===Math.sign(Bs.f))?A.f+(Bs.f-A.f)*k:S.f});}}
+  return{x,y,f:S.f,q:S.q,hp:b0.hp,s:S.s,r,i:S.i,sh:b0.sh,rg:b0.rg,roll:S.s==='roll'};}
+ if(D.bot){const b=D.opp.s;return{x:b.x,y:b.y,f:b.f,q:b.q,hp:b.hp,s:b.s,r:b.r,i:b.i,sh:b.sh,rg:b.rg,roll:b.s==='roll'};}const a=D.opp.prev,b=D.opp.s;let x=b.x,y=b.y;
  if(a&&a._rt!=null&&b.x!=null){const span=Math.max(30,D.opp.rt-a._rt),k=clamp((performance.now()-D.opp.rt)/span,0,1.2);x=lerp(a.x,b.x,Math.min(1,k));y=lerp(a.y,b.y,Math.min(1,k));}
  const sx=D.opp.sx==null?x:D.opp.sx,sy=D.opp.sy==null?y:D.opp.sy,j=Math.abs(sx-x)>220;D.opp.sx=j?x:lerp(sx,x,0.35);D.opp.sy=j?y:lerp(sy,y,0.35);
  return{x:D.opp.sx,y:D.opp.sy,f:b.f,q:b.q,hp:b.hp,s:b.s,r:b.r,i:b.i,sh:b.sh,rg:b.rg,roll:b.s==='roll'};}
@@ -13422,7 +13438,7 @@ function duelFinish(){const D=DUEL;if(!D)return;const win=D.sc[0]>D.sc[1],DUEL_D
  const S=SAVE.duel||(SAVE.duel={w:0,l:0,day:'',n:0});const day=new Date().toISOString().slice(0,10);if(S.day!==day){S.day=day;S.n=0;}const DUEL_GOLD=duelGold(S.n|0);
  if(D.rnd){if(win){S.w=(S.w|0)+1;if(DUEL_GOLD>0){S.n=(S.n|0)+1;gold=DUEL_GOLD;SAVE.gold+=gold;}}else S.l=(S.l|0)+1;}
  writeSave();try{window.QQS&&QQS.sync(true);window.QQS&&QQS.dirty&&QQS.dirty();}catch(_){}try{window.QQ&&QQ.ev(win?'duel_win':'duel_lose');}catch(_){}
- duelReq('PUT','/r/'+D.code+'/left/'+D.side,1);if(D.side==='a')setTimeout(()=>duelReq('DELETE','/r/'+D.code),8000);
+ duelReq('PUT','/r/'+D.code+'/left/'+D.side,1);{const cd=D.code;setTimeout(()=>duelReq('DELETE','/r/'+cd),D.side==='a'?4000:6000);}
  D.res={win,gold,left:!!D.left,left2:DUEL_DAY>0&&S.n>=DUEL_DAY&&!gold&&D.rnd&&win};duelUI('end');}
 function duelLeave(){const D=DUEL;if(!D)return;DUEL=null;document.body.classList.remove('tkm','duelm');if(D.ph==='vs')duelUI(null);if(D.rnd&&D.ph!=='end'&&D.ph!=='end0'){const S=SAVE.duel||(SAVE.duel={w:0,l:0,day:'',n:0});S.l=(S.l|0)+1;writeSave();}try{D.st&&D.st.close();}catch(_){}if(D.ph!=='end'){const pl='/r/'+D.code+'/left/'+D.side;if(!duelSet(pl,1))duelReq('PUT',pl,1);}if(!D.bot)setTimeout(()=>{if(!DUEL)duelWsOff();},3000);
  if(PS&&PS.maxHp===DUEL_HP)try{applyEquip();}catch(_){}}
