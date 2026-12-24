@@ -182,7 +182,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <div class="kpis" id="k-bd"></div>
   <div class="box"><h2>Bölüme göre bildirimler</h2><p class="d">Oyuncuların oyun içindeki “Bölümü bildir” düğmesiyle gönderdikleri. En çok bildirilen bölüm en üstte. 30 günden eski bildirimler hata kayıtlarıyla birlikte temizlenir.</p><div class="scroll"><table id="tb-bdl"></table></div></div>
   <div class="box"><h2>Bütün bildirimler</h2><p class="d">En yenisi en üstte. Baktığın bildirimi “Okundu” ile soluklaştır (bu telefonda saklanır).</p>
-   <div class="btns" style="margin:0 0 8px;gap:8px;flex-wrap:wrap"><style>#t-bd select{min-height:38px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;padding:6px 10px;font-weight:600;max-width:100%}</style><select id="bd-ty" aria-label="Tür"><option value="">Bütün türler</option></select><select id="bd-g" aria-label="Bölüm"><option value="">Bütün bölümler</option></select><label class="tg"><input type="checkbox" id="bd-ok"> Okunanları da göster</label></div><div class="scroll"><table id="tb-bd"></table></div></div>
+   <div class="btns" style="margin:0 0 8px;gap:8px;flex-wrap:wrap"><style>#t-bd select{min-height:38px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;padding:6px 10px;font-weight:600;max-width:100%}</style><select id="bd-ty" aria-label="Tür"><option value="">Bütün türler</option></select><select id="bd-g" aria-label="Bölüm"><option value="">Bütün bölümler</option></select><label class="tg"><input type="checkbox" id="bd-rok"> Okunanları da göster</label></div><div class="scroll"><table id="tb-bd"></table></div></div>
 </section>
 <section id="t-er" class="hidden">
   <div class="kpis" id="k-er"></div><p id="err-note" class="note hidden">30 günden eski hata kayıtları temizlenmiş olabilir.</p><div class="box"><h2>Hata veren bölümler</h2><p class="d">Hatanın olduğu anda oyuncunun oynadığı bölüm (bu güncellemeden sonraki sürümler gönderir). Sorunlu bölümü Ayarlar'daki Bölümler listesinden bakıma alabilir ya da “Asker / engel” ile engelini kaldırabilirsin.</p><div class="scroll"><table id="tb-erl"></table></div></div>
@@ -698,7 +698,7 @@ function render(){
    $('tb-adv').innerHTML=tb(GV);$('tb-ado').innerHTML=tb(GO);}
   $('tb-ad').innerHTML=P.length?'<tr><th>Yer</th><th class="n">İstek</th><th class="n">İzlendi</th><th class="n">Olmadı</th><th>Neden olmadı</th><th class="n">Reklamsız ödül</th><th class="n">Tamamlama</th></tr>'+P.map(([k,o])=>`<tr><td>${esc(ADN[k]||k)}</td><td class="n">${nf(o.s)}</td><td class="n">${nf(o.c)}</td><td class="n">${nf(o.f)}</td><td>${[['n','bulunamadı'],['i','internet yok'],['k','yarıda kapattı'],['v','ararken vazgeçti']].filter(q=>o[q[0]]).map(q=>nf(o[q[0]])+' '+q[1]).join(', ')||'—'}</td><td class="n">${nf(o.free)}</td><td class="n">${pct(o.c,o.s)}</td></tr>`).join(''):'<tr><td class="empty">Henüz veri yok.</td></tr>';
   // errors
-  errCiz(D,days);try{bdCiz(D,days);}catch(e){console.error('bildirim',e);}
+  errCiz(D,days);try{bdrCiz(D,days);}catch(e){console.error('bildirim',e);}
   $('err-note').classList.toggle('hidden',days[0]>=daysBack(31)[0]);
 
   $('r-est').innerHTML=row('Aktif cihaz',100,nf(act.size))+row('İlk kez açan',act.size?100*fresh.size/act.size:0,nf(fresh.size))+row('Önceden oynayan',act.size?100*returning/act.size:0,nf(returning))+
@@ -833,7 +833,7 @@ $('tb-er').addEventListener('click',e=>{const b=e.target.closest('[data-erk]');i
 
 // ---- oyuncu bildirimleri (oyundaki “Bölümü bildir”; err içinde r:1) ----
 const BDK='qq_bd_ok';const bdOk=()=>{try{return JSON.parse(localStorage.getItem(BDK)||'{}');}catch(e){return{};}};
-function bdCiz(D,days){if(!D)return;const all=[];for(const d of days){const o=D.err[d]||{};for(const id in o){const e=o[id];if(!e||!e.r||isTest(e.d||''))continue;all.push(Object.assign({id:d+'/'+id},e));}}
+function bdrCiz(D,days){if(!D)return;const all=[];for(const d of days){const o=D.err[d]||{};for(const id in o){const e=o[id];if(!e||!e.r||isTest(e.d||''))continue;all.push(Object.assign({id:d+'/'+id},e));}}
  all.sort((a,b)=>(b.t||0)-(a.t||0));const yerAd=e=>(e.g?erYer(e.g):'')||e.sc||'—';
  const tS=$('bd-ty'),gS=$('bd-g'),tv=tS.value,gv=gS.value,TY={},GG={};for(const e of all){TY[e.ty||'—']=1;GG[e.g||'']=yerAd(e);}
  tS.innerHTML='<option value="">Bütün türler</option>'+Object.keys(TY).sort().map(k=>`<option${k===tv?' selected':''}>${esc(k)}</option>`).join('');
@@ -841,13 +841,13 @@ function bdCiz(D,days){if(!D)return;const all=[];for(const d of days){const o=D.
  const G={};for(const e of all){const k=e.g||e.sc||'?';const o=G[k]||(G[k]={yer:yerAd(e),n:0,u:new Set(),ty:{},t:0,son:''});o.n++;if(e.d)o.u.add(e.d);o.ty[e.ty||'—']=(o.ty[e.ty||'—']||0)+1;if((e.t||0)>o.t){o.t=e.t||0;o.son=e.tx||'';}}
  const GL=Object.values(G).sort((a,b)=>b.n-a.n);
  $('tb-bdl').innerHTML=GL.length?'<tr><th>Bölüm</th><th class="n">Bildirim</th><th class="n">Oyuncu</th><th>Türler</th><th>Son açıklama</th><th>Son</th></tr>'+GL.slice(0,100).map(o=>`<tr><td style="white-space:normal;min-width:150px">${esc(o.yer)}</td><td class="n">${nf(o.n)}</td><td class="n">${nf(o.u.size)}</td><td style="white-space:normal;min-width:140px">${Object.entries(o.ty).sort((a,b)=>b[1]-a[1]).map(([k,n])=>esc(k)+' ('+nf(n)+')').join('<br>')}</td><td style="white-space:normal;max-width:320px">${esc(o.son||'—')}</td><td>${o.t?new Date(o.t).toLocaleString('tr-TR'):''}</td></tr>`).join(''):'<tr><td class="empty">Seçilen dönemde bildirim yok.</td></tr>';
- const OK=bdOk(),goster=$('bd-ok').checked;let L=all.filter(e=>(!tv||(e.ty||'—')===tv)&&(!gv||(e.g||'')===gv));const okN=L.filter(e=>OK[e.id]).length;if(!goster)L=L.filter(e=>!OK[e.id]);
+ const OK=bdOk(),goster=$('bd-rok').checked;let L=all.filter(e=>(!tv||(e.ty||'—')===tv)&&(!gv||(e.g||'')===gv));const okN=L.filter(e=>OK[e.id]).length;if(!goster)L=L.filter(e=>!OK[e.id]);
  $('tb-bd').innerHTML=L.length?'<tr><th>Zaman</th><th>Bölüm</th><th>Tür</th><th>Açıklama</th><th>Sürüm</th><th>Cihaz</th><th></th></tr>'+L.slice(0,300).map(e=>`<tr${OK[e.id]?' style="opacity:.5"':''}><td>${e.t?new Date(e.t).toLocaleString('tr-TR'):''}</td><td style="white-space:normal;min-width:140px">${esc(yerAd(e))}</td><td>${esc(e.ty||'—')}</td><td style="white-space:normal;max-width:380px">${esc(e.tx||'—')}</td><td>${esc(e.v||'')}<br><small class="hint">${esc(e.p||'')}</small></td><td><small class="hint">${esc(e.k||'')}<br>${esc(String(e.d||'').slice(0,8))}</small></td><td><button type="button" class="btn sm" data-bdk="${esc(e.id)}">${OK[e.id]?'Geri al':'Okundu'}</button></td></tr>`).join(''):`<tr><td class="empty">${okN?'Gösterilecek bildirim yok ('+nf(okN)+' okundu olarak gizli).':'Seçilen dönemde bildirim yok.'}</td></tr>`;
  const yeni=all.filter(e=>!OK[e.id]).length;
  $('k-bd').innerHTML=kpi('Bildirim',nf(all.length),D.label,yeni>0)+kpi('Okunmamış',nf(yeni),'bu telefonda')+kpi('Bildiren oyuncu',nf(new Set(all.map(e=>e.d).filter(Boolean)).size),D.label)+kpi('Bildirilen bölüm',nf(GL.length),D.label);
  try{const tb=$('tab-bd');if(tb)tb.querySelector('.ts').textContent=yeni?'Bildirim ('+yeni+')':'Bildirim';}catch(_){}}
-['bd-ty','bd-g','bd-ok'].forEach(id=>$(id).addEventListener('change',()=>{try{bdCiz(DATA,DATA.days);}catch(e){console.error(e);}}));
-$('tb-bd').addEventListener('click',e=>{const b=e.target.closest('[data-bdk]');if(!b)return;const O=bdOk(),k=b.dataset.bdk;if(O[k])delete O[k];else O[k]=1;try{localStorage.setItem(BDK,JSON.stringify(O));}catch(_){}try{bdCiz(DATA,DATA.days);}catch(x){console.error(x);}});
+['bd-ty','bd-g','bd-rok'].forEach(id=>$(id).addEventListener('change',()=>{try{bdrCiz(DATA,DATA.days);}catch(e){console.error(e);}}));
+$('tb-bd').addEventListener('click',e=>{const b=e.target.closest('[data-bdk]');if(!b)return;const O=bdOk(),k=b.dataset.bdk;if(O[k])delete O[k];else O[k]=1;try{localStorage.setItem(BDK,JSON.stringify(O));}catch(_){}try{bdrCiz(DATA,DATA.days);}catch(x){console.error(x);}});
 
 // ---- oyun içi mesaj ----
 const dtl=t=>{if(!t)return'';const d=new Date(t);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);};
