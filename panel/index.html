@@ -127,7 +127,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   </div>
   <div class="grid2">
     <div class="box"><h2>Platform</h2><p class="d">Seçili aralıkta en az bir kez oynayan cihazlar.</p><div class="rows" id="r-plat"></div></div>
-    <div class="box"><h2>Nereden indirdi</h2><p class="d">Seçili aralıkta oynayan cihazların oyunu nereden kurduğu. "Bilinmiyor": kaynak bilgisi gelmeden önceki eski sürümler.</p><div class="rows" id="r-src"></div></div>
+    <div class="box"><h2>Reklamdan mı, organik mi?</h2><p class="d">Seçili aralıkta <b>ilk kez açan</b> yeni oyuncular nereden geldi. Android'de Google Play'in kurulum bilgisi okunur: reklama tıklayıp kuranlar "Reklamdan", Play'de arayıp ya da göz atıp kuranlar "Organik". iPhone'da Apple bu bilgiyi uygulamaya vermiyor. "Henüz bilgi yok": bu özelliği taşımayan eski sürümler.</p><div class="rows" id="r-src"></div><p class="d" id="r-src2" style="margin-top:8px"></p></div>
     <div class="box"><h2>Oyuncuyu tutma</h2><p class="d">Dönemde ilk kez oynayanlardan 1 veya 7 gün sonra geri gelenler. Takip günü tamamlanmayanlar hesaba katılmaz.</p><div class="rows" id="r-ret"></div></div>
   </div>
 </section>
@@ -629,9 +629,13 @@ function render(){
   bars('c-min',days,[S.map(x=>Math.round(x.sec/3.6)/1000)],['var(--br)']);
   const pl={ios:0,android:0,web:0};
   for(const o of act.values())pl[o.p==='ios'||o.p==='android'?o.p:'web']++;
-  {const SN={play:'Google Play',direkt:'Direkt (APK)',appstore:'App Store'},sc={};
-   for(const [id,o] of act.entries()){const v=((D.dev||{})[id]||{}).src||'';const k=SN[v]?SN[v]:v?'Diğer mağaza ('+v+')':'Bilinmiyor';sc[k]=(sc[k]||0)+1;}
-   rows('r-src',Object.entries(sc).sort((a,b)=>b[1]-a[1]),true);}
+  {const kind=id=>{const dv=(D.dev||{})[id]||{},o=act.get(id)||{},p=dv.p||o.p||'',r=dv.ref||'',src=dv.src||'';
+     if(r==='reklam')return'Reklamdan (Google Ads)';if(r==='organik')return'Organik (Play\'de arama / göz atma)';if(r.startsWith('link_'))return'Paylaşılan link ('+r.slice(5)+')';
+     if(p==='ios')return'iPhone (Apple kaynak bilgisi vermiyor)';if(src==='direkt')return'Direkt APK';if(r)return'Bilinmiyor';return'Henüz bilgi yok (eski sürüm)';};
+   const sc={},all={};for(const id of fresh.keys()){const k=kind(id);sc[k]=(sc[k]||0)+1;}for(const id of act.keys()){const k=kind(id);all[k]=(all[k]||0)+1;}
+   rows('r-src',Object.entries(sc).sort((a,b)=>b[1]-a[1]),true);
+   const ad=all['Reklamdan (Google Ads)']||0,org=all['Organik (Play\'de arama / göz atma)']||0;
+   $('r-src2').textContent=(ad+org)?('Bu aralıkta oynayan bütün Android oyuncular: '+nf(ad)+' reklamdan, '+nf(org)+' organik (bilgisi gelenler; %'+Math.round(ad*100/(ad+org))+' reklam).'):'';}
   rows('r-plat',Object.entries(pl).filter(([k,v])=>v).map(([k,v])=>[k==='ios'?'iOS':k==='android'?'Android':'Diğer',v]),true);
   // retention
   const retention=n=>{
