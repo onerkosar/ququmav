@@ -178,6 +178,9 @@
     luck: function (n) { n = n == null ? ADN : +n || 0; return Math.round((1 + 4 * Math.min(30, Math.max(0, n)) / 30) * 100) / 100; },
     best: function (k, v) { try { roll(); D.bs = D.bs || {}; k = String(k).slice(0, 20); if ((+v || 0) > (D.bs[k] | 0)) { D.bs[k] = +v | 0; dirty = true; } } catch (e) {} },
     logErr: logErr,
+    // oyuncunun 'Bölümü bildir' formu: hata kaydıyla aynı yere r:1 işaretiyle gider (panelde Hatalar > Oyuncu bildirimleri)
+    report: function (o) { try { o = o || {}; var ty = String(o.ty || '').slice(0, 40), tx = String(o.tx || '').slice(0, 240);
+      req('POST', '/g/' + GAME + '/err/' + day(), { t: SV, r: 1, m: ('[Bildirim] ' + ty + (tx ? ': ' + tx : '')).slice(0, 300), ty: ty, tx: tx, s: 'bildir', ln: 0, v: VER, p: P, d: DID, g: String(o.g || LASTG).slice(0, 12), sc: String(o.yer || '').slice(0, 40), k: 'x:' + (o.x | 0) + ' hp:' + (o.hp | 0) + ' os:' + osv() + ' dil:' + lang() }); } catch (e) {} },
     menu: function (open) { menuOpen = open !== false; retry = 0; if (menuOpen) setTimeout(maybeShow, 600); },
     src: function (s) { try { s = String(s || '').slice(0, 30); if (s && ls('src') !== s) { ls('src', s); dirty = true; } } catch (e) {} }
   };

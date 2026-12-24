@@ -65,7 +65,7 @@ main{max-width:1240px;margin:auto;padding:18px 16px 60px}
   <button class="out" id="logout">Çıkış</button>
 </div></header>
 <div class="tabwrap"><nav class="tabs" id="tabs">
-  <button data-t="ov" class="on"><span class="tl">Genel bakış</span><span class="ts">Genel</span></button><button data-t="pl"><span class="tl">Oyuncular</span><span class="ts">Oyuncu</span></button><button data-t="sv"><span class="tl">Sürümler</span><span class="ts">Sürüm</span></button><button data-t="lv"><span class="tl">Bölümler</span><span class="ts">Bölüm</span></button><button data-t="ad"><span class="tl">Reklamlar</span><span class="ts">Reklam</span></button><button data-t="tp" id="tab-tp"><span class="tl">En çok izleyenler</span><span class="ts">Enler</span></button><button data-t="er"><span class="tl">Hatalar</span><span class="ts">Hata</span></button><button data-t="bl" id="tab-bl"><span class="tl">Güç, bakım ve fiyatlar</span><span class="ts">Güç</span></button><button data-t="dh"><span class="tl">Duyuru ve hediye</span><span class="ts">Duyuru</span></button><button data-t="ka" id="tab-ka"><span class="tl">Kullanıcı adları</span><span class="ts">Adlar</span></button><button data-t="cf"><span class="tl">Ayarlar ve duyurular</span><span class="ts">Ayarlar</span></button><button data-t="st"><span class="tl">Mağaza verileri</span><span class="ts">Mağaza</span></button>
+  <button data-t="ov" class="on"><span class="tl">Genel bakış</span><span class="ts">Genel</span></button><button data-t="pl"><span class="tl">Oyuncular</span><span class="ts">Oyuncu</span></button><button data-t="sv"><span class="tl">Sürümler</span><span class="ts">Sürüm</span></button><button data-t="lv"><span class="tl">Bölümler</span><span class="ts">Bölüm</span></button><button data-t="ad"><span class="tl">Reklamlar</span><span class="ts">Reklam</span></button><button data-t="tp" id="tab-tp"><span class="tl">En çok izleyenler</span><span class="ts">Enler</span></button><button data-t="er"><span class="tl">Hatalar</span><span class="ts">Hata</span></button><button data-t="bd" id="tab-bd"><span class="tl">Oyuncu bildirimleri</span><span class="ts">Bildirim</span></button><button data-t="bl" id="tab-bl"><span class="tl">Güç, bakım ve fiyatlar</span><span class="ts">Güç</span></button><button data-t="dh"><span class="tl">Duyuru ve hediye</span><span class="ts">Duyuru</span></button><button data-t="ka" id="tab-ka"><span class="tl">Kullanıcı adları</span><span class="ts">Adlar</span></button><button data-t="cf"><span class="tl">Ayarlar ve duyurular</span><span class="ts">Ayarlar</span></button><button data-t="st"><span class="tl">Mağaza verileri</span><span class="ts">Mağaza</span></button>
 </nav></div>
 <main>
 <style>
@@ -177,6 +177,12 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <div class="scroll"><table id="tb-tp"></table></div>
     <div style="display:flex;gap:10px;align-items:center;margin-top:12px"><button type="button" class="btn p" id="tp-kay">Kaydet</button><span id="tp-ok" class="hint"></span></div>
   </div>
+</section>
+<section id="t-bd" class="hidden">
+  <div class="kpis" id="k-bd"></div>
+  <div class="box"><h2>Bölüme göre bildirimler</h2><p class="d">Oyuncuların oyun içindeki “Bölümü bildir” düğmesiyle gönderdikleri. En çok bildirilen bölüm en üstte. 30 günden eski bildirimler hata kayıtlarıyla birlikte temizlenir.</p><div class="scroll"><table id="tb-bdl"></table></div></div>
+  <div class="box"><h2>Bütün bildirimler</h2><p class="d">En yenisi en üstte. Baktığın bildirimi “Okundu” ile soluklaştır (bu telefonda saklanır).</p>
+   <div class="btns" style="margin:0 0 8px;gap:8px;flex-wrap:wrap"><style>#t-bd select{min-height:38px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;padding:6px 10px;font-weight:600;max-width:100%}</style><select id="bd-ty" aria-label="Tür"><option value="">Bütün türler</option></select><select id="bd-g" aria-label="Bölüm"><option value="">Bütün bölümler</option></select><label class="tg"><input type="checkbox" id="bd-ok"> Okunanları da göster</label></div><div class="scroll"><table id="tb-bd"></table></div></div>
 </section>
 <section id="t-er" class="hidden">
   <div class="kpis" id="k-er"></div><p id="err-note" class="note hidden">30 günden eski hata kayıtları temizlenmiş olabilir.</p><div class="box"><h2>Hata veren bölümler</h2><p class="d">Hatanın olduğu anda oyuncunun oynadığı bölüm (bu güncellemeden sonraki sürümler gönderir). Sorunlu bölümü Ayarlar'daki Bölümler listesinden bakıma alabilir ya da “Asker / engel” ile engelini kaldırabilirsin.</p><div class="scroll"><table id="tb-erl"></table></div></div>
@@ -692,7 +698,7 @@ function render(){
    $('tb-adv').innerHTML=tb(GV);$('tb-ado').innerHTML=tb(GO);}
   $('tb-ad').innerHTML=P.length?'<tr><th>Yer</th><th class="n">İstek</th><th class="n">İzlendi</th><th class="n">Olmadı</th><th>Neden olmadı</th><th class="n">Reklamsız ödül</th><th class="n">Tamamlama</th></tr>'+P.map(([k,o])=>`<tr><td>${esc(ADN[k]||k)}</td><td class="n">${nf(o.s)}</td><td class="n">${nf(o.c)}</td><td class="n">${nf(o.f)}</td><td>${[['n','bulunamadı'],['i','internet yok'],['k','yarıda kapattı'],['v','ararken vazgeçti']].filter(q=>o[q[0]]).map(q=>nf(o[q[0]])+' '+q[1]).join(', ')||'—'}</td><td class="n">${nf(o.free)}</td><td class="n">${pct(o.c,o.s)}</td></tr>`).join(''):'<tr><td class="empty">Henüz veri yok.</td></tr>';
   // errors
-  errCiz(D,days);
+  errCiz(D,days);try{bdCiz(D,days);}catch(e){console.error('bildirim',e);}
   $('err-note').classList.toggle('hidden',days[0]>=daysBack(31)[0]);
 
   $('r-est').innerHTML=row('Aktif cihaz',100,nf(act.size))+row('İlk kez açan',act.size?100*fresh.size/act.size:0,nf(fresh.size))+row('Önceden oynayan',act.size?100*returning/act.size:0,nf(returning))+
@@ -812,7 +818,7 @@ const ERK='qq_err_ok';const erOk=()=>{try{return JSON.parse(localStorage.getItem
 const vcmp=(a,b)=>{const x=String(a||'0').split('.').map(Number),y=String(b||'0').split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d;}return 0;};
 function erYer(g){if(!g)return '';if(g==='etk')return 'Etkinlik';if(g==='kizil')return 'Kızıl Elma';const i=+String(g).slice(1);const V=window.YC_VERI;if(!i||!V)return g;const a=Math.floor((i-1)/50),y=(i-1)%50+1;return (a+1)+'. ada · '+y+'. bölüm'+(y%10===0?' (boss)':'')+(V.bolum&&V.bolum[i-1]?' – '+V.bolum[i-1]:'');}
 const SCN={menu:'Ana menü',map:'Harita',play:'Oyunda',win:'Kazanma ekranı',lose:'Kaybetme ekranı',pause:'Duraklatma',shop:'Çarşı',settings:'Ayarlar',pasha:'Paşa'};
-function errCiz(D,days){if(!D)return;const all=[];let son='0';for(const d of days)for(const e of Object.values(D.err[d]||{})){if(isTest(e.d||''))continue;all.push(e);if(vcmp(e.v,son)>0)son=e.v;}
+function errCiz(D,days){if(!D)return;const all=[];let son='0';for(const d of days)for(const e of Object.values(D.err[d]||{})){if(isTest(e.d||'')||e.r)continue;all.push(e);if(vcmp(e.v,son)>0)son=e.v;}
  const sadeceSon=$('er-son').checked,goster=$('er-giz').checked,OK=erOk();const L=sadeceSon?all.filter(e=>e.v===son):all;
  const E={};for(const e of L){const k=e.m+'|'+e.s+':'+e.ln;const o=E[k]||(E[k]={k,m:e.m,s:e.s,ln:e.ln,n:0,v:new Set(),p:new Set(),u:new Set(),g:{},sc:{},t:0,st:''});o.n++;o.v.add(e.v);o.p.add(e.p);if(e.d)o.u.add(e.d);if(e.g)o.g[e.g]=(o.g[e.g]||0)+1;if(e.sc)o.sc[e.sc]=(o.sc[e.sc]||0)+1;if(e.k&&!o.st)o.st=e.k;o.t=Math.max(o.t,e.t||0);}
  let EL=Object.values(E);for(const o of EL){const ok=OK[o.k];o.cz=ok&&[...o.v].every(v=>vcmp(v,ok.v)<=0);}const gizli=EL.filter(o=>o.cz).length;if(!goster)EL=EL.filter(o=>!o.cz);EL.sort((a,b)=>b.n-a.n);
@@ -824,6 +830,24 @@ function errCiz(D,days){if(!D)return;const all=[];let son='0';for(const d of day
  $('k-er').innerHTML=kpi('Hata kaydı',nf(L.length),D.label)+kpi('Farklı hata',nf(Object.keys(E).length),D.label)+kpi('Hata gören oyuncu',nf(new Set(L.map(e=>e.d).filter(Boolean)).size),D.label)+kpi('En yeni sürüm',son==='0'?'—':son,sadeceSon?'sadece bu sürüm':'bütün sürümler');}
 ['er-son','er-giz'].forEach(id=>$(id).addEventListener('change',()=>{try{errCiz(DATA,DATA.days);}catch(e){console.error(e);}}));
 $('tb-er').addEventListener('click',e=>{const b=e.target.closest('[data-erk]');if(!b)return;const O=erOk(),k=b.dataset.erk;if(O[k]&&b.textContent==='Geri al')delete O[k];else O[k]={v:b.dataset.erv,t:Date.now()};try{localStorage.setItem(ERK,JSON.stringify(O));}catch(_){}try{errCiz(DATA,DATA.days);}catch(x){console.error(x);}});
+
+// ---- oyuncu bildirimleri (oyundaki “Bölümü bildir”; err içinde r:1) ----
+const BDK='qq_bd_ok';const bdOk=()=>{try{return JSON.parse(localStorage.getItem(BDK)||'{}');}catch(e){return{};}};
+function bdCiz(D,days){if(!D)return;const all=[];for(const d of days){const o=D.err[d]||{};for(const id in o){const e=o[id];if(!e||!e.r||isTest(e.d||''))continue;all.push(Object.assign({id:d+'/'+id},e));}}
+ all.sort((a,b)=>(b.t||0)-(a.t||0));const yerAd=e=>(e.g?erYer(e.g):'')||e.sc||'—';
+ const tS=$('bd-ty'),gS=$('bd-g'),tv=tS.value,gv=gS.value,TY={},GG={};for(const e of all){TY[e.ty||'—']=1;GG[e.g||'']=yerAd(e);}
+ tS.innerHTML='<option value="">Bütün türler</option>'+Object.keys(TY).sort().map(k=>`<option${k===tv?' selected':''}>${esc(k)}</option>`).join('');
+ gS.innerHTML='<option value="">Bütün bölümler</option>'+Object.entries(GG).sort((a,b)=>a[1].localeCompare(b[1],'tr',{numeric:true})).map(([k,v])=>`<option value="${esc(k)}"${k===gv?' selected':''}>${esc(v)}</option>`).join('');
+ const G={};for(const e of all){const k=e.g||e.sc||'?';const o=G[k]||(G[k]={yer:yerAd(e),n:0,u:new Set(),ty:{},t:0,son:''});o.n++;if(e.d)o.u.add(e.d);o.ty[e.ty||'—']=(o.ty[e.ty||'—']||0)+1;if((e.t||0)>o.t){o.t=e.t||0;o.son=e.tx||'';}}
+ const GL=Object.values(G).sort((a,b)=>b.n-a.n);
+ $('tb-bdl').innerHTML=GL.length?'<tr><th>Bölüm</th><th class="n">Bildirim</th><th class="n">Oyuncu</th><th>Türler</th><th>Son açıklama</th><th>Son</th></tr>'+GL.slice(0,100).map(o=>`<tr><td style="white-space:normal;min-width:150px">${esc(o.yer)}</td><td class="n">${nf(o.n)}</td><td class="n">${nf(o.u.size)}</td><td style="white-space:normal;min-width:140px">${Object.entries(o.ty).sort((a,b)=>b[1]-a[1]).map(([k,n])=>esc(k)+' ('+nf(n)+')').join('<br>')}</td><td style="white-space:normal;max-width:320px">${esc(o.son||'—')}</td><td>${o.t?new Date(o.t).toLocaleString('tr-TR'):''}</td></tr>`).join(''):'<tr><td class="empty">Seçilen dönemde bildirim yok.</td></tr>';
+ const OK=bdOk(),goster=$('bd-ok').checked;let L=all.filter(e=>(!tv||(e.ty||'—')===tv)&&(!gv||(e.g||'')===gv));const okN=L.filter(e=>OK[e.id]).length;if(!goster)L=L.filter(e=>!OK[e.id]);
+ $('tb-bd').innerHTML=L.length?'<tr><th>Zaman</th><th>Bölüm</th><th>Tür</th><th>Açıklama</th><th>Sürüm</th><th>Cihaz</th><th></th></tr>'+L.slice(0,300).map(e=>`<tr${OK[e.id]?' style="opacity:.5"':''}><td>${e.t?new Date(e.t).toLocaleString('tr-TR'):''}</td><td style="white-space:normal;min-width:140px">${esc(yerAd(e))}</td><td>${esc(e.ty||'—')}</td><td style="white-space:normal;max-width:380px">${esc(e.tx||'—')}</td><td>${esc(e.v||'')}<br><small class="hint">${esc(e.p||'')}</small></td><td><small class="hint">${esc(e.k||'')}<br>${esc(String(e.d||'').slice(0,8))}</small></td><td><button type="button" class="btn sm" data-bdk="${esc(e.id)}">${OK[e.id]?'Geri al':'Okundu'}</button></td></tr>`).join(''):`<tr><td class="empty">${okN?'Gösterilecek bildirim yok ('+nf(okN)+' okundu olarak gizli).':'Seçilen dönemde bildirim yok.'}</td></tr>`;
+ const yeni=all.filter(e=>!OK[e.id]).length;
+ $('k-bd').innerHTML=kpi('Bildirim',nf(all.length),D.label,yeni>0)+kpi('Okunmamış',nf(yeni),'bu telefonda')+kpi('Bildiren oyuncu',nf(new Set(all.map(e=>e.d).filter(Boolean)).size),D.label)+kpi('Bildirilen bölüm',nf(GL.length),D.label);
+ try{const tb=$('tab-bd');if(tb)tb.querySelector('.ts').textContent=yeni?'Bildirim ('+yeni+')':'Bildirim';}catch(_){}}
+['bd-ty','bd-g','bd-ok'].forEach(id=>$(id).addEventListener('change',()=>{try{bdCiz(DATA,DATA.days);}catch(e){console.error(e);}}));
+$('tb-bd').addEventListener('click',e=>{const b=e.target.closest('[data-bdk]');if(!b)return;const O=bdOk(),k=b.dataset.bdk;if(O[k])delete O[k];else O[k]=1;try{localStorage.setItem(BDK,JSON.stringify(O));}catch(_){}try{bdCiz(DATA,DATA.days);}catch(x){console.error(x);}});
 
 // ---- oyun içi mesaj ----
 const dtl=t=>{if(!t)return'';const d=new Date(t);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);};
