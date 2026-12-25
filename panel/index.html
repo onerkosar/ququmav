@@ -351,6 +351,25 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
       <div class="btns"><button class="btn p" id="s-ads">Reklam ayarlarını kaydet</button><span class="saved" id="ok-ads"></span></div>
     </div></div>
 
+  <div class="box" id="b-req"><h2>Reklam istek sıklığı</h2><p class="d">Reklam bulunamayınca oyunun ne kadar bekleyip yeniden isteyeceği. Kaydedince oyunlar en geç 15 dakika içinde yeni ayarı alır. Sadece Yeniçeri 1.2.2 ve sonrası okur; eski sürümler kendi sabit ayarıyla çalışır.</p>
+    <div class="form">
+      <p class="d" style="margin:0"><b>Unity Ads</b>: üst üste bulunamayınca bekleme</p>
+      <div class="f2">
+        <label>1–3. deneme arası (saniye)<input id="q-u1" type="number" min="1" max="60" step="1"></label>
+        <label>4–6. deneme arası (saniye)<input id="q-u2" type="number" min="1" max="120" step="1"></label>
+        <label>7. denemeden sonra (saniye)<input id="q-u3" type="number" min="1" max="300" step="1"></label>
+      </div>
+      <p class="d" style="margin:0"><b>AdMob</b>: bulunamayınca bekleme her seferinde ikiye katlanır</p>
+      <div class="f2">
+        <label>İlk bekleme (saniye)<input id="q-ab" type="number" min="10" max="300" step="5"></label>
+        <label>En uzun bekleme (saniye)<input id="q-am" type="number" min="60" max="3600" step="30"></label>
+        <label>Günlük en fazla istek (her reklam türü)<input id="q-ad" type="number" min="5" max="200" step="1"></label>
+        <label>Hazır reklamı yenileme (dakika)<input id="q-af" type="number" min="10" max="58" step="1"></label>
+      </div>
+      <p class="hint">Varsayılan: Unity 1 / 3 / 5 sn · AdMob 30 sn, en fazla 600 sn, günde 40, 55 dk. Süreleri kısaltmak reklamı biraz daha çabuk bulur ama ağlar çok sık isteyen uygulamaya daha az reklam verebilir ya da kısıtlama getirebilir. AdMob ilk bekleme 30 sn'nin altına inmesin.</p>
+      <div class="btns"><button class="btn p" id="s-req">Kaydet</button><button class="btn" id="x-req">Varsayılana dön</button><span class="saved" id="ok-req"></span></div>
+    </div></div>
+
   <div class="box"><h2>Güncelleme uyarısı</h2><p class="d">Bu sürümden eski oyunlarda menüde "Yeni sürüm hazır" penceresi ve mağaza butonu çıkar. Yeni sürüm mağazada yayınlandıktan sonra aç.</p>
     <div class="form">
       <div class="f2"><label>iOS en düşük sürüm<input id="u-ios" placeholder="ör. 1.1.2"></label><label>Android en düşük sürüm<input id="u-and" placeholder="ör. 1.1.2"></label></div>
@@ -732,7 +751,8 @@ function fillCfg(){const c=DATA.cfg||{},a=c.ads||{},g=GAMES[G],n=c.ann||{},e=c.e
   $('n-p').value=n.p||'all';$('n-once').value=n.once===false?'0':'1';$('n-from').value=tsIn(n.from);$('n-to').value=tsIn(n.to);prev();annStats();
   $('e-on').checked=!!e.on;$('e-mul').value=String(e.goldMul||2);$('e-from').value=tsIn(e.from);$('e-to').value=tsIn(e.to);
   $('u-ios').value=((u.min||{}).ios)||'';$('u-and').value=((u.min||{}).android)||'';$('u-force').checked=!!u.force;$('u-uios').value=((u.url||{}).ios)||g.ios;$('u-uand').value=((u.url||{}).android)||g.and;
-  ['ok-ads','ok-ann','ok-ev','ok-up','ok-clean'].forEach(i=>$(i).textContent='');}
+  {const q=c.adreq||{},D={u1:1,u2:3,u3:5,ab:30,am:600,ad:40,af:55};for(const k in D)$('q-'+k).value=q[k]!=null?q[k]:D[k];$('b-req').classList.toggle('hidden',G!=='yeniceri');}
+  ['ok-ads','ok-req','ok-ann','ok-ev','ok-up','ok-clean'].forEach(i=>$(i).textContent='');}
 function prev(){$('pv-t').textContent=$('n-tt').value||'Başlık';$('pv-x').textContent=$('n-xt').value||'Metin';$('pv-b').textContent=$('n-link').value?($('n-lt').value||'Aç'):'Tamam';}
 ['n-tt','n-xt','n-link','n-lt'].forEach(i=>$(i).addEventListener('input',prev));
 const ok=(id,t)=>{$(id).textContent=t||'Kaydedildi ✓';setTimeout(()=>$(id).textContent='',4000);};
@@ -931,6 +951,8 @@ function kaAc(){if(G==='yeniceri')kaYukle();}
 const W=async(path,val,okId)=>{try{await set(ref(db,'g/'+G+'/cfg/'+path),val);DATA.cfg=DATA.cfg||{};DATA.cfg[path]=val;ok(okId);}catch(e){alert('Kaydedilemedi: '+(e.message||e));}};
 $('s-ads').onclick=()=>{const g=GAMES[G],v={primary:$('a-pri').value,freeOnNoFill:$('a-free').checked};if(!g.noIt){v.interstitial=$('a-it').checked;v.itGap=Math.max(15,Math.min(600,+$('a-gap').value||g.gap));}
   if(g.every)v.itEvery=Math.max(1,Math.min(20,+$('a-every').value||g.every));if(g.banner)v.banner=$('a-ban').checked;W('ads',v,'ok-ads');};
+$('s-req').onclick=()=>{const R={u1:[1,60,1],u2:[1,120,3],u3:[1,300,5],ab:[10,300,30],am:[60,3600,600],ad:[5,200,40],af:[10,58,55]},v={};for(const k in R){const [lo,hi,d]=R[k];let x=+$('q-'+k).value;if(!isFinite(x)||x<=0)x=d;v[k]=Math.round(Math.max(lo,Math.min(hi,x)));$('q-'+k).value=v[k];}if(v.am<v.ab)v.am=v.ab,$('q-am').value=v.am;W('adreq',v,'ok-req');};
+$('x-req').onclick=()=>{const D={u1:1,u2:3,u3:5,ab:30,am:600,ad:40,af:55};for(const k in D)$('q-'+k).value=D[k];W('adreq',null,'ok-req');};
 $('s-ann').onclick=()=>{const t=$('n-tt').value.trim(),x=$('n-xt').value.trim();if(!t||!x){alert('Türkçe başlık ve metin gerekli.');return;}
   const link=$('n-link').value.trim();if(link&&!/^https:\/\//.test(link)){alert('Bağlantı https:// ile başlamalı.');return;}
   const v={on:$('n-on').checked||true,id:'a'+Date.now(),title:{tr:t,en:$('n-te').value.trim()||t},text:{tr:x,en:$('n-xe').value.trim()||x},p:$('n-p').value,once:$('n-once').value==='1',from:inTs($('n-from').value),to:inTs($('n-to').value)};
