@@ -15454,8 +15454,17 @@ function emoArt(g,i,s){const r=s*0.34,cy=s*0.1;g.save();g.lineCap='round';g.line
  else if(i===2){g.beginPath();g.arc(0,my+r*0.25,r*0.3,Math.PI*1.2,Math.PI*1.8);g.stroke();g.fillStyle='#59b8ff';g.beginPath();g.moveTo(ex,ey+r*0.12);g.quadraticCurveTo(ex+r*0.2,ey+r*0.42,ex,ey+r*0.52);g.quadraticCurveTo(ex-r*0.2,ey+r*0.42,ex,ey+r*0.12);g.fill();}
  else if(i===3){g.fillStyle='#fff';g.strokeStyle=ink;g.beginPath();g.rect(-r*0.3,my+r*0.02,r*0.6,r*0.18);g.fill();g.stroke();g.beginPath();g.moveTo(-r*0.1,my+r*0.02);g.lineTo(-r*0.1,my+r*0.2);g.moveTo(r*0.1,my+r*0.02);g.lineTo(r*0.1,my+r*0.2);g.lineWidth=s*0.02;g.stroke();}
  else{g.beginPath();g.arc(0,my-r*0.1,r*0.3,Math.PI*0.15,Math.PI*0.85);g.stroke();}
- // yeniçeri bıyığı (büyük, burnun altında, uçları hafif kıvrık)
- g.fillStyle='#3a2414';g.strokeStyle='#22140a';g.lineWidth=s*0.012;g.beginPath();g.moveTo(0,cy+r*0.3);g.bezierCurveTo(-r*0.28,cy+r*0.2,-r*0.62,cy+r*0.34,-r*0.92,cy+r*0.26);g.quadraticCurveTo(-r*1.06,cy+r*0.22,-r*1.0,cy+r*0.12);g.quadraticCurveTo(-r*1.12,cy+r*0.3,-r*0.9,cy+r*0.42);g.bezierCurveTo(-r*0.6,cy+r*0.58,-r*0.24,cy+r*0.56,0,cy+r*0.46);g.bezierCurveTo(r*0.24,cy+r*0.56,r*0.6,cy+r*0.58,r*0.9,cy+r*0.42);g.quadraticCurveTo(r*1.12,cy+r*0.3,r*1.0,cy+r*0.12);g.quadraticCurveTo(r*1.06,cy+r*0.22,r*0.92,cy+r*0.26);g.bezierCurveTo(r*0.62,cy+r*0.34,r*0.28,cy+r*0.2,0,cy+r*0.3);g.closePath();g.fill();g.stroke();
+ // yeniçeri pos bıyığı (gür; uçlar önce aşağı sarkar, sonra yukarı kıvrılır)
+ {g.fillStyle='#3a2414';g.strokeStyle='#22140a';g.lineWidth=s*0.012;g.lineJoin='round';
+ for(const d of[-1,1]){const X=v=>d*r*v,Y=v=>cy+r*v;g.beginPath();g.moveTo(X(0.02),Y(0.2));
+  g.bezierCurveTo(X(-0.3),Y(0.06),X(-0.68),Y(0.14),X(-0.8),Y(0.4));
+  g.bezierCurveTo(X(-0.86),Y(0.58),X(-0.94),Y(0.66),X(-1.03),Y(0.5));
+  g.quadraticCurveTo(X(-1.1),Y(0.36),X(-1.0),Y(0.28));
+  g.quadraticCurveTo(X(-1.02),Y(0.5),X(-0.92),Y(0.66));
+  g.bezierCurveTo(X(-0.84),Y(0.8),X(-0.7),Y(0.78),X(-0.62),Y(0.7));
+  for(let k=0;k<5;k++){const x0=-0.62+k*0.128,x1=x0+0.128,yb=0.7-k*0.045;g.quadraticCurveTo(X((x0+x1)/2),Y(yb+0.06),X(x1),Y(yb-0.04));}
+  g.lineTo(X(0.02),Y(0.48));g.closePath();g.fill();g.stroke();}
+ g.strokeStyle='rgba(120,78,44,.75)';g.lineWidth=s*0.009;g.lineCap='round';for(const sd of[-1,1])for(let k=0;k<5;k++){const t=k/4;g.beginPath();g.moveTo(sd*r*(0.1+t*0.52),cy+r*(0.22+t*0.07));g.quadraticCurveTo(sd*r*(0.2+t*0.54),cy+r*(0.4+t*0.1),sd*r*(0.16+t*0.52),cy+r*(0.54+t*0.12));g.stroke();}}
  // börk: arkaya düşen uzun beyaz keçe
  g.fillStyle='#fbf6ea';g.strokeStyle='#6b4a2a';g.lineWidth=s*0.03;
  g.beginPath();g.moveTo(-r*0.9,cy-r*0.5);g.lineTo(-r*0.58,cy-r*1.75);g.quadraticCurveTo(-r*0.1,cy-r*2.15,r*0.55,cy-r*1.95);g.quadraticCurveTo(r*1.45,cy-r*1.7,r*1.55,cy-r*0.95);g.quadraticCurveTo(r*1.2,cy-r*1.2,r*0.78,cy-r*1.25);g.lineTo(r*0.9,cy-r*0.5);g.closePath();g.fill();g.stroke();
@@ -15482,14 +15491,14 @@ function emoArt(g,i,s){const r=s*0.34,cy=s*0.1;g.save();g.lineCap='round';g.line
   const bar=document.getElementById('emoBar');if(bar){const w=EMH.length>=4?20000-(now-EMH[0]):2500;bar.classList.add('cd');clearTimeout(bar.__t);bar.__t=setTimeout(()=>bar.classList.remove('cd'),w);}
   emoShow('me',i);if(!D.bot)try{duelEv({k:'emo',e:i});}catch(_){}}
  const _oe55=duelOnEv;duelOnEv=function(v,from){if(v&&v.k==='emo'){try{const D=DUEL;if(D&&from&&D.R[from]){const o=D.R[from],now=performance.now();if(!o.emT||now-o.emT>2000){o.emT=now;emoShow(from,v.e|0);}}}catch(_){}return;}return _oe55.apply(this,arguments);};
- function emoDraw(x,y,o){const a=T-o.t;if(a<0||a>2.4)return;try{const z=Math.max(0.3,typeof zoom==='number'?zoom:1),hw=VW/2/z;x=clamp(x,camX-hw+96/z,camX+hw-90/z);}catch(_){}const k=a<0.18?a/0.18:1,pop=a<0.18?0.6+0.55*k:a<0.3?1.15-(a-0.18)*1.25:1,al=a>2?1-(a-2)/0.4:1,yy=y-a*10;
+ function emoDraw(x,y,o){const a=T-o.t;if(a<0||a>2.4)return;try{const z=Math.max(0.3,typeof zoom==='number'?zoom:1),hw=VW/2/z;x=clamp(x,camX-hw+96/z,camX+hw-90/z);y=Math.max(y,camY-VH/2/z+84/z);}catch(_){}const k=a<0.18?a/0.18:1,pop=a<0.18?0.6+0.55*k:a<0.3?1.15-(a-0.18)*1.25:1,al=a>2?1-(a-2)/0.4:1,yy=y-a*10;
   ctx.save();ctx.globalAlpha=al;ctx.translate(x,yy);ctx.scale(pop,pop);
   ctx.fillStyle='rgba(255,248,232,.96)';ctx.strokeStyle='#7a5a32';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,31,0,TAU);ctx.fill();ctx.stroke();
   ctx.beginPath();ctx.moveTo(-7,28);ctx.lineTo(0,39);ctx.lineTo(7,28);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='rgba(255,248,232,.96)';ctx.fillRect(-8,24,16,5);
   ctx.translate(0,5);emoArt(ctx,o.e,47);ctx.restore();}
  const _dd55=drawDuelOpp;drawDuelOpp=function(){const r=_dd55.apply(this,arguments);try{const D=DUEL;if(!D||!LV||!LV.duel)return r;
-   if(ES.me&&P.state!=='dead')emoDraw(P.x,P.y-(D.multi?196:178),ES.me);
-   for(const s in ES){if(s==='me')continue;const o=D.R[s];if(!o||o.left)continue;const S=duelPos(o);if(S)emoDraw(S.x,S.y-(D.multi?196:178),ES[s]);}
+   if(ES.me&&P.state!=='dead')emoDraw(P.x,P.y-(D.multi?226:208),ES.me);
+   for(const s in ES){if(s==='me')continue;const o=D.R[s];if(!o||o.left)continue;const S=duelPos(o);if(S)emoDraw(S.x,S.y-(D.multi?226:208),ES[s]);}
    if(D.bot&&ES.bot&&D.B)emoDraw(D.B.x,D.B.y-172,ES.bot);}catch(_){}return r;};
  // emoji çubuğu yalnız maç sürerken görünür
  setInterval(()=>{try{const D=DUEL,on=!!(D&&LV&&LV.duel&&gstate==='play'&&D.ph!=='end'&&D.ph!=='end0');document.body.classList.toggle('emoOn',on);if(!D)for(const k in ES)delete ES[k];}catch(_){}},250);
