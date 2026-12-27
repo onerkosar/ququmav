@@ -15378,7 +15378,7 @@ function sellDo(it,cat,sv){const L=SAVE.own[cat]||[],i=L.indexOf(it.id);if(i<0||
 {const _vs=voSay;voSay=function(pool,who,o){if((gstate==='menu'||gstate==='map')&&who!==VO.hero)return false;return _vs.apply(this,arguments);};}
 {const _so53=showOv;showOv=function(id){const lv=gstate==='menu'||gstate==='map';_so53(id);if((id==='menu'||id==='map')&&lv){try{for(const n in VO.ch){const c=VO.ch[n];if(c&&c.who!==VO.hero)voStopCh(n);}}catch(_){}try{const d=$('vtSub');if(d){d.textContent='';d.classList.remove('on');d.style.opacity='';}}catch(_){}}};}
 // giriş takvimi: oyun açılınca bugünkü ödül alınmadıysa takvim kendiliğinden açılır (her açılışta bir kez)
-{const tkAuto=()=>{try{if(window.__tkAO||gstate!=='menu'||TUT||(SAVE.max|0)<2||!tkReady())return;if(!ovOpen('menu')||OVS.some(o=>o!=='menu'&&ovOpen(o)))return;window.__tkAO=1;openTk('menu');}catch(_){}};[1200,2600,4500,7000].forEach(t=>setTimeout(tkAuto,t));}
+{const tkAuto=()=>{try{if(window.__tkAO||gstate!=='menu'||TUT||(SAVE.max|0)<2||!tkReady())return;if(!ovOpen('menu')||OVS.some(o=>o!=='menu'&&ovOpen(o)))return;window.__tkAO=1;openTk('menu');}catch(_){}};let n=0,ok=0;const iv=setInterval(()=>{n++;if(window.__tkAO||n>200){clearInterval(iv);return;}const it=document.getElementById('intro');if(it&&!it.classList.contains('hide')&&getComputedStyle(it).opacity!=='0'){ok=0;return;}if(++ok<3)return;tkAuto();},400);}
 // çarşı ve sandık kartları: yazılar resmin yanında düzgün durur, hiçbir şeyin üstüne taşmaz
 (function(){const st=document.createElement('style');st.textContent=
  '#shop #items:not(.esya){grid-template-columns:repeat(auto-fill,minmax(228px,1fr))!important;grid-auto-rows:max-content!important;align-content:start!important;gap:8px!important}'
