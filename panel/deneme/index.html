@@ -15749,6 +15749,14 @@ function ermWide(o){try{const c=o.querySelector('.erM');if(!c)return;let G=c.que
    if(R.t1<0)h='<div class="rkE"><img src="'+rkImg(0)+'" alt="" style="opacity:.35;filter:grayscale(1)"><div><b><span>Rütbesiz</span></b><small><span>Sıralama maçı '+R.n+'/'+RK_PLC+'</span></small></div></div>';
    else{const msg=R.t0<0?'<small class="up"><span>Rütben belli oldu!</span></small>':R.t1>R.t0?'<small class="up"><span>Rütbe atladın!</span></small>':R.t1<R.t0?'<small class="dn"><span>Rütbe düştü</span></small>':'';h='<div class="rkE"><img src="'+rkImg(R.t1)+'" alt=""><div><b><span>'+RKN[R.t1]+'</span></b>'+msg+'<div class="rkBar" style="width:150px"><i style="width:'+Math.round(rkProg()*100)+'%"></i></div></div></div>';}
    B.insertAdjacentHTML('beforebegin',h);try{duelFit(o);}catch(_){}}}}catch(_){}return r;};}
+// ---- Yoldaşla Sefer: kendinde açık olmayan bölümü arkadaşınla oynarsan oynarsın, altın alırsın ama ilerlemene sayılmaz
+let CO_NOPROG=false;
+{const _cs=coStart;coStart=function(go){try{const k=go.k|0,d=coQ2D(go.q|0);CO_NOPROG=!coOpen(k,d);}catch(_){CO_NOPROG=false;}return _cs.apply(this,arguments);};}
+{const _swn=showWin;showWin=function(){let snap=null;try{if(CO_NOPROG&&coLv()&&SAVE&&SAVE.done)snap={had:Object.prototype.hasOwnProperty.call(SAVE.done,LVN),v:SAVE.done[LVN],max:SAVE.max};}catch(_){}
+ const r=_swn.apply(this,arguments);
+ if(snap){try{if(snap.had)SAVE.done[LVN]=snap.v;else delete SAVE.done[LVN];SAVE.max=snap.max;writeSave();const st=$('stats');if(st&&!st.querySelector('.cnp')){const d=document.createElement('div');d.className='cnp';d.style.cssText='grid-column:1/-1;width:100%;text-align:center;font:600 13px system-ui,sans-serif;color:#ffd9a0;margin-top:4px';d.innerHTML='<span>Bu bölüm sende henüz açık değil; ilerlemene sayılmadı.</span>';st.appendChild(d);}}catch(_){}}
+ return r;};}
+{const D=window.__I18N_DICT||{},L=['en','de','es','fr','pt','it','ru'],v=['You have not unlocked this level yet; it does not count toward your progress.','Dieses Level hast du noch nicht freigeschaltet; es zählt nicht für deinen Fortschritt.','Aún no has desbloqueado este nivel; no cuenta para tu progreso.','Tu n’as pas encore débloqué ce niveau ; il ne compte pas dans ta progression.','Você ainda não desbloqueou este nível; ele não conta para o seu progresso.','Non hai ancora sbloccato questo livello; non conta per i tuoi progressi.','Этот уровень у тебя ещё не открыт; он не засчитывается в прогресс.'];L.forEach((l,i)=>{if(D[l])D[l]['Bu bölüm sende henüz açık değil; ilerlemene sayılmadı.']=v[i];});}
 // ---------- ERM50: tabela çukurun üstünde durmaz, karada salın yok; Sandık yazıları sığar; Er Meydanı otağ düğmeleri eşit ----------
 {const _bl3=buildLevel;buildLevel=function(){const r=_bl3.apply(this,arguments);try{const L=LV;if(L){const pits=L.pits||[];
   const inPit=x=>pits.find(p=>x>p.x-40&&x<p.x+p.w+40);
