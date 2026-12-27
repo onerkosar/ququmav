@@ -15481,10 +15481,11 @@ function emoArt(g,i,s){const r=s*0.34,cy=s*0.1;g.save();g.lineCap='round';g.line
   '#emoBar{position:fixed;right:calc(env(safe-area-inset-right,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + clamp(52px,15vh,62px));z-index:9;display:none;flex-direction:column;gap:clamp(3px,1vh,5px);pointer-events:auto}'
   +'body.duelm.emoOn #emoBar{display:flex}'
   +'#emoBar button{width:clamp(30px,8.8vh,38px);height:clamp(30px,8.8vh,38px);border-radius:50%;border:2px solid #d9ab62;background:radial-gradient(circle at 50% 38%,#3a2a1c,#1c120b);box-shadow:0 2px 0 #00000088;padding:0;margin:0;display:flex;align-items:center;justify-content:center;font-size:clamp(16px,4.9vh,21px);line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}'
+  +'#emoBar button.eo{display:none}#emoBar.open button.eo{display:flex}#emoTg{border-color:#f0c46a!important;background:radial-gradient(circle at 50% 38%,#8a3020,#3a120b)!important}#emoBar.open #emoTg{box-shadow:0 0 0 2px #f0c46a88,0 2px 0 #00000088}'
   +'#emoBar button:active{transform:scale(.9)}#emoBar.cd button{opacity:.45;filter:grayscale(.6)}';
   document.head.appendChild(st);
-  const d=document.createElement('div');d.id='emoBar';EMO.forEach((e,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',EML[i]);const cv=document.createElement('canvas');cv.width=84;cv.height=84;cv.style.cssText='width:100%;height:100%;pointer-events:none';const g=cv.getContext('2d');g.translate(42,46);emoArt(g,i,72);b.appendChild(cv);
-   const go=ev=>{ev.preventDefault();ev.stopPropagation();emoSend(i);};b.addEventListener('pointerdown',go);b.addEventListener('touchstart',ev=>ev.stopPropagation(),{passive:true});d.appendChild(b);});
+  const d=document.createElement('div');d.id='emoBar';{const t=document.createElement('button');t.type='button';t.id='emoTg';t.setAttribute('aria-label','Emoji');const cv=document.createElement('canvas');cv.width=84;cv.height=84;cv.style.cssText='width:100%;height:100%;pointer-events:none';const g=cv.getContext('2d');g.translate(42,46);emoArt(g,0,72);t.appendChild(cv);t.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();const o=d.classList.toggle('open');clearTimeout(d.__c);if(o)d.__c=setTimeout(()=>d.classList.remove('open'),5000);});t.addEventListener('touchstart',ev=>ev.stopPropagation(),{passive:true});d.appendChild(t);}EMO.forEach((e,i)=>{const b=document.createElement('button');b.type='button';b.className='eo';b.setAttribute('aria-label',EML[i]);const cv=document.createElement('canvas');cv.width=84;cv.height=84;cv.style.cssText='width:100%;height:100%;pointer-events:none';const g=cv.getContext('2d');g.translate(42,46);emoArt(g,i,72);b.appendChild(cv);
+   const go=ev=>{ev.preventDefault();ev.stopPropagation();emoSend(i);d.classList.remove('open');clearTimeout(d.__c);};b.addEventListener('pointerdown',go);b.addEventListener('touchstart',ev=>ev.stopPropagation(),{passive:true});d.appendChild(b);});
   d.addEventListener('pointerdown',ev=>ev.stopPropagation());document.body.appendChild(d);})();
  function emoShow(k,i){ES[k]={e:clamp(i|0,0,4),t:T};try{SF.click&&SF.click();}catch(_){}}
  function emoSend(i){const D=DUEL;if(!D||!LV||!LV.duel||D.ph==='end')return;const now=performance.now();EMH=EMH.filter(t=>now-t<20000);if(now-emT<2500||EMH.length>=4)return;emT=now;EMH.push(now);
@@ -15501,7 +15502,7 @@ function emoArt(g,i,s){const r=s*0.34,cy=s*0.1;g.save();g.lineCap='round';g.line
    for(const s in ES){if(s==='me')continue;const o=D.R[s];if(!o||o.left)continue;const S=duelPos(o);if(S)emoDraw(S.x,S.y-(D.multi?226:208),ES[s]);}
    if(D.bot&&ES.bot&&D.B)emoDraw(D.B.x,D.B.y-172,ES.bot);}catch(_){}return r;};
  // emoji çubuğu yalnız maç sürerken görünür
- setInterval(()=>{try{const D=DUEL,on=!!(D&&LV&&LV.duel&&gstate==='play'&&D.ph!=='end'&&D.ph!=='end0');document.body.classList.toggle('emoOn',on);if(!D)for(const k in ES)delete ES[k];}catch(_){}},250);
+ setInterval(()=>{try{const D=DUEL,on=!!(D&&LV&&LV.duel&&gstate==='play'&&D.ph!=='end'&&D.ph!=='end0');document.body.classList.toggle('emoOn',on);if(!on){const b=document.getElementById('emoBar');b&&b.classList.remove('open');}if(!D)for(const k in ES)delete ES[k];}catch(_){}},250);
  window.__EMO={send:emoSend,st:ES};}
 // ---------- ERM50: tabela çukurun üstünde durmaz, karada salın yok; Sandık yazıları sığar; Er Meydanı otağ düğmeleri eşit ----------
 {const _bl3=buildLevel;buildLevel=function(){const r=_bl3.apply(this,arguments);try{const L=LV;if(L){const pits=L.pits||[];
