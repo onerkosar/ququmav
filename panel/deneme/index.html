@@ -15434,29 +15434,62 @@ let RPLAY=false;
  const _u54=duelUI;duelUI=function(mode){if(mode!=='end'&&RT&&!RT.go)rtStop(true);const z=_u54.apply(this,arguments);if(mode==='end')try{rtEnd();}catch(_){}return z;};
  window.__RT=()=>RT;}
 // ---------- ERM55: Er Meydanı emojileri: sağda 5 düğme; basan oyuncunun başının üstünde herkes görür ----------
-{const EMO=['😂','😜','😢','😡','👍'],EML=['Gül','Dalga geç','Üzül','Kız','Helal'];const ES={};let emT=0;
+// kendi çizimimiz: yeniçeri börklü yüz ifadeleri (0 gülme, 1 dalga, 2 üzgün, 3 kızgın, 4 helal)
+function emoArt(g,i,s){const r=s*0.34,cy=s*0.1;g.save();g.lineCap='round';g.lineJoin='round';
+ // yüz
+ const ang=i===3,gr=g.createRadialGradient(-r*0.3,cy-r*0.35,r*0.2,0,cy,r*1.05);gr.addColorStop(0,ang?'#ffb08a':'#ffe38a');gr.addColorStop(1,ang?'#e8552e':'#f2b12c');
+ g.fillStyle=gr;g.strokeStyle='#8a5a14';g.lineWidth=s*0.03;g.beginPath();g.arc(0,cy+r*0.05,r*0.92,Math.PI*0.95,Math.PI*2.05,false);g.quadraticCurveTo(r*0.95,cy+r*0.95,0,cy+r*1.0);g.quadraticCurveTo(-r*0.95,cy+r*0.95,-r*0.92,cy-r*0.0);g.closePath();g.fill();g.stroke();
+ const ink='#3a2410';g.strokeStyle=ink;g.fillStyle=ink;g.lineWidth=s*0.04;
+ const ey=cy-r*0.02,ex=r*0.36;
+ if(i===0){g.beginPath();g.arc(-ex,ey+r*0.06,r*0.16,Math.PI*1.1,Math.PI*1.9);g.stroke();g.beginPath();g.arc(ex,ey+r*0.06,r*0.16,Math.PI*1.1,Math.PI*1.9);g.stroke();}
+ else if(i===1){g.beginPath();g.moveTo(-ex-r*0.15,ey);g.lineTo(-ex+r*0.15,ey);g.stroke();g.beginPath();g.arc(ex,ey,r*0.1,0,Math.PI*2);g.fill();}
+ else if(i===4){g.beginPath();g.arc(-ex,ey+r*0.04,r*0.14,Math.PI*1.1,Math.PI*1.9);g.stroke();g.beginPath();g.arc(ex,ey+r*0.04,r*0.14,Math.PI*1.1,Math.PI*1.9);g.stroke();}
+ else{g.beginPath();g.arc(-ex,ey,r*0.1,0,Math.PI*2);g.fill();g.beginPath();g.arc(ex,ey,r*0.1,0,Math.PI*2);g.fill();
+  g.beginPath();if(i===2){g.moveTo(-ex-r*0.18,ey-r*0.12);g.lineTo(-ex+r*0.12,ey-r*0.28);g.moveTo(ex+r*0.18,ey-r*0.12);g.lineTo(ex-r*0.12,ey-r*0.28);}else{g.moveTo(-ex-r*0.2,ey-r*0.3);g.lineTo(-ex+r*0.16,ey-r*0.14);g.moveTo(ex+r*0.2,ey-r*0.3);g.lineTo(ex-r*0.16,ey-r*0.14);}g.stroke();}
+ // ağız (bıyığın altında)
+ const my=cy+r*0.62;
+ if(i===0){g.fillStyle='#7a1a1e';g.beginPath();g.moveTo(-r*0.4,my-r*0.08);g.quadraticCurveTo(0,my+r*0.55,r*0.4,my-r*0.08);g.closePath();g.fill();g.fillStyle='#ff7a8a';g.beginPath();g.arc(0,my+r*0.2,r*0.14,0,Math.PI);g.fill();
+  g.fillStyle='#59b8ff';[-1,1].forEach(d=>{g.beginPath();g.moveTo(d*r*0.62,ey+r*0.1);g.quadraticCurveTo(d*r*0.86,ey+r*0.42,d*r*0.68,ey+r*0.52);g.quadraticCurveTo(d*r*0.5,ey+r*0.4,d*r*0.62,ey+r*0.1);g.fill();});}
+ else if(i===1){g.beginPath();g.arc(0,my-r*0.12,r*0.34,Math.PI*0.15,Math.PI*0.85);g.stroke();g.fillStyle='#ff6f86';g.strokeStyle='#9a2a3a';g.lineWidth=s*0.025;g.beginPath();g.moveTo(-r*0.05,my+r*0.12);g.quadraticCurveTo(-r*0.02,my+r*0.5,r*0.16,my+r*0.46);g.quadraticCurveTo(r*0.3,my+r*0.36,r*0.22,my+r*0.1);g.closePath();g.fill();g.stroke();}
+ else if(i===2){g.beginPath();g.arc(0,my+r*0.25,r*0.3,Math.PI*1.2,Math.PI*1.8);g.stroke();g.fillStyle='#59b8ff';g.beginPath();g.moveTo(ex,ey+r*0.12);g.quadraticCurveTo(ex+r*0.2,ey+r*0.42,ex,ey+r*0.52);g.quadraticCurveTo(ex-r*0.2,ey+r*0.42,ex,ey+r*0.12);g.fill();}
+ else if(i===3){g.fillStyle='#fff';g.strokeStyle=ink;g.beginPath();g.rect(-r*0.3,my+r*0.02,r*0.6,r*0.18);g.fill();g.stroke();g.beginPath();g.moveTo(-r*0.1,my+r*0.02);g.lineTo(-r*0.1,my+r*0.2);g.moveTo(r*0.1,my+r*0.02);g.lineTo(r*0.1,my+r*0.2);g.lineWidth=s*0.02;g.stroke();}
+ else{g.beginPath();g.arc(0,my-r*0.1,r*0.3,Math.PI*0.15,Math.PI*0.85);g.stroke();}
+ // yeniçeri bıyığı (büyük, uçları kıvrık)
+ g.fillStyle='#3a2414';g.strokeStyle='#22140a';g.lineWidth=s*0.012;g.beginPath();g.moveTo(0,cy+r*0.3);g.bezierCurveTo(-r*0.3,cy+r*0.12,-r*0.75,cy+r*0.3,-r*1.02,cy+r*0.05);g.quadraticCurveTo(-r*1.18,cy-r*0.08,-r*1.08,cy-r*0.2);g.quadraticCurveTo(-r*1.0,cy+r*0.02,-r*0.86,cy+r*0.3);g.bezierCurveTo(-r*0.6,cy+r*0.62,-r*0.25,cy+r*0.58,0,cy+r*0.44);g.bezierCurveTo(r*0.25,cy+r*0.58,r*0.6,cy+r*0.62,r*0.86,cy+r*0.3);g.quadraticCurveTo(r*1.0,cy+r*0.02,r*1.08,cy-r*0.2);g.quadraticCurveTo(r*1.18,cy-r*0.08,r*1.02,cy+r*0.05);g.bezierCurveTo(r*0.75,cy+r*0.3,r*0.3,cy+r*0.12,0,cy+r*0.3);g.closePath();g.fill();g.stroke();
+ // börk: arkaya düşen uzun beyaz keçe
+ g.fillStyle='#fbf6ea';g.strokeStyle='#6b4a2a';g.lineWidth=s*0.03;
+ g.beginPath();g.moveTo(-r*0.9,cy-r*0.5);g.lineTo(-r*0.58,cy-r*1.75);g.quadraticCurveTo(-r*0.1,cy-r*2.15,r*0.55,cy-r*1.95);g.quadraticCurveTo(r*1.45,cy-r*1.7,r*1.55,cy-r*0.95);g.quadraticCurveTo(r*1.2,cy-r*1.2,r*0.78,cy-r*1.25);g.lineTo(r*0.9,cy-r*0.5);g.closePath();g.fill();g.stroke();
+ g.strokeStyle='rgba(107,74,42,.35)';g.beginPath();g.moveTo(r*0.6,cy-r*1.85);g.quadraticCurveTo(r*1.1,cy-r*1.6,r*1.35,cy-r*1.05);g.stroke();
+ // altın alın şeridi ve kaşıklık
+ g.fillStyle='#e9b53d';g.strokeStyle='#7a5418';g.lineWidth=s*0.025;g.beginPath();g.rect(-r*0.98,cy-r*0.72,r*1.96,r*0.34);g.fill();g.stroke();
+ g.fillStyle='#c8102e';g.beginPath();g.arc(0,cy-r*0.55,r*0.12,0,Math.PI*2);g.fill();
+ g.fillStyle='#e9b53d';g.beginPath();g.moveTo(-r*0.1,cy-r*0.72);g.lineTo(-r*0.06,cy-r*1.5);g.quadraticCurveTo(0,cy-r*1.65,r*0.06,cy-r*1.5);g.lineTo(r*0.1,cy-r*0.72);g.closePath();g.fill();g.stroke();
+ // helal: başparmak
+ if(i===4){g.save();g.translate(r*0.98,cy+r*0.72);g.rotate(-0.12);g.fillStyle='#ffd36a';g.strokeStyle='#8a5a14';g.lineWidth=s*0.025;g.beginPath();g.moveTo(-r*0.3,-r*0.12);g.lineTo(-r*0.3,-r*0.5);g.quadraticCurveTo(-r*0.3,-r*0.78,-r*0.08,-r*0.78);g.quadraticCurveTo(r*0.08,-r*0.78,r*0.06,-r*0.5);g.lineTo(r*0.02,-r*0.14);g.closePath();g.fill();g.stroke();g.beginPath();g.roundRect?g.roundRect(-r*0.38,-r*0.16,r*0.66,r*0.56,r*0.14):g.rect(-r*0.38,-r*0.16,r*0.66,r*0.56);g.fill();g.stroke();g.lineWidth=s*0.018;g.beginPath();for(let k=1;k<4;k++){g.moveTo(r*0.28,-r*0.16+k*r*0.14);g.lineTo(r*0.02,-r*0.16+k*r*0.14);}g.stroke();g.restore();}
+ g.restore();}
+{const EMO=[0,1,2,3,4],EML=['Gül','Dalga geç','Üzül','Kız','Helal'];const ES={};let emT=0,EMH=[];
  (function(){const st=document.createElement('style');st.textContent=
   '#emoBar{position:fixed;right:calc(env(safe-area-inset-right,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + clamp(52px,15vh,62px));z-index:9;display:none;flex-direction:column;gap:clamp(3px,1vh,5px);pointer-events:auto}'
   +'body.duelm.emoOn #emoBar{display:flex}'
   +'#emoBar button{width:clamp(30px,8.8vh,38px);height:clamp(30px,8.8vh,38px);border-radius:50%;border:2px solid #d9ab62;background:radial-gradient(circle at 50% 38%,#3a2a1c,#1c120b);box-shadow:0 2px 0 #00000088;padding:0;margin:0;display:flex;align-items:center;justify-content:center;font-size:clamp(16px,4.9vh,21px);line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}'
-  +'#emoBar button:active{transform:scale(.9)}#emoBar.cd button{opacity:.5}';
+  +'#emoBar button:active{transform:scale(.9)}#emoBar.cd button{opacity:.45;filter:grayscale(.6)}';
   document.head.appendChild(st);
-  const d=document.createElement('div');d.id='emoBar';EMO.forEach((e,i)=>{const b=document.createElement('button');b.type='button';b.textContent=e;b.setAttribute('aria-label',EML[i]);
+  const d=document.createElement('div');d.id='emoBar';EMO.forEach((e,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',EML[i]);const cv=document.createElement('canvas');cv.width=84;cv.height=84;cv.style.cssText='width:100%;height:100%;pointer-events:none';const g=cv.getContext('2d');g.translate(42,46);emoArt(g,i,72);b.appendChild(cv);
    const go=ev=>{ev.preventDefault();ev.stopPropagation();emoSend(i);};b.addEventListener('pointerdown',go);b.addEventListener('touchstart',ev=>ev.stopPropagation(),{passive:true});d.appendChild(b);});
   d.addEventListener('pointerdown',ev=>ev.stopPropagation());document.body.appendChild(d);})();
- function emoShow(k,i){ES[k]={e:EMO[i]||EMO[0],t:T};try{SF.click&&SF.click();}catch(_){}}
- function emoSend(i){const D=DUEL;if(!D||!LV||!LV.duel||D.ph==='end')return;const now=performance.now();if(now-emT<1300)return;emT=now;
-  const bar=document.getElementById('emoBar');if(bar){bar.classList.add('cd');setTimeout(()=>bar.classList.remove('cd'),1300);}
+ function emoShow(k,i){ES[k]={e:clamp(i|0,0,4),t:T};try{SF.click&&SF.click();}catch(_){}}
+ function emoSend(i){const D=DUEL;if(!D||!LV||!LV.duel||D.ph==='end')return;const now=performance.now();EMH=EMH.filter(t=>now-t<20000);if(now-emT<2500||EMH.length>=4)return;emT=now;EMH.push(now);
+  const bar=document.getElementById('emoBar');if(bar){const w=EMH.length>=4?20000-(now-EMH[0]):2500;bar.classList.add('cd');clearTimeout(bar.__t);bar.__t=setTimeout(()=>bar.classList.remove('cd'),w);}
   emoShow('me',i);if(!D.bot)try{duelEv({k:'emo',e:i});}catch(_){}}
- const _oe55=duelOnEv;duelOnEv=function(v,from){if(v&&v.k==='emo'){try{const D=DUEL;if(D&&from&&D.R[from])emoShow(from,v.e|0);}catch(_){}return;}return _oe55.apply(this,arguments);};
- function emoDraw(x,y,o){const a=T-o.t;if(a<0||a>2.4)return;try{const z=Math.max(0.3,typeof zoom==='number'?zoom:1),hw=VW/2/z;x=clamp(x,camX-hw+34/z,camX+hw-86/z);}catch(_){}const k=a<0.18?a/0.18:1,pop=a<0.18?0.6+0.55*k:a<0.3?1.15-(a-0.18)*1.25:1,al=a>2?1-(a-2)/0.4:1,yy=y-a*10;
+ const _oe55=duelOnEv;duelOnEv=function(v,from){if(v&&v.k==='emo'){try{const D=DUEL;if(D&&from&&D.R[from]){const o=D.R[from],now=performance.now();if(!o.emT||now-o.emT>2000){o.emT=now;emoShow(from,v.e|0);}}}catch(_){}return;}return _oe55.apply(this,arguments);};
+ function emoDraw(x,y,o){const a=T-o.t;if(a<0||a>2.4)return;try{const z=Math.max(0.3,typeof zoom==='number'?zoom:1),hw=VW/2/z;x=clamp(x,camX-hw+96/z,camX+hw-90/z);}catch(_){}const k=a<0.18?a/0.18:1,pop=a<0.18?0.6+0.55*k:a<0.3?1.15-(a-0.18)*1.25:1,al=a>2?1-(a-2)/0.4:1,yy=y-a*10;
   ctx.save();ctx.globalAlpha=al;ctx.translate(x,yy);ctx.scale(pop,pop);
-  ctx.fillStyle='rgba(255,248,232,.96)';ctx.strokeStyle='#7a5a32';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,24,0,TAU);ctx.fill();ctx.stroke();
-  ctx.beginPath();ctx.moveTo(-6,21);ctx.lineTo(0,31);ctx.lineTo(6,21);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='rgba(255,248,232,.96)';ctx.fillRect(-7,17,14,5);
-  ctx.font='28px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.e,0,1);ctx.restore();}
+  ctx.fillStyle='rgba(255,248,232,.96)';ctx.strokeStyle='#7a5a32';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,31,0,TAU);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-7,28);ctx.lineTo(0,39);ctx.lineTo(7,28);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='rgba(255,248,232,.96)';ctx.fillRect(-8,24,16,5);
+  ctx.translate(0,5);emoArt(ctx,o.e,47);ctx.restore();}
  const _dd55=drawDuelOpp;drawDuelOpp=function(){const r=_dd55.apply(this,arguments);try{const D=DUEL;if(!D||!LV||!LV.duel)return r;
-   if(ES.me&&P.state!=='dead')emoDraw(P.x,P.y-(D.multi?190:172),ES.me);
-   for(const s in ES){if(s==='me')continue;const o=D.R[s];if(!o||o.left)continue;const S=duelPos(o);if(S)emoDraw(S.x,S.y-(D.multi?190:172),ES[s]);}
+   if(ES.me&&P.state!=='dead')emoDraw(P.x,P.y-(D.multi?196:178),ES.me);
+   for(const s in ES){if(s==='me')continue;const o=D.R[s];if(!o||o.left)continue;const S=duelPos(o);if(S)emoDraw(S.x,S.y-(D.multi?196:178),ES[s]);}
    if(D.bot&&ES.bot&&D.B)emoDraw(D.B.x,D.B.y-172,ES.bot);}catch(_){}return r;};
  // emoji çubuğu yalnız maç sürerken görünür
  setInterval(()=>{try{const D=DUEL,on=!!(D&&LV&&LV.duel&&gstate==='play'&&D.ph!=='end'&&D.ph!=='end0');document.body.classList.toggle('emoOn',on);if(!D)for(const k in ES)delete ES[k];}catch(_){}},250);
