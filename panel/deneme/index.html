@@ -15397,6 +15397,9 @@ let RPLAY=false;
 {const _ag53=addGold;addGold=function(v){if(RPLAY&&(gstate==='play'||gstate==='pasha'||gstate==='win'))return 0;return _ag53.apply(this,arguments);};}
 {const _dg53=dropGold;dropGold=function(){if(RPLAY)return;return _dg53.apply(this,arguments);};}
 {const _sw53=showWin;showWin=function(){const rp=RPLAY;const r=_sw53.apply(this,arguments);try{if(rp&&gstate==='win'){const st=$('stats');if(st&&!st.querySelector('.rpn')){const d=document.createElement('div');d.className='rpn';d.style.cssText='grid-column:1/-1;width:100%;text-align:center;font:600 13px system-ui,sans-serif;color:#ffd9a0;opacity:.9;margin-top:2px';d.textContent='Bu bölümü daha önce geçtin, tekrar oynayınca altın verilmez.';st.appendChild(d);}}}catch(_){}return r;};}
+// Er Meydanı: darbe sonrası dokunulmazlık 1,1 sn yerine 0,45 sn (oyuncu, rakipler ve Talim Ağası); seferdeki bölümler aynı
+{const _hp53=hurtPlayer;hurtPlayer=function(){const r=_hp53.apply(this,arguments);try{if(r&&LV&&LV.duel&&P.inv>0.45)P.inv=0.45;}catch(_){}return r;};}
+{const _dh53=dbotHurt;dbotHurt=function(){const r=_dh53.apply(this,arguments);try{const B=DUEL&&DUEL.B;if(B&&B.inv>0.45&&B.state==='hurt')B.inv=0.45;}catch(_){}return r;};}
 // ---------- ERM50: tabela çukurun üstünde durmaz, karada salın yok; Sandık yazıları sığar; Er Meydanı otağ düğmeleri eşit ----------
 {const _bl3=buildLevel;buildLevel=function(){const r=_bl3.apply(this,arguments);try{const L=LV;if(L){const pits=L.pits||[];
   const inPit=x=>pits.find(p=>x>p.x-40&&x<p.x+p.w+40);
