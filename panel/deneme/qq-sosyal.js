@@ -147,8 +147,8 @@
       }
       if (BANNED) return;
       var st = stats(); if (!st) return;
-      var row = { n: ME.n, kz: st.kz | 0, lv: st.lv | 0, wv: st.wv | 0, wn: String(st.wn || '').slice(0, 30), gd: st.gd | 0, du: st.du | 0, t: SV };
-      var sig = JSON.stringify([row.kz, row.lv, row.wv, row.gd, row.du, row.n]);
+      var row = { n: ME.n, kz: st.kz | 0, lv: st.lv | 0, wv: st.wv | 0, wn: String(st.wn || '').slice(0, 30), gd: st.gd | 0, du: st.du | 0, rk: st.rk | 0, t: SV };
+      var sig = JSON.stringify([row.kz, row.lv, row.wv, row.gd, row.du, row.n, row.rk]);
       if (force || sig !== lastLb) req('PUT', R + '/lb/' + ME.k, row).then(function (r) { if (r.ok) lastLb = sig; });
     } catch (e) {}
   }
@@ -421,6 +421,7 @@
 
   // --- enler
   function LBK() { return [['du', t('Er Meydanı', 'Arena')], ['kz', t('Kızıl Elma', 'Red Apple')], ['lv', t('En yüksek bölüm', 'Highest level')]]; }
+  function rkI(r) { r = (r | 0) - 1; return r >= 0 && window.YC_RK ? '<img src="' + YC_RK.img(r) + '" alt="" title="' + esc(YC_RK.name(r)) + '" style="width:22px;height:22px;vertical-align:-6px;margin-right:5px">' : ''; }
   var lbCache = {}, lbTab = 'du';
   function openLb() {
     var w = overlay(t('Enler', 'Leaderboards'), true);
@@ -448,7 +449,7 @@
     var rep = {}; try { rep = JSON.parse(ls('rep') || '{}'); } catch (e) {}
     w.b.innerHTML = head + '<table>' + c.L.map(function (e, i) {
       var me = ME && e[0] === ME.k;
-      return '<tr' + (me ? ' class="me"' : '') + '><td class="k">' + (i + 1) + '</td><td>' + esc(e[1].n) + (me || rep[e[0]] ? '' : ' <button type="button" class="rp" data-rp="' + esc(e[0]) + '">' + t('bildir', 'report') + '</button>') + '</td><td class="r">' + esc(lbVal(k, e[1])) + '</td></tr>';
+      return '<tr' + (me ? ' class="me"' : '') + '><td class="k">' + (i + 1) + '</td><td>' + rkI(e[1].rk) + esc(e[1].n) + (me || rep[e[0]] ? '' : ' <button type="button" class="rp" data-rp="' + esc(e[0]) + '">' + t('bildir', 'report') + '</button>') + '</td><td class="r">' + esc(lbVal(k, e[1])) + '</td></tr>';
     }).join('') + '</table>';
     bindGo(w);
     w.b.onclick = function (ev) {
@@ -585,7 +586,7 @@
   }
   function refreshAcct() {
     var b = document.getElementById('qsAcctBtn'); if (!b) return;
-    b.textContent = ME ? ME.n : t('Al / geri yükle', 'Get / restore');
+    if (ME) { var rk = (window.YC_RK && YC_RK.me()) | 0; b.innerHTML = (rk >= 0 && window.YC_RK ? '<img src="' + YC_RK.img(rk) + '" alt="" style="width:22px;height:22px;vertical-align:-6px;margin-right:5px">' : '') + esc(ME.n); } else b.textContent = t('Al / geri yükle', 'Get / restore');
   }
   function mkAcctRow() {
     var set = document.querySelector('#settings .set'); if (!set || document.getElementById('qsAcctRow')) return;

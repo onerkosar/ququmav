@@ -13947,7 +13947,7 @@ async function duelRandom(){duelStop();const tk=DUELTK;DQ={mode:'rnd',tk,t0:Date
 const DSL=['a','a1','a2','a3','a4','b','b1','b2','b3','b4'];
 function duelBegin(code,side,R,rnd){if(DQ){try{DQ.stream&&DQ.stream.close();}catch(_){}try{DQ.qs&&DQ.qs.close();}catch(_){}clearTimeout(DQ.timer);clearInterval(DQ.poll);DQ=null;}
  const ro=R&&R.go&&R.go.ro||null,slots=ro?Object.keys(ro).filter(s=>DSL.indexOf(s)>=0&&ro[s]&&ro[s].u):['a','b'],multi=slots.length>2,Rm={};
- for(const s of slots){if(s===side)continue;const o=ro?ro[s]:(s==='a'?R.a:R.b);if(!o)continue;Rm[s]={sl:s,n:String(o.n||'?').slice(0,14),c:duelLookCfg(o.c),tm:s[0],s:null,prev:null,lastT:performance.now(),seen:{},buf:null,dead:false,left:false,fl:0};}
+ for(const s of slots){if(s===side)continue;const o=ro?ro[s]:(s==='a'?R.a:R.b);if(!o)continue;Rm[s]={sl:s,n:String(o.n||'?').slice(0,14),c:duelLookCfg(o.c),tm:s[0],s:null,prev:null,lastT:performance.now(),seen:{},buf:null,dead:false,left:false,fl:0,rk:(o.c&&o.c.rk!=null)?o.c.rk|0:-1,rr:(o.c&&+o.c.rr)||0};}
  const cfg=ro?R.go:R,os=Object.keys(Rm),en=os.filter(s=>s[0]!==side[0]);
  DUEL={code,side,team:side[0],multi,R:Rm,opp:Rm[en[0]]||Rm[os[0]],tk:duelK(cfg),rnd:!!rnd&&!R.bot,bot:!!R.bot,go:true,
   sc:[0,0],rd:1,ph:'cd',t:3.2,rt:DUEL_RT,evN:0,sendT:0,busy:false,hitSw:null,hitK:{},hitKey:null,hitU:0,res:null,ar:{},map:clamp((cfg.m|0),0,DUEL_MAPS.length-1),pk:{},pkT:9,pkN:0,sh:0,rg:0};
@@ -15248,7 +15248,7 @@ setInterval(()=>{try{plCoList(false);}catch(_){}},5000);
   if(mode==='menu'){const c=o.querySelector('.coC');if(c&&!c.querySelector('[data-c="pl:list"]')){const d=document.createElement('div');d.innerHTML='<div class="erL"><span>'+coT('Kodsuz otağlar')+'</span></div><div class="coBtn2"><button type="button" class="erB" data-c="pl:list">'+coT('Açık otağlar')+'</button><button type="button" class="erB" data-c="pl:host">'+coT('Otağ kur')+'</button></div>';
     const g=c.querySelector('.erG');if(g)g.after(...d.childNodes);else c.appendChild(d);}}
   if(mode==='room'&&CO){const R=CO.room||{},pl=coPlayers(),hu=R.a&&R.a.u,looks={};
-   const P=o.querySelector('.coP');if(P){let h='';for(let i=0;i<CO_MAX;i++){const p=pl[i];if(p){looks['c'+i]=p.c||null;h+='<div class="'+(p.u===CO.me?'me':'')+'">'+(p.u===hu?'<em>'+ic('crown')+'</em>':'')+'<canvas width="112" height="124" data-pl="c'+i+'" data-f="'+(i%2?-1:1)+'"></canvas><span translate="no">'+coE(p.n)+'</span></div>';}else h+='<div class="em"><canvas width="112" height="124"></canvas><span>'+coT('Boş')+'</span></div>';}
+   const P=o.querySelector('.coP');if(P){let h='';for(let i=0;i<CO_MAX;i++){const p=pl[i];if(p){looks['c'+i]=p.c||null;h+='<div class="'+(p.u===CO.me?'me':'')+'">'+(p.u===hu?'<em>'+ic('crown')+'</em>':'')+rkB(p.c)+'<canvas width="112" height="124" data-pl="c'+i+'" data-f="'+(i%2?-1:1)+'"></canvas><span translate="no">'+coE(p.n)+'</span></div>';}else h+='<div class="em"><canvas width="112" height="124"></canvas><span>'+coT('Boş')+'</span></div>';}
     P.className='plAv';P.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';P.innerHTML=h;}
    if(CO.pub){const K=o.querySelector('.coK');if(K)K.innerHTML='<b class="plN">'+coE(plName(CO.pi))+'</b>';
     const sub=document.createElement('p');sub.className='plWarn';sub.textContent=coT('Kabul edildikten sonra maç bitmeden ayrılan 30 dakika giremez.');const P2=o.querySelector('.plAv');if(P2)P2.after(sub);
@@ -15282,7 +15282,7 @@ setInterval(()=>{try{plEmList(false);}catch(_){}},5000);
   if(mode==='menu'&&!o.querySelector('[data-pe]')){const g=o.querySelector('.erL');if(g){const l=document.createElement('div');l.className='erL';l.innerHTML='<span>'+coT('Kodsuz otağlar')+' · '+coT('istek gönder, kabul edilince gir')+'</span>';const d=document.createElement('div');d.className='erG';d.innerHTML='<button type="button" class="erB" data-pe="list">'+coT('Açık otağlar')+'</button><button type="button" class="erB" data-pe="host">'+coT('Otağ kur')+'</button>';g.before(l);g.before(d);try{duelFit(o);}catch(_){}}}
   if(mode==='lobby'&&DQ){const R=DQ.room||{},me=duelId(),T=dlbTeams(R),hu=R.a&&R.a.u,looks={};
    let av=o.querySelector('.plAv');if(!av){av=document.createElement('div');av.className='plAv';const G=o.querySelector('.lbG');if(G)G.before(av);}
-   let h='';for(const [L,tm] of [[T.A,'a'],[T.B,'b']])for(const x of L){looks['e'+x.u]=x.c||null;h+='<div class="'+tm+(x.u===me?' me':'')+'">'+(x.u===hu?'<em>'+ic('crown')+'</em>':'')+'<canvas width="112" height="124" data-pl="e'+coE(x.u)+'" data-f="'+(tm==='a'?1:-1)+'"></canvas><span translate="no">'+coE(x.n)+'</span></div>';}
+   let h='';for(const [L,tm] of [[T.A,'a'],[T.B,'b']])for(const x of L){looks['e'+x.u]=x.c||null;h+='<div class="'+tm+(x.u===me?' me':'')+'">'+(x.u===hu?'<em>'+ic('crown')+'</em>':'')+rkB(x.c)+'<canvas width="112" height="124" data-pl="e'+coE(x.u)+'" data-f="'+(tm==='a'?1:-1)+'"></canvas><span translate="no">'+coE(x.n)+'</span></div>';}
    if(av.__h!==h){av.__h=h;av.innerHTML=h;}
    if(DQ.pub){const hd=o.querySelector('.lbM h3 span');if(hd&&!hd.__pl){hd.__pl=1;hd.innerHTML=coE(plName(DQ.pi||R.pi));}const sub=o.querySelector('.lbM .erS');if(sub)sub.textContent=DQ.host?coT('Otağın açık otağlar listesinde. İstek gönderenleri kabul et, sonra başlat.'):coT('Otağa kabul edildin. Otağ sahibi başlatınca maç başlar.');
     let qd=o.querySelector('.plQ');const Q=R.q||{},ks=DQ.host?Object.keys(Q).filter(u=>Q[u]&&Q[u].n&&!(R.p&&R.p[u])):[];let qh='';
@@ -15604,7 +15604,7 @@ function tkSwordDraw(hx,hy,ang,W,fl){ctx.save();ctx.translate(hx,hy);ctx.rotate(
  ctx.save();ctx.scale(1.35,1);tkBladePath(s,L);const g=fl?'#fff':gradFill(-6,0,6,0,shade(bl,-0.25),bl);fsG(g,1.6);
  if(!fl){ctx.save();tkBladePath(s,L);ctx.clip();ctx.strokeStyle=W.tE;ctx.lineWidth=2.8;tkBladePath(s,L);ctx.stroke();tkPattern(W,L);
    ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=0.7;ctx.beginPath();ctx.moveTo(0.6,6);ctx.lineTo(s==='yat'?1.2:s==='kil'||s==='pal'?-1.2:0.3,L*0.8);ctx.stroke();ctx.restore();
-  if(W.glow)wGlow(W,()=>tkBladePath(s,L),0,L,0,L,window.__tkThumb?0.35:1);}
+  if(W.glow)wGlow(W,()=>tkBladePath(s,L),-1e4,-1e4,0,L,window.__tkThumb?0.35:1);}
  ctx.restore();
  ctx.restore();return[hx+Math.sin(ang)*L,hy+Math.cos(ang)*L];}
 {const _dj=drawJanWeapon;drawJanWeapon=function(hx,hy,ang,W,fl){if(W&&W.tks)return tkSwordDraw(hx,hy,ang,W,fl);return _dj.apply(this,arguments);};}
@@ -15661,6 +15661,92 @@ tkReward=function(i){const C=tkCfg(),r={g:C.g[i],s:C.s[i],o:null};if(i===6){cons
    m.innerHTML='<span>'+ic(ico)+' <span>'+(k==='weapons'?'Yeni kılıç':'Yeni yay')+'</span>: <b>'+o.name+'</b> — <span>Sandık\'ta seni bekliyor</span></span>';
    if(SAVE.eq[k]!==o.id){b.disabled=false;b.innerHTML=ic(ico)+' <span>Hemen kuşan</span>';b.dataset.a='kusan';}else{b.disabled=false;b.innerHTML=ic('sandik')+' Sandık';b.dataset.a='sdk';}}}catch(_){}};}
 $('tkAl').addEventListener('click',()=>{const b=$('tkAl');if(b.dataset.a!=='kusan'||!tkLast||!tkLast.o)return;const k=tkCat(tkLast.o);SAVE.eq[k]=tkLast.o.id;try{applyEquip();}catch(_){}writeSave();SF.coin();renderTk();});
+// ---------- ERM57: Er Meydanı rütbe sistemi — gizli puan (Elo) + 18 yeniçeri rütbesi, 10 sıralama maçı, rütbe eşiğinde tampon
+const RKN=['Acemi Oğlan','Nefer','Kıdemli Nefer','Yeniçeri','Usta Yeniçeri','Eski Yeniçeri','Odabaşı','Vekilharç','Bayraktar','Başçavuş','Çorbacı','Bölükbaşı','Kethüda','Kul Kethüdası','Zağarcıbaşı','Turnacıbaşı','Yeniçeri Ağası','Serdar-ı Ekrem'];
+const RKTH=[0,760,820,880,940,1000,1060,1120,1180,1240,1300,1370,1440,1510,1590,1680,1780,1900],RK_PLC=10,RK_UP=10,RK_DN=20;
+{const D=window.__I18N_DICT||{},L=['en','de','es','fr','pt','it','ru'],add=(k,a)=>L.forEach((l,i)=>{if(D[l]&&a[i]!=null)D[l][k]=a[i];});
+ const T=[['Recruit','Rekrut','Recluta','Recrue','Recruta','Recluta','Новобранец'],['Private','Soldat','Soldado','Soldat','Soldado','Soldato','Рядовой'],['Lance Corporal','Gefreiter','Cabo','Caporal','Cabo','Caporale','Ефрейтор'],
+  ['Janissary','Janitschar','Jenízaro','Janissaire','Janízaro','Giannizzero','Янычар'],['Master Janissary','Meister-Janitschar','Jenízaro Maestro','Janissaire Maître','Janízaro Mestre','Giannizzero Maestro','Янычар-мастер'],['Veteran Janissary','Veteranen-Janitschar','Jenízaro Veterano','Janissaire Vétéran','Janízaro Veterano','Giannizzero Veterano','Янычар-ветеран'],
+  ['Sergeant','Unteroffizier','Sargento','Sergent','Sargento','Sergente','Сержант'],['Quartermaster','Quartiermeister','Intendente','Intendant','Intendente','Quartiermastro','Интендант'],['Standard-Bearer','Fahnenträger','Abanderado','Porte-étendard','Porta-estandarte','Portabandiera','Знаменосец'],
+  ['Master Sergeant','Oberfeldwebel','Sargento Mayor','Sergent-chef','Sargento-mor','Sergente Maggiore','Старшина'],['Captain','Hauptmann','Capitán','Capitaine','Capitão','Capitano','Капитан'],['Company Commander','Kompaniechef','Jefe de Compañía','Chef de Compagnie','Chefe de Companhia','Capo Compagnia','Командир роты'],
+  ['Major','Major','Mayor','Commandant','Major','Maggiore','Майор'],['Lieutenant Colonel','Oberstleutnant','Teniente Coronel','Lieutenant-colonel','Tenente-coronel','Tenente Colonnello','Подполковник'],['Colonel','Oberst','Coronel','Colonel','Coronel','Colonnello','Полковник'],
+  ['Brigadier','Brigadier','Brigadier','Brigadier','Brigadeiro','Generale di Brigata','Бригадир'],['Janissary Agha','Janitscharen-Aga','Agá de los Jenízaros','Agha des Janissaires','Agá dos Janízaros','Agà dei Giannizzeri','Ага янычар'],['Grand Commander','Oberbefehlshaber','Gran Comandante','Grand Commandant','Grande Comandante','Gran Comandante','Главнокомандующий']];
+ RKN.forEach((n,i)=>add(n,T[i]));
+ add('Rütbe',['Rank','Rang','Rango','Rang','Patente','Grado','Звание']);
+ add('Rütbesiz',['Unranked','Ohne Rang','Sin rango','Non classé','Sem patente','Senza grado','Без звания']);
+ add('Sıralama maçı {n}/{n}',['Placement match {n}/{n}','Platzierungsspiel {n}/{n}','Partida de clasificación {n}/{n}','Match de classement {n}/{n}','Partida de classificação {n}/{n}','Partita di piazzamento {n}/{n}','Отборочный бой {n}/{n}']);
+ add('Rütbe atladın!',['Rank up!','Aufgestiegen!','¡Subiste de rango!','Promotion !','Subiu de patente!','Promosso!','Повышение!']);
+ add('Rütbe düştü',['Rank down','Abgestiegen','Bajaste de rango','Rétrogradé','Caiu de patente','Retrocesso','Понижение']);
+ add('Rütben belli oldu!',['Your rank is set!','Dein Rang steht fest!','¡Ya tienes rango!','Ton rang est fixé !','Sua patente foi definida!','Il tuo grado è stabilito!','Звание присвоено!']);
+ add('Sıradaki rütbe',['Next rank','Nächster Rang','Siguiente rango','Rang suivant','Próxima patente','Grado successivo','Следующее звание']);
+ add('Rastgele düelloda kazandıkça rütben yükselir, kaybettikçe düşer. 10 sıralama maçından sonra rütben belli olur.',['Win random duels to rise in rank, lose them to drop. Your rank is set after 10 placement matches.','Gewinne Zufallsduelle, um aufzusteigen; Niederlagen lassen dich fallen. Nach 10 Platzierungsspielen steht dein Rang fest.','Gana duelos aleatorios para subir de rango; si pierdes, bajas. Tu rango se fija tras 10 partidas de clasificación.','Gagne des duels aléatoires pour monter en rang, perds-en pour descendre. Ton rang est fixé après 10 matchs de classement.','Vença duelos aleatórios para subir de patente; perdendo, você cai. Sua patente é definida após 10 partidas de classificação.','Vinci duelli casuali per salire di grado, perdi per scendere. Il tuo grado si stabilisce dopo 10 partite di piazzamento.','Побеждай в случайных дуэлях, чтобы расти в звании, проигрыши понижают. Звание присваивается после 10 отборочных боёв.']);
+ add('En yüksek',['Best','Bestes','Mejor','Meilleur','Melhor','Migliore','Лучшее']);}
+function rkS(){if(!SAVE.rk||typeof SAVE.rk!=='object')SAVE.rk={r:1000,n:0,w:0,l:0,t:-1,b:-1};const k=SAVE.rk;if(typeof k.r!=='number'||!isFinite(k.r))k.r=1000;return k;}
+function rkOf(r){let t=0;for(let i=0;i<RKTH.length;i++)if(r>=RKTH[i])t=i;return t;}
+function rkTier(){const k=rkS();return(k.n|0)<RK_PLC?-1:(k.t|0)>=0?k.t|0:rkOf(k.r);}
+function rkApply(sc,oppR,margin,leave){const k=rkS(),r0=k.r,t0=rkTier(),o=typeof oppR==='number'&&oppR>0?oppR:r0,E=1/(1+Math.pow(10,(o-r0)/400)),n=k.n|0;
+ const K=n<RK_PLC?40:n<30?30:24,f=sc&&margin>=2?1.12:1;let d=K*f*(sc-E);if(sc)d=Math.max(5,d);else d=Math.min(-4,d)-(leave?5:0);d=Math.round(d);
+ k.r=Math.max(0,Math.min(3000,r0+d));k.n=n+1;if(sc)k.w=(k.w|0)+1;else k.l=(k.l|0)+1;
+ let t=t0;if(k.n>=RK_PLC){if(t<0)t=rkOf(k.r);else{while(t<RKTH.length-1&&k.r>=RKTH[t+1]+RK_UP)t++;while(t>0&&k.r<RKTH[t]-RK_DN)t--;}k.t=t;k.b=Math.max(k.b|0,t);}
+ try{writeSave();window.QQS&&QQS.dirty&&QQS.dirty();}catch(_){}
+ return{r0,r1:k.r,d,t0,t1:k.n>=RK_PLC?t:-1,n:k.n,plc:k.n<=RK_PLC};}
+function rkProg(){const k=rkS(),t=rkTier();if(t<0)return(k.n|0)/RK_PLC;if(t>=RKTH.length-1)return 1;const a=RKTH[t],b=RKTH[t+1]+RK_UP;return Math.max(0.04,Math.min(1,(k.r-a)/(b-a)));}
+// ---- rozetler (kendi çizimimiz)
+function rkArt(g,t,S){const u=S/96;g.save();g.translate(S/2,S/2);g.scale(u,u);g.lineJoin='round';g.lineCap='round';const O='#2a1810';
+ const grp=t<6?0:t<10?1:t<14?2:t<16?3:t<17?4:5;
+ const P=[['#7a3e16','#c97a3e','#f0b07a'],['#6a737e','#c9d2dc','#f4f8ff'],['#8a5a0a','#e9b33a','#fff1b0'],['#0d5a32','#1fae5b','#9ff2c4'],['#6a0a1e','#d1123f','#ff9ab0'],['#8a5a0a','#ffd24a','#fffbe0']][grp];
+ const star=(x,y,r,c)=>{g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*0.45:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q);}g.closePath();g.fillStyle=c;g.fill();g.strokeStyle=O;g.lineWidth=1.6;g.stroke();};
+ const shield=(w,h)=>{g.beginPath();g.moveTo(-w,-h*0.62);g.quadraticCurveTo(0,-h*0.86,w,-h*0.62);g.lineTo(w,h*0.05);g.quadraticCurveTo(w*0.86,h*0.62,0,h);g.quadraticCurveTo(-w*0.86,h*0.62,-w,h*0.05);g.closePath();};
+ const fillG=(c0,c1,y0,y1)=>{const gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,c1);gr.addColorStop(1,c0);return gr;};
+ // arka süsler
+ if(grp===5){g.save();for(let i=0;i<16;i++){g.rotate(Math.PI/8);g.beginPath();g.moveTo(-5,-30);g.lineTo(0,-47);g.lineTo(5,-30);g.closePath();g.fillStyle=i%2?'#ffd24a':'#ffb02e';g.fill();g.strokeStyle=O;g.lineWidth=1.6;g.stroke();}g.restore();}
+ if(grp===4){g.save();for(let i=0;i<8;i++){g.rotate(Math.PI/4);g.beginPath();g.moveTo(-9,-28);g.lineTo(0,-44);g.lineTo(9,-28);g.closePath();g.fillStyle='#ffd24a';g.fill();g.strokeStyle=O;g.lineWidth=1.8;g.stroke();}g.restore();}
+ if(grp>=3){for(const sx of[-1,1]){g.save();g.scale(sx,1);for(let i=0;i<6;i++){const a=Math.PI*0.62+i*0.27,x=Math.cos(a)*36,y=Math.sin(a)*36;g.save();g.translate(x,y);g.rotate(a+Math.PI*0.45);g.beginPath();g.ellipse(0,0,4.4,9,0,0,TAU);g.fillStyle=grp===3?'#3fbf6a':'#ffd24a';g.fill();g.strokeStyle=O;g.lineWidth=1.5;g.stroke();g.restore();}g.restore();}}
+ if((grp===2&&t>=12)){for(const sx of[-1,1]){g.save();g.scale(sx,1);for(let i=0;i<3;i++){g.beginPath();g.moveTo(26,-10+i*10);g.quadraticCurveTo(42,-18+i*9,46,-6+i*10);g.quadraticCurveTo(38,-4+i*10,26,2+i*9);g.closePath();g.fillStyle=i%2?'#fff1b0':'#e9b33a';g.fill();g.strokeStyle=O;g.lineWidth=1.6;g.stroke();}g.restore();}}
+ // gövde
+ if(grp===5||grp===4){g.beginPath();g.arc(0,0,29,0,TAU);g.fillStyle=fillG(P[0],P[1],-29,29);g.fill();g.strokeStyle=O;g.lineWidth=3;g.stroke();g.beginPath();g.arc(0,0,24,0,TAU);g.strokeStyle=P[2];g.lineWidth=1.6;g.stroke();}
+ else{shield(28,34);g.fillStyle=fillG(P[0],P[1],-34,34);g.fill();g.strokeStyle=O;g.lineWidth=3.2;g.stroke();g.save();g.scale(0.82,0.82);shield(28,34);g.strokeStyle=P[2];g.lineWidth=2;g.stroke();g.restore();}
+ // orta simge
+ const borkC='#fbf7ec';
+ const bork=(sc)=>{g.save();g.scale(sc,sc);g.beginPath();g.moveTo(-10,6);g.lineTo(-8,-12);g.quadraticCurveTo(0,-20,8,-12);g.lineTo(10,6);g.closePath();g.fillStyle=borkC;g.fill();g.strokeStyle=O;g.lineWidth=2;g.stroke();g.beginPath();g.moveTo(6,-12);g.bezierCurveTo(18,-14,24,-2,22,10);g.quadraticCurveTo(16,6,10,-2);g.closePath();g.fillStyle='#ece3cc';g.fill();g.stroke();g.fillStyle='#e9b33a';g.fillRect(-11,4,22,5);g.strokeRect(-11,4,22,5);g.beginPath();g.arc(0,6.5,2,0,TAU);g.fillStyle='#c1272d';g.fill();g.restore();};
+ const swords=(sc,c)=>{g.save();g.scale(sc,sc);for(const sx of[-1,1]){g.save();g.scale(sx,1);g.rotate(-0.72);g.beginPath();g.moveTo(-2.4,-22);g.quadraticCurveTo(-5,-4,0.6,14);g.quadraticCurveTo(3,-2,2.4,-22);g.closePath();g.fillStyle=c;g.fill();g.strokeStyle=O;g.lineWidth=1.8;g.stroke();g.fillStyle='#e9b33a';g.fillRect(-6,13,12,3);g.strokeRect(-6,13,12,3);g.fillStyle='#5a3218';g.fillRect(-1.8,16,3.6,7);g.strokeRect(-1.8,16,3.6,7);g.restore();}g.restore();};
+ const moon=(sc)=>{g.save();g.scale(sc,sc);g.beginPath();g.arc(-2,0,13,0,TAU);g.fillStyle='#fdf6e3';g.fill();g.strokeStyle=O;g.lineWidth=2;g.stroke();g.beginPath();g.arc(2.8,-1.2,10.6,0,TAU);g.fillStyle=P[1];g.fill();star(6,0,5.2,'#fdf6e3');g.restore();};
+ const tug=(sc)=>{g.save();g.scale(sc,sc);g.strokeStyle=O;g.lineWidth=2;g.beginPath();g.moveTo(0,16);g.lineTo(0,-14);g.stroke();g.beginPath();g.arc(0,-16,3.2,0,TAU);g.fillStyle='#ffd24a';g.fill();g.stroke();for(let i=0;i<7;i++){g.beginPath();g.moveTo(0,-10);g.quadraticCurveTo(-8+i*2.6,2,-9+i*3,14);g.strokeStyle=i%2?'#8a1a1a':'#c1272d';g.lineWidth=2.4;g.stroke();}g.restore();};
+ const tugra=()=>{g.strokeStyle=O;g.lineWidth=2.4;g.fillStyle='rgba(0,0,0,0)';g.beginPath();g.ellipse(-5,4,9,6,-0.3,0,TAU);g.stroke();g.beginPath();g.ellipse(-3,4,5,3.4,-0.3,0,TAU);g.stroke();for(const x of[2,6,10]){g.beginPath();g.moveTo(x,10);g.lineTo(x,-16);g.stroke();}g.beginPath();g.moveTo(-14,10);g.quadraticCurveTo(4,16,16,6);g.stroke();g.strokeStyle='#8a1a1a';g.lineWidth=1.2;g.beginPath();g.ellipse(-5,4,9,6,-0.3,0,TAU);g.stroke();};
+ if(grp===0)bork(t>=3?1.05:0.95);else if(grp===1)swords(1,'#f4f8ff');else if(grp===2)moon(1.05);else if(grp===3)tug(1.05);else if(grp===4){swords(0.95,'#fff1b0');bork(0.62);}else tugra();
+ // derece işaretleri
+ if(grp===0){const n=(t%3)+1;for(let i=0;i<n;i++){g.beginPath();g.moveTo(-12,18+i*6-6*(n-1)/2+8);g.lineTo(0,12+i*6-6*(n-1)/2+8);g.lineTo(12,18+i*6-6*(n-1)/2+8);g.strokeStyle=O;g.lineWidth=5;g.stroke();g.strokeStyle=t>=3?'#f4f8ff':'#f0b07a';g.lineWidth=2.6;g.stroke();}}
+ if(grp===1||grp===2){const n=t-(grp===1?6:10)+1;for(let i=0;i<n;i++){const x=(i-(n-1)/2)*11;star(x,-40+Math.abs(x)*0.18,6,grp===1?'#f4f8ff':'#fff1b0');}}
+ if(grp===3&&t===15||grp===4||grp===5){g.save();g.translate(0,grp>=4?-33:-42);g.beginPath();g.moveTo(-13,6);g.lineTo(-14,-6);g.lineTo(-7,0);g.lineTo(0,-10);g.lineTo(7,0);g.lineTo(14,-6);g.lineTo(13,6);g.closePath();g.fillStyle='#ffd24a';g.fill();g.strokeStyle=O;g.lineWidth=2;g.stroke();for(const x of[-7,0,7]){g.beginPath();g.arc(x,2.5,1.8,0,TAU);g.fillStyle='#c1272d';g.fill();}g.restore();}
+ if(grp===5){for(const [x,y] of[[-22,14],[22,14],[0,25]]){g.beginPath();g.arc(x,y,3.6,0,TAU);g.fillStyle='#d1123f';g.fill();g.strokeStyle=O;g.lineWidth=1.4;g.stroke();g.beginPath();g.arc(x-1,y-1,1,0,TAU);g.fillStyle='#fff';g.fill();}}
+ g.restore();}
+const RKIMG={};function rkImg(t){t=t|0;if(t<0)return'';if(!RKIMG[t]){const c=document.createElement('canvas');c.width=c.height=96;rkArt(c.getContext('2d'),t,96);RKIMG[t]=c.toDataURL();}return RKIMG[t];}
+function rkB(c,cls){const t=c&&c.rk!=null?c.rk|0:-1;return t>=0?'<img class="'+(cls||'rkB')+'" src="'+rkImg(t)+'" alt="" title="'+RKN[t]+'">':'';}
+window.YC_RK={img:rkImg,name:t=>t>=0&&RKN[t]?(window.I18N?I18N.T(RKN[t]):RKN[t]):'',me:rkTier};
+{const st=document.createElement('style');st.textContent='.rkB{position:absolute;left:2px;top:2px;width:24px;height:24px;z-index:2;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6));pointer-events:none}'
+ +'.rkC{display:flex;align-items:center;gap:8px;margin:0 auto 5px;padding:3px 9px;border:2px solid rgba(242,193,78,.55);border-radius:14px;background:linear-gradient(180deg,rgba(40,20,10,.55),rgba(20,10,6,.65));max-width:420px;text-align:left}'
+ +'.rkC img{width:34px;height:34px;flex:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}.rkC .rkI{flex:1;min-width:0}.rkC b{display:block;font-size:14px;color:#ffe2a0;line-height:1.15}.rkC small{display:block;font-size:10.5px;color:#e8d6b0;opacity:.9;margin-top:1px}'
+ +'.rkBar{height:6px;border-radius:5px;background:rgba(0,0,0,.45);margin-top:4px;overflow:hidden;border:1px solid rgba(242,193,78,.35)}.rkBar i{display:block;height:100%;background:linear-gradient(90deg,#c97a3e,#ffd24a);border-radius:5px}'
+ +'.rkE{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 6px}.rkE img{width:58px;height:58px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}.rkE b{font-size:17px;color:#ffe2a0}.rkE small{display:block;font-size:12px;color:#e8d6b0}.rkE .up{color:#9cff6a}.rkE .dn{color:#ff8a8a}'
+ +'.rkF{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px;font-size:14px;color:#ffe2a0}.rkF img{width:30px;height:30px}.erP .rkV{display:flex;justify-content:center;align-items:center;gap:4px;font-size:12px;color:#ffe2a0;margin-top:2px}.erP .rkV img{width:22px;height:22px}'
+ +'.lbV b img.rkN{width:18px;height:18px;vertical-align:-4px;margin-right:3px}';document.head.appendChild(st);}
+function rkCardHtml(){const k=rkS(),t=rkTier(),TT=x=>{try{return window.I18N?I18N.T(x):x;}catch(_){return x;}};
+ if(t<0)return'<div class="rkC"><img src="'+rkImg(0)+'" alt="" style="opacity:.35;filter:grayscale(1)"><div class="rkI"><b><span>Rütbesiz</span></b><small><span>Sıralama maçı '+(k.n|0)+'/'+RK_PLC+'</span></small><div class="rkBar"><i style="width:'+Math.round(rkProg()*100)+'%"></i></div></div></div>';
+ return'<div class="rkC"><img src="'+rkImg(t)+'" alt=""><div class="rkI"><b><span>'+RKN[t]+'</span></b><small>'+(t<RKN.length-1?'<span>Sıradaki rütbe</span>: <span>'+RKN[t+1]+'</span>':'<span>Rütbe</span>')+'</small><div class="rkBar"><i style="width:'+Math.round(rkProg()*100)+'%"></i></div></div></div>';}
+// ---- maç sonuçları
+{const _df=duelFinish;duelFinish=function(){const D=DUEL;try{if(D&&D.rnd&&!D.multi&&!D.bot&&!D.rkDone){D.rkDone=1;const win=D.sc[0]>D.sc[1];D.rkRes=rkApply(win?1:0,D.opp&&D.opp.rr,Math.abs((D.sc[0]|0)-(D.sc[1]|0)),false);}}catch(_){}return _df.apply(this,arguments);};}
+{const _dl=duelLeave;duelLeave=function(){const D=DUEL;try{if(D&&D.rnd&&!D.multi&&!D.bot&&!D.rkDone&&D.ph!=='end'&&D.ph!=='end0'&&D.ph!=='found'){D.rkDone=1;rkApply(0,D.opp&&D.opp.rr,0,true);}}catch(_){}return _dl.apply(this,arguments);};}
+{const _lk=duelLook;duelLook=function(){const c=_lk.apply(this,arguments)||{};try{c.rk=rkTier();c.rr=Math.round(rkS().r);}catch(_){}return c;};}
+{const _ss=window.YC_SOC.stats;window.YC_SOC.stats=function(){const r=_ss.apply(this,arguments)||{};try{r.rk=rkTier()+1;}catch(_){}return r;};}
+{const _du=duelUI;duelUI=function(mode,arg){const r=_du.apply(this,arguments);try{const o=document.getElementById('duelOv');if(!o)return r;const D=DUEL,TT=x=>{try{return window.I18N?I18N.T(x):x;}catch(_){return x;}};
+ if(mode==='menu'){const h=o.querySelector('.erM h3');if(h&&!o.querySelector('.rkC')){h.insertAdjacentHTML('afterend',rkCardHtml());try{duelFit(o);}catch(_){}}}
+ else if(mode==='found'&&D&&D.opp){const n=o.querySelector('.erFN');if(n&&!o.querySelector('.rkF')){const t=D.opp.rk;n.insertAdjacentHTML('afterend','<div class="rkF">'+(t>=0?'<img src="'+rkImg(t)+'" alt=""><span>'+RKN[t]+'</span>':'<span>Rütbesiz</span>')+'</div>');try{duelFit(o);}catch(_){}}}
+ else if(mode==='vs'&&D&&!D.multi){const add=(sel,t)=>{const p=o.querySelector(sel);if(p&&!p.querySelector('.rkV'))p.insertAdjacentHTML('beforeend','<div class="rkV">'+(t>=0?'<img src="'+rkImg(t)+'" alt=""><span>'+RKN[t]+'</span>':'<span>Rütbesiz</span>')+'</div>');};add('.erP.a',rkTier());if(!D.bot)add('.erP.b',D.opp?D.opp.rk:-1);}
+ else if(mode==='vs'&&D&&D.multi){for(const tm of['a','b']){const P=o.querySelector('.erP.'+tm);if(!P)continue;const L=[];if(D.team===tm)L.push(rkTier());for(const s in D.R){const x=D.R[s];if(x.tm===tm)L.push(x.rk);}const bs=P.querySelectorAll('b');bs.forEach((b,i)=>{const t=L[i];if(t!=null&&t>=0&&!b.querySelector('img'))b.insertAdjacentHTML('afterbegin','<img class="rkN" src="'+rkImg(t)+'" alt="">');});}}
+ else if(mode==='end'&&D&&D.rkRes){const R=D.rkRes,B=o.querySelector('.etkB');if(B&&!o.querySelector('.rkE')){let h;
+   if(R.t1<0)h='<div class="rkE"><img src="'+rkImg(0)+'" alt="" style="opacity:.35;filter:grayscale(1)"><div><b><span>Rütbesiz</span></b><small><span>Sıralama maçı '+R.n+'/'+RK_PLC+'</span></small></div></div>';
+   else{const msg=R.t0<0?'<small class="up"><span>Rütben belli oldu!</span></small>':R.t1>R.t0?'<small class="up"><span>Rütbe atladın!</span></small>':R.t1<R.t0?'<small class="dn"><span>Rütbe düştü</span></small>':'';h='<div class="rkE"><img src="'+rkImg(R.t1)+'" alt=""><div><b><span>'+RKN[R.t1]+'</span></b>'+msg+'<div class="rkBar" style="width:150px"><i style="width:'+Math.round(rkProg()*100)+'%"></i></div></div></div>';}
+   B.insertAdjacentHTML('beforebegin',h);try{duelFit(o);}catch(_){}}}}catch(_){}return r;};}
 // ---------- ERM50: tabela çukurun üstünde durmaz, karada salın yok; Sandık yazıları sığar; Er Meydanı otağ düğmeleri eşit ----------
 {const _bl3=buildLevel;buildLevel=function(){const r=_bl3.apply(this,arguments);try{const L=LV;if(L){const pits=L.pits||[];
   const inPit=x=>pits.find(p=>x>p.x-40&&x<p.x+p.w+40);
