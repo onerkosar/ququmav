@@ -15765,6 +15765,11 @@ function contLabel(){const b=document.getElementById('contBtn');if(!b)return;try
  const nm=isBossN(q.n)?ic('skull')+' Bölüm '+(10*(q.n-100)):'Bölüm '+q.n;
  b.innerHTML=ic('play')+' Devam: '+(q.k>0?'<span translate="no">'+(q.k+1)+'. '+SEFERS[q.k].n+'</span> · ':'')+nm;}
  catch(_){try{const ct=contTarget();b.innerHTML=isBossN(ct)?ic('play')+' Devam: '+ic('skull')+' Bölüm '+(10*(ct-100)):ic('play')+' Devam: Bölüm '+ct;}catch(__){}}}
+// ---- ada seçimi ve bölüm haritası geri tuşları: ikisi de aynı yuvarlak, oyunun kırmızısında
+{const st=document.createElement('style');st.textContent='#app #sefer #sfBack.sfb,#app #map #backBtn.big,#sfBack,#map #backBtn{border-radius:50%!important;background:linear-gradient(rgb(217,71,60),rgb(163,32,31))!important;box-shadow:rgb(107,20,18) 0 0 0 2px inset,rgba(250,227,162,.13) 0 0 0 3px!important;border:1px solid rgb(198,151,80)!important;color:#fff4d6!important}'
+ +'#app #sefer #sfBack.sfb:active,#app #map #backBtn.big:active{transform:scale(.94)}#app #sefer #sfBack.sfb::before,#app #sefer #sfBack.sfb::after{display:none!important;content:none!important}#app #sefer #sfBack.sfb{display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important}#app #sefer #sfBack.sfb{font:24px/24px Oyun,"Arial Black",sans-serif!important;text-shadow:rgb(5,25,34) 0 2px 1px!important;color:#fff4d6!important}#app #sefer #sfBack.sfb svg{display:none!important}';document.head.appendChild(st);
+ const fix=()=>{try{const a=document.getElementById('sfBack');if(a&&a.textContent!=='◀'){a.textContent='◀';}}catch(_){}};fix();setTimeout(fix,0);setTimeout(fix,1500);
+ try{const _os=openSefer;openSefer=function(){const r=_os.apply(this,arguments);fix();return r;};}catch(_){}}
 // ---------- ERM50: tabela çukurun üstünde durmaz, karada salın yok; Sandık yazıları sığar; Er Meydanı otağ düğmeleri eşit ----------
 {const _bl3=buildLevel;buildLevel=function(){const r=_bl3.apply(this,arguments);try{const L=LV;if(L){const pits=L.pits||[];
   const inPit=x=>pits.find(p=>x>p.x-40&&x<p.x+p.w+40);
