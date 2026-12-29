@@ -65,7 +65,7 @@ main{max-width:1240px;margin:auto;padding:18px 16px 60px}
   <button class="out" id="logout">Çıkış</button>
 </div></header>
 <div class="tabwrap"><nav class="tabs" id="tabs">
-  <button data-t="ov" class="on"><span class="tl">Genel bakış</span><span class="ts">Genel</span></button><button data-t="pl"><span class="tl">Oyuncular</span><span class="ts">Oyuncu</span></button><button data-t="sv"><span class="tl">Sürümler</span><span class="ts">Sürüm</span></button><button data-t="lv"><span class="tl">Bölümler</span><span class="ts">Bölüm</span></button><button data-t="ad"><span class="tl">Reklamlar</span><span class="ts">Reklam</span></button><button data-t="tp" id="tab-tp"><span class="tl">En çok izleyenler</span><span class="ts">Enler</span></button><button data-t="er"><span class="tl">Hatalar</span><span class="ts">Hata</span></button><button data-t="bd" id="tab-bd"><span class="tl">Oyuncu bildirimleri</span><span class="ts">Bildirim</span></button><button data-t="bl" id="tab-bl"><span class="tl">Güç, bakım ve fiyatlar</span><span class="ts">Güç</span></button><button data-t="dh"><span class="tl">Duyuru ve hediye</span><span class="ts">Duyuru</span></button><button data-t="ka" id="tab-ka"><span class="tl">Kullanıcı adları</span><span class="ts">Adlar</span></button><button data-t="cf"><span class="tl">Ayarlar ve duyurular</span><span class="ts">Ayarlar</span></button><button data-t="st"><span class="tl">Mağaza verileri</span><span class="ts">Mağaza</span></button>
+  <button data-t="ov" class="on"><span class="tl">Genel bakış</span><span class="ts">Genel</span></button><button data-t="pl"><span class="tl">Oyuncular</span><span class="ts">Oyuncu</span></button><button data-t="sv"><span class="tl">Sürümler</span><span class="ts">Sürüm</span></button><button data-t="lv"><span class="tl">Bölümler</span><span class="ts">Bölüm</span></button><button data-t="em" id="tab-em"><span class="tl">Er Meydanı ve Yoldaşla Sefer</span><span class="ts">Er Meydanı</span></button><button data-t="ad"><span class="tl">Reklamlar</span><span class="ts">Reklam</span></button><button data-t="tp" id="tab-tp"><span class="tl">En çok izleyenler</span><span class="ts">Enler</span></button><button data-t="er"><span class="tl">Hatalar</span><span class="ts">Hata</span></button><button data-t="bd" id="tab-bd"><span class="tl">Oyuncu bildirimleri</span><span class="ts">Bildirim</span></button><button data-t="bl" id="tab-bl"><span class="tl">Güç, bakım ve fiyatlar</span><span class="ts">Güç</span></button><button data-t="dh"><span class="tl">Duyuru ve hediye</span><span class="ts">Duyuru</span></button><button data-t="ka" id="tab-ka"><span class="tl">Kullanıcı adları</span><span class="ts">Adlar</span></button><button data-t="cf"><span class="tl">Ayarlar ve duyurular</span><span class="ts">Ayarlar</span></button><button data-t="st"><span class="tl">Mağaza verileri</span><span class="ts">Mağaza</span></button>
 </nav></div>
 <main>
 <style>
@@ -160,6 +160,27 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <div class="box" id="b-kizil"><h2>Kızıl Elma rekorları</h2><p class="d">Oyuncuların ulaştığı en yüksek dalga.</p><div class="rows" id="r-kizil"></div></div>
 </section>
 
+<section id="t-em" class="hidden">
+  <style>
+  .emt{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+  .emt.em{background:color-mix(in srgb,#c0392b 16%,transparent);color:light-dark(#a3201f,#ff9b8d)}.emt.co{background:color-mix(in srgb,#2e7d32 16%,transparent);color:light-dark(#22672a,#8fdc97)}
+  .emt.rnd{background:color-mix(in srgb,#1769aa 16%,transparent);color:light-dark(#125a94,#8cc8f7)}.emt.ark{background:color-mix(in srgb,#7b4bb3 16%,transparent);color:light-dark(#65389c,#cfb0f5)}.emt.otag{background:color-mix(in srgb,#b07a12 20%,transparent);color:light-dark(#835806,#f2cc7c)}
+  .emd{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--mut)}.emd.on{background:#2fae4b;animation:pl 1.4s infinite}
+  #t-em td.w{white-space:normal;min-width:150px}
+  </style>
+  <div class="box"><h2><span class="emd on"></span>Şu an</h2><p class="d" id="em-can">Açık odalar 10 saniyede bir yenilenir.</p>
+    <div class="kpis" id="k-emc"></div><div class="scroll"><table id="tb-emc"></table></div></div>
+  <div class="box"><h2>Bugün</h2><p class="d">Oyuncuların telefonundan birkaç dakikada bir gelen kayıtlar.</p><div class="kpis" id="k-emb" style="margin-bottom:0"></div></div>
+  <div class="grid2">
+    <div class="box"><h2>Er Meydanı <span class="hint em-per"></span></h2><p class="d">Seçili tarih aralığı. Bire bir maç iki telefonda da sayıldığı için ikiye bölünür.</p><div class="kpis" id="k-eme"></div><h3 class="sub">Günlük oynayan kişi</h3><svg class="chart" id="c-eme"></svg></div>
+    <div class="box"><h2>Yoldaşla Sefer <span class="hint em-per"></span></h2><p class="d">Seçili tarih aralığı. Birlikte başlatılan her bölüm bir oyun sayılır.</p><div class="kpis" id="k-ems"></div><h3 class="sub">Günlük oynayan kişi</h3><svg class="chart" id="c-ems"></svg><h3 class="sub">Kaç kişiyle oynandı</h3><div class="rows" id="r-ems"></div></div>
+  </div>
+  <div class="box"><h2>Arkadaş mı, rastgele mi, otağ mı? <span class="hint em-per"></span></h2><p class="note">Oyun bu ayrımı henüz kaydetmiyor. Buradaki liste yalnız <b>panel açıkken</b> görülen oyunlardan oluşur; panel kapalıyken oynananlar burada yoktur.</p>
+    <div class="grid2"><div><h3 class="sub">Er Meydanı</h3><div class="rows" id="r-eme2"></div></div><div><h3 class="sub">Yoldaşla Sefer</h3><div class="rows" id="r-ems2"></div></div></div>
+    <h3 class="sub">Son görülen oyunlar</h3><div class="scroll"><table id="tb-eml"></table></div></div>
+  <div class="box"><h2>Kimler oynadı <span class="hint em-per"></span></h2><p class="d">En çok oynayan üstte. Kullanıcı adı olmayanlar telefon kimliğiyle görünür.</p><div class="scroll"><table id="tb-emo"></table></div></div>
+  <div class="box"><h2>Düello sıralaması</h2><p class="d">Rastgele maç galibiyetine göre, tüm zamanlar. Rütbe yeni sürümde 10 maçtan sonra belli olur.</p><div class="scroll"><table id="tb-emr"></table></div></div>
+</section>
 <section id="t-ad" class="hidden">
   <div class="kpis" id="k-ad"></div>
   <div class="box"><h2>Günlük reklam</h2><p class="d">Sonuna kadar izlenen ödüllü reklamlar ve gösterilen geçiş reklamları.</p><svg class="chart" id="c-ad"></svg><div class="legend"><span><i style="background:var(--br)"></i>Ödüllü (izlendi)</span><span><i style="background:#8a8378"></i>Geçiş</span></div></div>
@@ -242,7 +263,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <h3 class="sub">Kodla kaydolanlar</h3><div class="scroll"><table id="tb-iv"></table></div>
   </div>
   <div class="box ycx"><h2>Canlı düello</h2><p class="d">Ana menüdeki “Düello” düğmesi. Oyuncular arkadaşıyla oda koduyla ya da rastgele bir rakiple canlı dövüşür; herkes eşit güçtedir. Altın ve Düello sıralaması yalnız rastgele maç galibiyetlerinde verilir.</p>
-    <h3 class="sub">Oynanan düellolar <span class="hint" id="du-per"></span></h3><div class="kpis" id="k-du"></div><p class="hint" style="margin:4px 0 10px">Oyuncuların gönderdiği günlük kayıtlardan sayılır, kayıtlar birkaç dakikada bir gelir; düello sürümünden önceki günler boş görünür. Canlı maç iki oyuncunun telefonunda da sayıldığı için ikiye bölünür.</p>
+    <p class="hint" style="margin:0 0 10px">Maç sayıları ve şu an oynayanlar <b>Er Meydanı ve Yoldaşla Sefer</b> sayfasında.</p>
     <div class="form">
       <label>Durum<select id="du-m"><option value="on">Açık</option><option value="soon">Yakında (düğme soluk, “Çok yakında” yazar)</option><option value="off">Kapalı (düğme gizli)</option></select></label>
       <label>Canlı sunucu<select id="du-net"><option value="fb">Firebase (eski)</option><option value="cf">Cloudflare (hızlı, veri birikmez)</option></select><span class="hint">Düello ve Yoldaşla Sefer hangi sunucudan oynanır. Cloudflare yalnızca yeni sürümde çalışır; eski sürümler Firebase'de kalır, iki sürüm birbirini bulamaz. Mağaza güncellemesi yayılınca Cloudflare'e geç.</span></label>
@@ -445,9 +466,9 @@ onAuthStateChanged(auth,u=>{$('login').classList.toggle('hidden',!!u);$('app').c
 $('on-sira').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ONSIRA=b.dataset.s;[...$('on-sira').children].forEach(x=>x.classList.toggle('on',x===b));canliYaz();});
 document.addEventListener('click',e=>{const b=e.target.closest('button.kopya');if(!b)return;const id=b.dataset.id;(navigator.clipboard?navigator.clipboard.writeText(id):Promise.reject()).then(()=>{const t=b.textContent;b.textContent='kopyalandı ✓';setTimeout(()=>b.textContent=t,1200);},()=>prompt('Kimlik:',id));});
 document.querySelectorAll('.noyc').forEach(x=>x.classList.toggle('hidden',G==='yeniceri'));
-$('gsw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;G=b.dataset.g;$('tab-bl').classList.toggle('hidden',G!=='yeniceri');$('tab-tp').classList.toggle('hidden',G!=='yeniceri');$('tab-ka').classList.toggle('hidden',G!=='yeniceri');document.querySelectorAll('.ycx').forEach(x=>x.classList.toggle('hidden',G!=='yeniceri'));document.querySelectorAll('.noyc').forEach(x=>x.classList.toggle('hidden',G==='yeniceri'));if((tab==='tp'||tab==='ka')&&G!=='yeniceri')sekme('ad');if(tab==='bl'&&G!=='yeniceri')sekme('lv');[...$('gsw').children].forEach(x=>x.classList.toggle('on',x===b));load();});
+$('gsw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;G=b.dataset.g;$('tab-bl').classList.toggle('hidden',G!=='yeniceri');$('tab-tp').classList.toggle('hidden',G!=='yeniceri');$('tab-ka').classList.toggle('hidden',G!=='yeniceri');$('tab-em').classList.toggle('hidden',G!=='yeniceri');document.querySelectorAll('.ycx').forEach(x=>x.classList.toggle('hidden',G!=='yeniceri'));document.querySelectorAll('.noyc').forEach(x=>x.classList.toggle('hidden',G==='yeniceri'));if((tab==='tp'||tab==='ka')&&G!=='yeniceri')sekme('ad');if(tab==='bl'&&G!=='yeniceri')sekme('lv');if(tab==='em'&&G!=='yeniceri')sekme('ov');[...$('gsw').children].forEach(x=>x.classList.toggle('on',x===b));load();});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;$('period').classList.toggle('hidden',tab==='cf'||tab==='dh'||tab==='ka');[...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b));try{b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});scrollTo(0,0)}catch(_){}
-  document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='t-'+tab));if(tab==='bl')YC.ac();if(tab==='dh')dhAc();if(tab==='ka')kaAc();});
+  document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='t-'+tab));if(tab==='bl')YC.ac();if(tab==='dh')dhAc();if(tab==='ka')kaAc();if(tab==='em')emAc();});
 
 
 // ---------- data ----------
@@ -911,13 +932,75 @@ $('ms-kay').addEventListener('click',async()=>{const tr=$('ms-tr').value.trim(),
 // ---- canlı düello ----
 const DU_MAPS=['Ocak Meydanı','Düz Ova (platformsuz)','Kule','Köprü','Merdiven'];
 (async()=>{for(const k of ['ann','msg']){try{const v=(await get(ref(db,'g/yeniceri/cfg/'+k))).val();if(v&&v.on!==false)await update(ref(db,'g/yeniceri/cfg/'+k),{on:false});}catch(e){}}})();// Yeniçeri: açılış duyurusu ve ana menü şeridi kaldırıldı, eski sürümlerde de kapalı kalsın
-let DUSIG='';function duelSay(){if(!DATA||!DATA.day||!$('k-du'))return;const days=(DATA.days||Object.keys(DATA.day)).slice().sort();const sig=DATA.game+days.join()+days.map(d=>Object.keys(DATA.day[d]||{}).length).join();if(sig===DUSIG)return;DUSIG=sig;
- let st=0,bot=0,win=0,lose=0;const oy=new Set(),boy=new Set();const today=days[days.length-1];let tSt=0,tBot=0;
- for(const d of days)for(const [id,r] of Object.entries(DATA.day[d]||{})){const e=r&&r.ev||{};const n=k=>(e[k]&&+e[k].n)||0;const a=n('duel_start'),b=n('duel_bot');st+=a;bot+=b;win+=n('duel_win');lose+=n('duel_lose');if(a-b>0)oy.add(id);if(b>0)boy.add(id);if(d===today){tSt+=a;tBot+=b;}}
- const canli=Math.round(Math.max(0,st-bot)/2),tCanli=Math.round(Math.max(0,tSt-tBot)/2);
- $('du-per').textContent=days.length?'('+days[0].split('-').reverse().join('.')+' – '+today.split('-').reverse().join('.')+')':'';
- $('k-du').innerHTML=[['Canlı düello (oyuncuya karşı)',nf(canli),'bugün '+nf(tCanli)],['Talim Ağası ile',nf(bot),'bugün '+nf(tBot)],['Toplam maç',nf(canli+bot),''],['Düello oynayan kişi',nf(new Set([...oy,...boy]).size),nf(oy.size)+' kişi canlı oynadı'],['Kazanılan / kaybedilen',nf(win)+' / '+nf(lose),'Talim Ağası dahil']].map(([a,b,c])=>kpi(a,b,c)).join('');}
-setInterval(()=>{try{duelSay();}catch(e){}},2000);
+// ---- Er Meydanı ve Yoldaşla Sefer sayfası ----
+// Canlı odalar duel/r altında durur; panel açıkken görülen oyunlar erlog/<gün>/<kod_başlangıç> altına yazılır (arkadaş/rastgele/otağ ayrımı için).
+const EM={C:{},L:[],q:0,ok:false,cf:false,ad:{},adT:0,lb:null,log:{},logA:'',sig:'',son:0,yaz:{},is:false,hata:''};
+const EMY={rnd:'Rastgele',ark:'Arkadaş',otag:'Otağ'},EMM={em:'Er Meydanı',co:'Yoldaşla Sefer'};
+const EMR=['Acemi Oğlan','Nefer','Kıdemli Nefer','Yeniçeri','Usta Yeniçeri','Eski Yeniçeri','Odabaşı','Vekilharç','Bayraktar','Başçavuş','Çorbacı','Bölükbaşı','Kethüda','Kul Kethüdası','Zağarcıbaşı','Turnacıbaşı','Yeniçeri Ağası','Serdar-ı Ekrem'];
+const emt=(c,t)=>'<span class="emt '+c+'">'+esc(t)+'</span>';
+const emSaat=t=>new Date(t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+const emAd=id=>EM.ad[id]?'<b>'+esc(EM.ad[id])+'</b>':'<span class="hint">'+esc(String(id).slice(0,6))+'…</span>';
+const emBol=(k,q)=>((k|0)+1)+'. ada, '+(q>100?'Boss '+(q-100)*10:'bölüm '+(q|0));
+// oda kaydını okunur hâle getir
+function emOda(code,r){if(!r||typeof r!=='object'||!r.a||!r.a.u||r.a.u==='~lobi')return null;const now=simdi(),co=!!r.co,lb=!!r.lb,go=r.go||null,o={code,m:co?'co':'em',y:r.pub?'otag':(co||lb||r.f)?'ark':'rnd',k:!!(go&&go.ro?go.k:r.k),pl:[],t:+r.t||now};
+  const ek=(u,x,tm)=>{if(x&&u&&u!=='~lobi'&&!isTest(u))o.pl.push({u:String(u),n:String(x.n||'?').slice(0,14),tm:tm||''});};
+  if(!co&&go&&go.ro)for(const s of Object.keys(go.ro).sort())ek(go.ro[s].u,go.ro[s],s[0]);
+  else if(co||lb)for(const [u,x] of Object.entries(r.p||{}).sort((a,b)=>(a[1].ts||0)-(b[1].ts||0)))ek(u,x,co?'':x.tm==='b'?'b':'a');
+  else{ek(r.a.u,r.a,'a');if(r.b)ek(r.b.u,r.b,'b');}
+  if(!o.pl.length)return null;
+  const bas=!!(go||(!co&&!lb&&r.b&&r.b.u!=='~lobi'));o.t0=bas?+(go&&go.t)||o.t:0;
+  o.ay=co?(go?emBol(go.k,go.q):r.sel?'seçilen: '+((r.sel.k|0)+1)+'. ada, bölüm '+(r.sel.d|0):''):(DU_MAPS[(go&&go.m!=null?go.m:r.m)|0]||'').replace(' (platformsuz)','')+(o.k?' · sadece tokat':'');
+  // oynanıyor mu: konum kaydı değişiyorsa evet
+  const im=Object.entries(r.s||{}).map(([k,x])=>k+(x&&x.t)).join(),c=EM.C[code]||(EM.C[code]={im:null,d:0});
+  if(c.im===null){const mx=Math.max(0,...Object.values(r.s||{}).map(x=>+(x&&x.t)||0));if(im&&Math.abs(now-mx)<30000)c.d=now;}else if(im!==c.im)c.d=now;c.im=im;c.g=now;
+  const ayrildi=r.left?Object.keys(r.left).length:0;
+  o.st=!bas?'bek':(!co&&ayrildi&&ayrildi>=o.pl.length-1)?'son':(now-c.d<25000||now-o.t0<20000)?'oyn':co?'oda':'son';return o;}
+async function emTik(){if(EM.is||G!=='yeniceri'||!auth.currentUser)return;if(Date.now()-EM.son<(tab==='em'?9000:19000))return;EM.is=true;EM.son=Date.now();
+  try{const [rs,qs,cs]=await Promise.all([get(yR('duel/r')),get(yR('duel/q')),get(yR('cfg/duel/net'))]);const r=rs.val()||{},q=qs.val()||{},now=simdi();EM.cf=cs.val()==='cf';
+    EM.L=Object.entries(r).map(([k,x])=>emOda(k,x)).filter(o=>o&&o.st!=='son'&&(o.st==='oyn'||now-o.t<2*3600e3)).sort((a,b)=>(b.st==='oyn')-(a.st==='oyn')||(b.t0||b.t)-(a.t0||a.t));
+    for(const k in EM.C)if(now-EM.C[k].g>120000)delete EM.C[k];
+    EM.q=Object.values(q).filter(x=>x&&!x.r&&x.t>now-60000).length;EM.ok=true;EM.hata='';
+    const u={},gun=dstr(new Date());for(const o of EM.L){if(o.st!=='oyn'||o.pl.length<2)continue;const id=o.code+'_'+o.t0;if(EM.yaz[id]&&now-EM.yaz[id]<30000)continue;EM.yaz[id]=now;
+      const g=dstr(new Date(o.t0)),v={m:o.m,y:o.y,a:o.ay,b:o.t0,s:now,p:o.pl.map(x=>({u:x.u,n:x.n,tm:x.tm}))};u['erlog/'+g+'/'+id]=v;if(DATA&&DATA.game==='yeniceri'&&DATA.days.includes(g))(EM.log[g]||(EM.log[g]={}))[id]=v;}
+    if(Object.keys(u).length){EM.sig='';update(ref(db,'g/yeniceri'),u).catch(e=>console.error('erlog',e));}
+  }catch(e){EM.hata=e.message||String(e);console.error('er meydanı',e);}finally{EM.is=false;}
+  if(tab==='em')emCanli();}
+function emCanli(){const L=EM.L,say=m=>L.filter(o=>o.m===m&&o.st==='oyn'),kis=a=>a.reduce((t,o)=>t+o.pl.length,0),e=say('em'),c=say('co');
+  $('em-can').textContent=EM.hata?'Canlı bilgi okunamadı, tekrar deneniyor.':EM.cf?'Canlı sunucu Cloudflare’e alınmış. Açık odalar oradan okunamadığı için bu bölüm boş kalır.':'Açık odalar 10 saniyede bir yenilenir. Talim Ağası’yla oynayanlar burada görünmez.';
+  if(!EM.ok)return;
+  $('k-emc').innerHTML=kpi('Er Meydanı’nda',nf(kis(e)),nf(e.length)+' maç sürüyor',true)+kpi('Yoldaşla Sefer’de',nf(kis(c)),nf(c.length)+' oyun sürüyor',true)+kpi('Bekleyen oda',nf(L.filter(o=>o.st!=='oyn').length),nf(L.filter(o=>o.st!=='oyn'&&o.y==='otag').length)+' tanesi otağ')+kpi('Rastgele rakip arayan',nf(EM.q),'sırada bekliyor');
+  const now=simdi(),kim=o=>{const n=t=>o.pl.filter(x=>x.tm===t).map(x=>esc(x.n)).join(', ');return o.m==='em'&&n('b')?n('a')+' <span class="hint">karşı</span> '+n('b'):o.pl.map(x=>esc(x.n)).join(', ');};
+  $('tb-emc').innerHTML=L.length?'<tr><th>Durum</th><th>Oyun</th><th>Nasıl</th><th>Oyuncular</th><th>Harita / bölüm</th><th class="n">Süre</th></tr>'+L.map(o=>`<tr><td><span class="emd${o.st==='oyn'?' on':''}"></span>${o.st==='oyn'?'<b>Oynuyor</b>':o.st==='oda'?'Bölüm bitti, odada':'Oyuncu bekliyor'}</td><td>${emt(o.m,EMM[o.m])}</td><td>${emt(o.y,EMY[o.y])}</td><td class="w">${kim(o)}</td><td>${esc(o.ay)}</td><td class="n">${dur(Math.max(0,(now-(o.t0||o.t))/1000))}</td></tr>`).join(''):'<tr><td class="empty">Şu an oynayan ya da bekleyen yok.</td></tr>';}
+// günlük kayıtlardan sayılar
+function emSay(day){const o={e:new Set(),c:new Set(),a:new Set(),s:new Set(),bir:0,tk:0,aga:0,win:0,lose:0,co:{2:0,3:0,4:0},K:{}};
+  for(const [id,r] of Object.entries(day||{})){if(isTest(id)||!r||!r.ev)continue;const n=k=>(r.ev[k]&&+r.ev[k].n)||0,ag=n('duel_bot'),b=Math.max(0,n('duel_start')-ag),t=n('duel_team_start'),k={b,t,ag,w:n('duel_win'),l:n('duel_lose'),s:0,son:r.t||0};
+    for(const z of [1,2,3,4]){const x=n('co_'+z);k.s+=x;if(z>1)o.co[z]+=x;}
+    if(!(b||t||ag||k.s))continue;o.K[id]=k;o.bir+=b;o.tk+=t;o.aga+=ag;o.win+=k.w;o.lose+=k.l;if(b||t||ag)o.e.add(id);if(b||t)o.c.add(id);if(ag)o.a.add(id);if(k.s)o.s.add(id);}
+  o.oy=[2,3,4].map(z=>Math.ceil(o.co[z]/z));return o;}
+function emCiz(){if(tab!=='em'||!DATA||DATA.game!=='yeniceri')return;const days=DATA.days,T0=GT.g==='yeniceri'?GT.T:null,T=T0||{};
+  const sig=days.join()+days.map(d=>Object.keys(DATA.day[d]||{}).length).join()+(T0?1:0)+Object.values(T).reduce((a,x)=>a+(x&&x.t||0),0)+'|'+EM.adT+'|'+(EM.lb?1:0)+'|'+Object.values(EM.log).map(x=>Object.keys(x).length).join();if(sig===EM.sig)return;EM.sig=sig;
+  document.querySelectorAll('.em-per').forEach(x=>x.textContent='· '+DATA.label.toLocaleLowerCase('tr'));
+  const B=emSay(T),hep=new Set([...B.e,...B.s]);
+  $('k-emb').innerHTML=kpi('Toplam oynayan',nf(hep.size),'iki moddan en az biri',true)+kpi('Er Meydanı',nf(B.e.size)+' kişi',nf(B.c.size)+' gerçek rakiple, '+nf(B.a.size)+' Talim Ağası’yla')+kpi('Er Meydanı maçı',nf(Math.ceil(B.bir/2)),'bire bir, gerçek rakiple')+kpi('Yoldaşla Sefer',nf(B.s.size)+' kişi',nf(B.oy.reduce((a,x)=>a+x,0))+' oyun');if(!T0)$('k-emb').innerHTML='<div class="empty">Yükleniyor…</div>';
+  const S=days.map(d=>emSay(DATA.day[d])),top=k=>S.reduce((a,x)=>a+x[k],0),bir=k=>new Set(S.flatMap(x=>[...x[k]])).size,oy=[0,1,2].map(i=>S.reduce((a,x)=>a+x.oy[i],0));
+  $('k-eme').innerHTML=kpi('Oynayan kişi',nf(bir('e')),nf(bir('c'))+' kişi gerçek rakiple')+kpi('Bire bir maç',nf(Math.ceil(top('bir')/2)),'gerçek rakiple')+kpi('Takım maçına giriş',nf(top('tk')),'her oyuncu ayrı sayılır')+kpi('Talim Ağası maçı',nf(top('aga')),nf(bir('a'))+' kişi')+kpi('Kazanılan / kaybedilen',nf(top('win'))+' / '+nf(top('lose')),'Talim Ağası dahil');
+  bars('c-eme',days,[S.map(x=>x.e.size)],['var(--br)']);
+  $('k-ems').innerHTML=kpi('Oynayan kişi',nf(bir('s')),'farklı cihaz')+kpi('Oynanan oyun',nf(oy.reduce((a,x)=>a+x,0)),'birlikte başlatılan bölüm');
+  bars('c-ems',days,[S.map(x=>x.s.size)],['#2e7d32']);
+  rows('r-ems',[['2 kişi',oy[0]],['3 kişi',oy[1]],['4 kişi',oy[2]]].filter(x=>x[1]));
+  const LG=days.flatMap(d=>Object.values(EM.log[d]||{})).filter(x=>x&&x.b).sort((a,b)=>b.b-a.b),yk=m=>['rnd','ark','otag'].filter(y=>m==='em'||y!=='rnd').map(y=>[EMY[y],LG.filter(x=>x.m===m&&x.y===y).length]).filter(x=>x[1]);
+  rows('r-eme2',yk('em'));rows('r-ems2',yk('co'));
+  $('tb-eml').innerHTML=LG.length?'<tr><th>Saat</th><th>Oyun</th><th>Nasıl</th><th>Oyuncular</th><th>Harita / bölüm</th><th class="n">Süre</th></tr>'+LG.slice(0,40).map(x=>`<tr><td>${days.length>1?new Date(x.b).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})+' ':''}${emSaat(x.b)}</td><td>${emt(x.m==='co'?'co':'em',EMM[x.m]||'')}</td><td>${emt(EMY[x.y]?x.y:'',EMY[x.y]||'')}</td><td class="w">${Object.values(x.p||{}).map(p=>esc(p.n)).join(', ')}</td><td>${esc(x.a)}</td><td class="n">${dur(Math.max(0,(x.s-x.b)/1000))}</td></tr>`).join(''):'<tr><td class="empty">Panel açıkken görülen oyun henüz yok.</td></tr>';
+  const K={};for(const s of S)for(const id in s.K){const a=s.K[id],o=K[id]||(K[id]={b:0,t:0,ag:0,w:0,l:0,s:0,son:0});for(const f of ['b','t','ag','w','l','s'])o[f]+=a[f];o.son=Math.max(o.son,a.son);}
+  const KL=Object.entries(K).sort((a,b)=>(b[1].b+b[1].t+b[1].ag+b[1].s)-(a[1].b+a[1].t+a[1].ag+a[1].s)||b[1].son-a[1].son);
+  $('tb-emo').innerHTML=KL.length?'<tr><th>Oyuncu</th><th class="n">Bire bir</th><th class="n">Takım</th><th class="n">Talim Ağası</th><th class="n">Kazandı / kaybetti</th><th class="n">Yoldaşla Sefer</th><th class="n">Oyunda son görülme</th></tr>'+KL.slice(0,60).map(([id,o])=>`<tr><td>${emAd(id)}</td><td class="n">${nf(o.b)}</td><td class="n">${nf(o.t)}</td><td class="n">${nf(o.ag)}</td><td class="n">${nf(o.w)} / ${nf(o.l)}</td><td class="n">${nf(o.s)}</td><td class="n">${o.son?rkZaman(o.son):'—'}</td></tr>`).join('')+(KL.length>60?'<tr><td colspan="7" class="hint">… ve '+nf(KL.length-60)+' kişi daha</td></tr>':''):'<tr><td class="empty">Bu dönemde oynayan yok.</td></tr>';
+  const LB=Object.values(EM.lb||{}).filter(x=>x&&(x.du|0)>0).sort((a,b)=>b.du-a.du).slice(0,20);
+  $('tb-emr').innerHTML=LB.length?'<tr><th class="n">Sıra</th><th>Oyuncu</th><th class="n">Galibiyet</th><th>Rütbe</th></tr>'+LB.map((x,i)=>`<tr><td class="n">${i+1}</td><td><b>${esc(x.n)}</b></td><td class="n">${nf(x.du)}</td><td>${(x.rk|0)>0?esc(EMR[(x.rk|0)-1]||'—'):'<span class="hint">henüz yok</span>'}</td></tr>`).join(''):'<tr><td class="empty">Henüz galibiyet yok.</td></tr>';}
+async function emYan(){if(G!=='yeniceri'||!auth.currentUser||!DATA)return;gtIzle();const a=DATA.days[0]+DATA.days.at(-1);
+  try{if(Date.now()-EM.adT>300000){const [n,l]=await Promise.all([get(yR('names')),get(yR('lb'))]);EM.ad={};for(const x of Object.values(n.val()||{}))if(x&&x.d)EM.ad[x.d]=x.n;EM.lb=l.val()||{};EM.adT=Date.now();}
+    if(EM.logA!==a){EM.logA=a;EM.log=(await get(query(yR('erlog'),orderByKey(),startAt(DATA.days[0]),endAt(DATA.days.at(-1))))).val()||{};EM.sig='';}}catch(e){console.error('er meydanı',e);EM.logA='';}}
+function emAc(){EM.son=0;EM.sig='';emCanli();emTik();emYan().then(emCiz);}
+setInterval(()=>{emTik();if(tab==='em')emYan().then(emCiz).catch(e=>console.error(e));},3000);
 const ivYukle=async()=>{try{const v=(await get(ref(db,'g/yeniceri/inv'))).val()||{};const C=v.c||{},U=v.u||{},K=v.k||{},N=v.n||{};const kis=d=>d?String(d).slice(0,8)+'…':'—';
   const tarih=t=>t?new Date(t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
   const sah=c=>N[c]&&N[c].n?esc(N[c].n):'<span class="hint">adsız · '+esc(kis(C[c]))+'</span>';
@@ -1001,7 +1084,7 @@ $('s-up').onclick=()=>{const i=$('u-ios').value.trim(),a=$('u-and').value.trim()
   W('update',{min:{ios:i,android:a},force:$('u-force').checked,url:{ios:ui,android:ua}},'ok-up');};
 $('x-up').onclick=()=>{$('u-ios').value='';$('u-and').value='';$('u-force').checked=false;W('update',{min:{ios:'',android:''},force:false,url:{ios:$('u-uios').value.trim(),android:$('u-uand').value.trim()}},'ok-up');};
 $('clean').onclick=async()=>{if(!confirmBox())return;$('clean').disabled=true;try{const d120=daysBack(121)[0],d30=daysBack(31)[0];let n=0;
-  for(const [p,lim] of [['day',d120],['adx',d120],['err',d30]]){const s=await get(query(ref(db,'g/'+G+'/'+p),orderByKey(),endAt(lim)));const u={};s.forEach(c=>{if(c.key<lim){u[c.key]=null;n++;}});if(Object.keys(u).length)await update(ref(db,'g/'+G+'/'+p),u);}
+  for(const [p,lim] of [['day',d120],['adx',d120],['erlog',d120],['err',d30]]){const s=await get(query(ref(db,'g/'+G+'/'+p),orderByKey(),endAt(lim)));const u={};s.forEach(c=>{if(c.key<lim){u[c.key]=null;n++;}});if(Object.keys(u).length)await update(ref(db,'g/'+G+'/'+p),u);}
   const sOn=await get(ref(db,'g/'+G+'/on'));const uo={};sOn.forEach(c=>{const v=c.val();if(!v||v.t<Date.now()-864e5)uo[c.key]=null;});if(Object.keys(uo).length)await update(ref(db,'g/'+G+'/on'),uo);
   ok('ok-clean',n+' günlük kayıt silindi ✓');}catch(e){alert('Silinemedi: '+(e.message||e));}$('clean').disabled=false;};
 let armed=0;function confirmBox(){if(Date.now()-armed<5000)return true;armed=Date.now();ok('ok-clean','Emin misin? Onay için 5 saniye içinde tekrar bas.');return false;}
