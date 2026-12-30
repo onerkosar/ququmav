@@ -14,3 +14,8 @@ Statik site (GitHub Pages ile yayınlanabilir: Settings → Pages → Branch: bu
 
 Mağaza formlarında "Gizlilik politikası URL'si" olarak ilgili oyunun `gizlilik/<oyun>.html` adresini,
 "Geliştirici web sitesi" olarak sitenin kök adresini kullan (app-ads.txt orada aranır).
+
+## Sayfaları güncellemek
+
+Oyun sayfaları ve rehberler üretilir, elle düzenlenmez. Metinler `_kaynak/oyunlar.py` ve `_kaynak/rehberler.py` içinde.
+Değiştirdikten sonra `python3 _kaynak/uret.py` çalıştır. `panel/`, `canli/`, `app-ads.txt` ve `ads.txt` dosyalarına dokunmaz.
