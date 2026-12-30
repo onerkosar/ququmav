@@ -61,6 +61,7 @@ def yaz(key,l,title,desc,govde,img='img/oyun/paylas.jpg',ld=None,cls=''):
 def boyut(g): return (1280,591) if g['land'] else (640,1385)
 def im(up,g,i,alt,extra='loading="lazy"'):
     w,h=boyut(g); return f'<img src="{up}img/oyun/{g["id"]}-{i}.webp" alt="{e(alt)}" width="{w}" height="{h}" {extra}>'
+def kp(up,n,extra='loading="lazy"'): return f'<img src="{up}img/kapak/{n}.webp" alt="" width="1280" height="720" {extra}>'
 def magaza(g):
     o=''
     if g['android']: o+=f'<a class="btn" href="{g["android"]}">Google Play</a>'
@@ -68,7 +69,10 @@ def magaza(g):
     return f'<div class="btns">{o}</div>'
 def rkart(up,r,l):
     g=GI[r['oyun']]
-    return f'''<a class="rkart" style="--c:{g['renk']}" href="{up}{YOL['r:'+r['id']][l]}"><span class="rimg {'' if g['land'] else 'dik'}"><img src="{up}img/oyun/{r['img']}.webp" alt="" loading="lazy" width="{boyut(g)[0]}" height="{boyut(g)[1]}"></span><span class="ry"><small>{e(g['ad'][l])}</small><b>{e(r['ad'][l])}</b><span>{e(r['oz'][l])}</span></span></a>'''
+    return f'''<a class="kart" href="{up}{YOL['r:'+r['id']][l]}">{kp(up,r['img'])}<span class="ky"><small>{e(g['ad'][l])}</small><b>{e(r['ad'][l])}</b><span>{e(r['oz'][l])}</span></span></a>'''
+def okart(up,g,l,buyuk=False):
+    u=up+YOL['g:'+g['id']][l]
+    return f'''<article class="kart {'buyuk' if buyuk else ''}"><a href="{u}" tabindex="-1" aria-hidden="true">{kp(up,g['id'],'' if buyuk else 'loading="lazy"')}</a><div class="ky"><div class="kb"><img src="{up}img/{g['id']}.webp" alt="" width="56" height="56"><div><h3><a href="{u}">{e(g['ad'][l])}</a></h3><small>{e(g['tur'][l])}</small></div></div><p>{e(g['ozet' if buyuk else 'slogan'][l])}</p>{magaza(g)}</div></article>'''
 def md(t):
     o=[];mode=None
     def kapat():
@@ -93,77 +97,73 @@ def md(t):
 for l in (0,1):
     # --- ana sayfa
     up=T(l,'','../')
-    pan=''.join(f'''<a class="pano" style="--c:{g['renk']}" href="{up}{YOL['g:'+g['id']][l]}">{im(up,g,g['kart'],'','fetchpriority="high"' if i==0 else '')}<span class="pk"><img src="{up}img/{g['id']}.webp" alt="" width="56" height="56"><span><b>{e(g['ad'][l])}</b><small>{e(g['tur'][l])}</small></span></span></a>''' for i,g in enumerate(G))
-    y=G[0]
-    liste=''.join(f'''<article class="osatir" style="--c:{g['renk']}"><a class="oimg {'' if g['land'] else 'dik'}" href="{up}{YOL['g:'+g['id']][l]}" tabindex="-1" aria-hidden="true">{im(up,g,2,'')}{'' if g['land'] else im(up,g,3,'')+im(up,g,4,'')}</a><div><p class="tur">{e(g['tur'][l])}</p><h3><a href="{up}{YOL['g:'+g['id']][l]}">{e(g['ad'][l])}</a></h3><p>{e(g['ozet'][l])}</p><p class="ince">{e(g['kunye'][0][1][l])}. {e(g['kunye'][2 if g['id']=='oyuncak-atolyesi' else 3][1][l])}.</p>{magaza(g)}</div></article>''' for g in G)
     yaz('home',l,T(l,'QUQUMAV: iPhone ve Android için mobil oyunlar','QUQUMAV: mobile games for iPhone and Android'),T(l,'Bağımsız oyun stüdyosu QUQUMAV\'ın ücretsiz mobil oyunları: Yeniçeri, Kızıl Zambak, Sledge Smash, Block Core ve Oyuncak Atölyesi. Oyun tanıtımları ve rehberler.','Free mobile games from independent studio QUQUMAV: Yeniçeri, Kızıl Zambak, Sledge Smash, Block Core and Toy Workshop. Game pages and guides.'),
-f'''<section class="giris"><div class="wrap"><h1>{T(l,'Küçük ekranlar için büyük oyunlar.','Big games for small screens.')}</h1><p>{T(l,'QUQUMAV bağımsız bir mobil oyun stüdyosu. Bir gün kale kuşatıyor, ertesi gün oyuncak tamir ediyoruz. Oyunlarımızın hepsi ücretsiz.','QUQUMAV is an independent mobile game studio. One day we besiege castles, the next we repair toys. All our games are free.')}</p></div>
-<div class="panolar">{pan}</div></section>
-<section class="wrap" id="{T(l,'oyunlar','games')}"><h2 class="bas">{T(l,'Oyunlarımız','Our games')}</h2>{liste}</section>
-<section class="wrap"><h2 class="bas">{T(l,'Oynamadan önce oku','Read before you play')}</h2><p class="alt">{T(l,'Bölüm taktikleri, blok tabloları ve oyunların arkasındaki gerçek tarih.','Level tactics, block tables and the real history behind the games.')}</p><div class="rgrid">{''.join(rkart(up,r,l) for r in R)}</div></section>
-<section class="wrap son"><h2 class="bas">{T(l,'Bir şey mi bozuk, aklına bir fikir mi geldi?','Found a bug, or have an idea?')}</h2><p class="alt">{T(l,'Gelen her mesajı okuyoruz, düzeltmelerin çoğu oyuncuların yazdıklarından çıkıyor.','We read every message, and many of our fixes start with what players write to us.')}</p><div class="btns"><a class="btn dolu" href="{up}{YOL['contact'][l]}">{T(l,'Bize yaz','Write to us')}</a></div></section>''',
+f'''<section class="wrap giris"><div><h1>{T(l,'Küçük ekranlar için büyük oyunlar.','Big games for small screens.')}</h1><p class="slogan">{T(l,'QUQUMAV bağımsız bir mobil oyun stüdyosu. Bir gün kale kuşatıyor, ertesi gün oyuncak tamir ediyoruz. Oyunlarımızın hepsi ücretsiz.','QUQUMAV is an independent mobile game studio. One day we besiege castles, the next we repair toys. All our games are free.')}</p></div></section>
+<section class="wrap" id="{T(l,'oyunlar','games')}"><h2 class="bas">{T(l,'Oyunlarımız','Our games')}</h2>{okart(up,G[0],l,True)}<div class="dortlu">{''.join(okart(up,g,l) for g in G[1:])}</div></section>
+<section class="wrap"><h2 class="bas">{T(l,'Rehberler','Guides')}</h2><div class="uclu">{''.join(rkart(up,r,l) for r in R)}</div></section>
+<section class="wrap"><div class="serit"><div><h2>{T(l,'Hata mı buldun, fikrin mi var?','Found a bug, or have an idea?')}</h2><p>{T(l,'Gelen her mesajı okuyoruz.','We read every message.')}</p></div><a class="btn dolu" href="{up}{YOL['contact'][l]}">{T(l,'Bize yaz','Write to us')}</a></div></section>''',
       ld={'@context':'https://schema.org','@type':'Organization','name':'QUQUMAV','url':SITE,'logo':SITE+'img/icon-192.png','email':'info@ququmav.com','sameAs':['https://www.instagram.com/ququmav']})
     # --- oyunlar
     for g in G:
         up=T(l,'../','../../')
-        gal=''.join(f'<li>{im(up,g,i,g["ad"][l]+T(l," ekran görüntüsü "," screenshot ")+str(i))}</li>' for i in range(1,g['n']+1) if i!=g['kart'])
-        bol=''.join('<section><h2>'+e(b[0][l])+'</h2>'+''.join(f'<p>{e(p[l])}</p>' for p in b[1:])+'</section>' for b in g['bolum'])
+        say=range(1,7) if g['land'] else range(1,5)
+        gal=''.join(f'<li>{im(up,g,i,g["ad"][l]+T(l," ekran görüntüsü "," screenshot ")+str(i))}</li>' for i in say)
+        bol=''.join('<section class="ikili"><h2>'+e(b[0][l])+'</h2><div>'+''.join(f'<p>{e(p[l])}</p>' for p in b[1:])+'</div></section>' for b in g['bolum'])
         dl=''.join(f'<div><dt>{e(a[l])}</dt><dd>{e(b[l])}</dd></div>' for a,b in g['kunye'])
         sss=''.join(f'<details><summary>{e(q[l])}</summary><p>{e(a[l])}</p></details>' for q,a in g['sss'])
         plat=[x for x,k in (('Android','android'),('iOS','ios')) if g[k]]
         yaz('g:'+g['id'],l,f"{g['ad'][l]}: {g['tur'][l]} | QUQUMAV",g['ozet'][l],
-f'''<div class="oyun" style="--c:{g['renk']}">
-<section class="ohero"><div class="wrap ohg {'' if g['land'] else 'dikey'}"><div><img class="ikon" src="{up}img/{g['id']}.webp" alt="" width="96" height="96"><h1>{e(g['ad'][l])}</h1><p class="slogan">{e(g['slogan'][l])}</p><p>{e(g['ozet'][l])}</p>{magaza(g)}</div><div class="kare">{im(up,g,g['kart'],g['ad'][l],'fetchpriority="high"')}</div></div></section>
-<div class="wrap"><dl class="kunye">{dl}</dl></div>
-<ul class="galeri {'' if g['land'] else 'dik'}" tabindex="0" aria-label="{T(l,'Ekran görüntüleri','Screenshots')}">{gal}</ul>
-<div class="wrap metin">{bol}
-<section><h2>{T(l,'Nasıl oynanır?','How to play')}</h2><ol>{''.join(f'<li>{e(a[l])}</li>' for a in g['adim'])}</ol></section>
-<section><h2>{T(l,'Birkaç ipucu','A few tips')}</h2><ul>{''.join(f'<li>{e(a[l])}</li>' for a in g['ipucu'])}</ul></section>
-<section><h2>{T(l,'Sık sorulanlar','Common questions')}</h2>{sss}</section></div>
-<div class="wrap"><h2 class="bas">{T(l,'Bu oyunun rehberi','Guides for this game')}</h2><div class="rgrid">{''.join(rkart(up,RI[r],l) for r in g['rehber'])}</div>
-<p class="alt gz"><a href="{up}gizlilik/{g['id']}.html{T(l,'','#en')}">{e(g['ad'][l])}: {T(l,'gizlilik politikası','privacy policy')}</a></p></div></div>''',
-          img=f"img/oyun/{g['id']}-{g['kart']}.webp",
+f'''<section class="ohero" style="--c:{g['renk']}"><div class="wrap ohg"><div><div class="kb"><img src="{up}img/{g['id']}.webp" alt="" width="88" height="88"><div><h1>{e(g['ad'][l])}</h1><small>{e(g['tur'][l])}</small></div></div><p class="slogan">{e(g['ozet'][l])}</p>{magaza(g)}</div>{kp(up,g['id'],'fetchpriority="high"')}</div></section>
+<div class="wrap"><dl class="kunye">{dl}</dl>
+<h2 class="bas">{T(l,'Oyundan görüntüler','Screenshots')}</h2><ul class="galeri {'' if g['land'] else 'dik'}">{gal}</ul>
+<h2 class="bas">{T(l,'Oyun hakkında','About the game')}</h2>{bol}
+<div class="cift"><section><h2>{T(l,'Nasıl oynanır?','How to play')}</h2><ol>{''.join(f'<li>{e(a[l])}</li>' for a in g['adim'])}</ol></section>
+<section><h2>{T(l,'İpuçları','Tips')}</h2><ul>{''.join(f'<li>{e(a[l])}</li>' for a in g['ipucu'])}</ul></section></div>
+<h2 class="bas">{T(l,'Sık sorulanlar','Common questions')}</h2>{sss}
+<h2 class="bas">{T(l,'İlgili rehberler','Related guides')}</h2><div class="uclu">{''.join(rkart(up,r,l) for r in ([RI[x] for x in g['rehber']]+[x for x in R if x['id'] not in g['rehber']])[:3])}</div>
+<p class="gz"><a href="{up}gizlilik/{g['id']}.html{T(l,'','#en')}">{e(g['ad'][l])}: {T(l,'gizlilik politikası','privacy policy')}</a></p></div>''',
+          img=f"img/kapak/{g['id']}.webp",
           ld={'@context':'https://schema.org','@type':'VideoGame','name':g['ad'][l],'description':g['ozet'][l],'genre':g['tur'][l],'operatingSystem':', '.join(plat),'applicationCategory':'Game','image':f"{SITE}img/{g['id']}.webp",'offers':{'@type':'Offer','price':'0','priceCurrency':'TRY'},'publisher':{'@type':'Organization','name':'QUQUMAV','url':SITE}})
     # --- rehberler
     up=T(l,'../','../../')
     yaz('guides',l,T(l,'Oyun rehberleri | QUQUMAV','Game guides | QUQUMAV'),T(l,'QUQUMAV oyunları için taktikler, tablolar ve arka plan yazıları.','Tactics, tables and background reading for QUQUMAV games.'),
-f'''<section class="wrap sayfa"><h1>{T(l,'Rehberler','Guides')}</h1><p class="slogan">{T(l,'Takıldığın bölümü geçmek, altınını doğru yere harcamak ya da oyunun arkasındaki hikâyeyi öğrenmek için.','For getting past a tricky level, spending your gold wisely or learning the story behind a game.')}</p><div class="rgrid">{''.join(rkart(up,r,l) for r in R)}</div></section>''')
+f'''<section class="wrap sayfa"><h1>{T(l,'Rehberler','Guides')}</h1><p class="slogan">{T(l,'Takıldığın bölümü geçmek, altınını doğru yere harcamak ya da oyunun arkasındaki hikâyeyi öğrenmek için.','For getting past a tricky level, spending your gold wisely or learning the story behind a game.')}</p><div class="uclu">{''.join(rkart(up,r,l) for r in R)}</div></section>''')
     for r in R:
         g=GI[r['oyun']]; diger=[x for x in R if x is not r][:3]
         yaz('r:'+r['id'],l,f"{r['ad'][l]} | QUQUMAV",r['oz'][l],
-f'''<article class="wrap metin yazi" style="--c:{g['renk']}"><p class="tur"><a href="{up}{YOL['g:'+g['id']][l]}">{e(g['ad'][l])}</a></p><h1>{e(r['ad'][l])}</h1><p class="slogan">{e(r['oz'][l])}</p>
-<figure class="{'' if g['land'] else 'dik'}"><img src="{up}img/oyun/{r['img']}.webp" alt="{e(g['ad'][l])}" width="{boyut(g)[0]}" height="{boyut(g)[1]}"></figure>
-{md(r[T(l,'tr','en')])}
-<aside class="oyna"><img src="{up}img/{g['id']}.webp" alt="" width="72" height="72" loading="lazy"><div><b>{e(g['ad'][l])}</b><p>{e(g['slogan'][l])}</p>{magaza(g)}</div></aside></article>
-<section class="wrap"><h2 class="bas">{T(l,'Sıradaki rehberler','More guides')}</h2><div class="rgrid">{''.join(rkart(up,x,l) for x in diger)}</div></section>''',
-          img=f"img/oyun/{r['img']}.webp",ld={'@context':'https://schema.org','@type':'Article','headline':r['ad'][l],'description':r['oz'][l],'inLanguage':T(l,'tr','en'),'datePublished':'2026-12-30','image':f"{SITE}img/oyun/{r['img']}.webp",'author':{'@type':'Organization','name':'QUQUMAV'},'publisher':{'@type':'Organization','name':'QUQUMAV'}})
+f'''<div class="wrap yaziduzen"><article class="metin yazi"><p class="tur"><a href="{up}{YOL['g:'+g['id']][l]}">{e(g['ad'][l])}</a></p><h1>{e(r['ad'][l])}</h1><p class="slogan">{e(r['oz'][l])}</p>
+<figure>{kp(up,r['img'],'')}</figure>
+{md(r[T(l,'tr','en')])}</article>
+<aside>{okart(up,g,l)}</aside></div>
+<section class="wrap"><h2 class="bas">{T(l,'Sıradaki rehberler','More guides')}</h2><div class="uclu">{''.join(rkart(up,x,l) for x in diger)}</div></section>''',
+          img=f"img/kapak/{r['img']}.webp",ld={'@context':'https://schema.org','@type':'Article','headline':r['ad'][l],'description':r['oz'][l],'inLanguage':T(l,'tr','en'),'datePublished':'2026-12-30','image':f"{SITE}img/kapak/{r['img']}.webp",'author':{'@type':'Organization','name':'QUQUMAV'},'publisher':{'@type':'Organization','name':'QUQUMAV'}})
     # --- hakkımızda, iletişim
     up=T(l,'','../'); gl=lambda i:f'<a href="{up}{YOL["g:"+i][l]}">{e(GI[i]["ad"][l])}</a>'
     yaz('about',l,T(l,'Hakkımızda | QUQUMAV','About | QUQUMAV'),T(l,'QUQUMAV kimdir, hangi oyunları yapıyor, reklam ve güncelleme konusunda nasıl çalışıyor?','Who QUQUMAV is, which games we make and how we handle ads and updates.'),
-T(l,f'''<article class="wrap metin yazi"><h1>Hakkımızda</h1><p class="slogan">QUQUMAV, iPhone ve Android için oyun yapan bağımsız bir stüdyo.</p>
+T(l,f'''<div class="wrap"><article class="metin yazi"><h1>Hakkımızda</h1><p class="slogan">QUQUMAV, iPhone ve Android için oyun yapan bağımsız bir stüdyo.</p>
 <p>Adımızın içinde bir baykuş saklı. Logomuzdaki iki göz ve gaga, adın ilk harflerinden çıkıyor.</p>
 <h2>Ne tür oyunlar yapıyoruz?</h2><p>Tek bir türe bağlı kalmıyoruz. {gl('yeniceri')} çizgi film havasında bir Osmanlı macerası. {gl('kizil-zambak')} siluetlerle anlatılan karanlık bir samuray hikâyesi. {gl('sledge-smash')} ile {gl('block-core')} kısa molalara sığan bulmacalar. {gl('oyuncak-atolyesi')} ise çocuklar için.</p>
 <p>Ortak noktaları şu: indirir indirmez oynanıyorlar, hesap açmanı istemiyorlar ve bir bölüm birkaç dakikada bitiyor.</p>
 <h2>Oyunlar neden ücretsiz?</h2><p>Oyunlarımızı reklamlarla ayakta tutuyoruz. Ek altın, ipucu ya da yeniden doğma gibi ödüllü reklamları izlemek sana kalmış.</p>
 <h2>Güncellemeler</h2><p>Mağaza yorumlarını ve gelen e-postaları okuyoruz. Yeniçeri\'nin çevrimiçi modları, rütbe sistemi ve pek çok dövüş ayarı yayından sonra eklendi. Bir hata bulduysan <a href="{YOL['contact'][0]}">bize yaz</a>, en hızlı yol bu.</p>
-<h2>Verilerin</h2><p>Adını, telefonunu ya da e-postanı sormuyoruz. Her oyunun neyi neden kaydettiğini <a href="gizlilik/index.html">gizlilik sayfasında</a> tek tek yazdık.</p></article>''',
-f'''<article class="wrap metin yazi"><h1>About us</h1><p class="slogan">QUQUMAV is an independent studio making games for iPhone and Android.</p>
+<h2>Verilerin</h2><p>Adını, telefonunu ya da e-postanı sormuyoruz. Her oyunun neyi neden kaydettiğini <a href="gizlilik/index.html">gizlilik sayfasında</a> tek tek yazdık.</p></article></div>''',
+f'''<div class="wrap"><article class="metin yazi"><h1>About us</h1><p class="slogan">QUQUMAV is an independent studio making games for iPhone and Android.</p>
 <p>There is an owl hidden in our name. The two eyes and the beak in our logo come from its first letters.</p>
 <h2>What kind of games do we make?</h2><p>We don\'t stick to one genre. {gl('yeniceri')} is an Ottoman adventure with a cartoon spirit. {gl('kizil-zambak')} is a dark samurai story told in silhouettes. {gl('sledge-smash')} and {gl('block-core')} are puzzles that fit into a short break. {gl('oyuncak-atolyesi')} is for kids.</p>
 <p>What they share: you can play right after downloading, none of them asks you to open an account, and a level takes a few minutes.</p>
 <h2>Why are the games free?</h2><p>Ads keep our games running. Rewarded ads for extra gold, hints or a revive are up to you.</p>
 <h2>Updates</h2><p>We read store reviews and the e-mails we get. Yeniçeri\'s online modes, its rank system and many combat tweaks were added after release. If you find a bug, <a href="contact.html">write to us</a>. It is the quickest way to get it fixed.</p>
-<h2>Your data</h2><p>We don\'t ask for your name, phone number or e-mail. Our <a href="../gizlilik/index.html#en">privacy page</a> explains what each game stores and why.</p></article>'''))
+<h2>Your data</h2><p>We don\'t ask for your name, phone number or e-mail. Our <a href="../gizlilik/index.html#en">privacy page</a> explains what each game stores and why.</p></article></div>'''))
     konu=lambda s:'mailto:info@ququmav.com?subject='+__import__('urllib.parse').parse.quote(s)
     yaz('contact',l,T(l,'İletişim | QUQUMAV','Contact | QUQUMAV'),T(l,'QUQUMAV\'a hata bildirimi, öneri, iş birliği ve veri silme talepleri için ulaş.','Contact QUQUMAV about bugs, ideas, business or data deletion requests.'),
-T(l,f'''<article class="wrap metin yazi"><h1>İletişim</h1><p class="slogan">Bütün konular için tek adres: <a href="mailto:info@ququmav.com">info@ququmav.com</a></p>
+T(l,f'''<div class="wrap"><article class="metin yazi"><h1>İletişim</h1><p class="slogan">Bütün konular için tek adres: <a href="mailto:info@ququmav.com">info@ququmav.com</a></p>
 <h2>Hata bildirimi</h2><p>Sorunu hızlı bulabilmemiz için e-postana şunları ekle:</p><ul><li>Oyunun adı ve sürümü</li><li>Telefon modelin</li><li>Hangi bölümde, ne yaparken oldu?</li><li>Varsa ekran görüntüsü ya da kısa bir video</li></ul><div class="btns"><a class="btn dolu" href="{konu('Hata bildirimi')}">Hata bildir</a></div>
 <h2>Öneri ve iş birliği</h2><p>Yeni bölüm fikri, çeviri düzeltmesi, basın ya da reklam konusu fark etmez, aynı adrese yaz. Instagram\'da <a href="https://www.instagram.com/ququmav">@ququmav</a> hesabından da bizi takip edebilirsin.</p>
-<h2>Verilerimin silinmesini istiyorum</h2><p>Oyunun adını ve varsa kullanıcı adını yazman yeterli. Talebini en geç 30 gün içinde tamamlarız. Ayrıntılar <a href="gizlilik/index.html#veri-silme">gizlilik sayfasında</a>.</p></article>''',
-f'''<article class="wrap metin yazi"><h1>Contact</h1><p class="slogan">One address for everything: <a href="mailto:info@ququmav.com">info@ququmav.com</a></p>
+<h2>Verilerimin silinmesini istiyorum</h2><p>Oyunun adını ve varsa kullanıcı adını yazman yeterli. Talebini en geç 30 gün içinde tamamlarız. Ayrıntılar <a href="gizlilik/index.html#veri-silme">gizlilik sayfasında</a>.</p></article></div>''',
+f'''<div class="wrap"><article class="metin yazi"><h1>Contact</h1><p class="slogan">One address for everything: <a href="mailto:info@ququmav.com">info@ququmav.com</a></p>
 <h2>Reporting a bug</h2><p>These details help us find the problem quickly:</p><ul><li>The game and its version</li><li>Your phone model</li><li>Which level you were in and what you were doing</li><li>A screenshot or a short video, if you have one</li></ul><div class="btns"><a class="btn dolu" href="{konu('Bug report')}">Report a bug</a></div>
 <h2>Ideas and business</h2><p>Level ideas, translation fixes, press and advertising all go to the same address. You can also follow us on Instagram at <a href="https://www.instagram.com/ququmav">@ququmav</a>.</p>
-<h2>Deleting your data</h2><p>Tell us the game and your username, if you have one. We complete requests within 30 days. See the <a href="../gizlilik/index.html#data-deletion">privacy page</a> for details.</p></article>'''))
+<h2>Deleting your data</h2><p>Tell us the game and your username, if you have one. We complete requests within 30 days. See the <a href="../gizlilik/index.html#data-deletion">privacy page</a> for details.</p></article></div>'''))
 
 # --- gizlilik sayfaları: metne dokunmadan üst/alt menü yenilenir
 for f in sorted(os.listdir(S+'/gizlilik')):

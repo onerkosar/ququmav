@@ -1,6 +1,6 @@
 # Rehber yazıları. Gövde satırları: '## ' başlık, '| ' tablo satırı (ilk satır başlık), '- ' madde, diğerleri paragraf.
 R = [
- dict(id='yirmi-ada-gercek-tarih', oyun='yeniceri', img='yeniceri-3',
+ dict(id='yirmi-ada-gercek-tarih', oyun='yeniceri', img='r-tarih',
   ad=('Yeniçeri\'nin 20 adası: gerçekte ne olmuştu?','The 20 islands of Yeniçeri: what really happened?'),
   oz=('Oyundaki her ada gerçek bir sefere ya da efsaneye dayanıyor. 1453\'ten 1481\'e, hangisi zaferdi, hangisi hüsran?','Every island in the game is based on a real campaign or legend. From 1453 to 1481, which ones were victories and which were not?'),
   tr='''Yeniçeri bir çizgi film kadar şakacı bir oyun, ama ada sırası rastgele değil. Yirmi ada, II. Mehmed\'in hükümdarlığındaki seferleri 1453\'ten 1481\'e kadar izliyor. Oyunda her kaleyi fethediyorsun. Tarihte ise işler her zaman öyle gitmedi.
@@ -60,7 +60,7 @@ The siege began on 6 April 1453 and the city fell on 29 May. The game spends fiv
 ## What did we change?
 We exaggerated nearly everything. Real sieges could last months, and here you raise the banner in minutes. Nobody was slapped off a rampart, at least not in any record we have seen. Still, if finishing an island makes you curious about the campaign behind it, this list is a good place to start.'''),
 
- dict(id='yeniceri-ilk-ada', oyun='yeniceri', img='yeniceri-2',
+ dict(id='yeniceri-ilk-ada', oyun='yeniceri', img='r-ada',
   ad=('Yeniçeri\'de ilk adayı rahat geçmenin yolları','How to get through your first island in Yeniçeri'),
   oz=('Kalkanlı askerler, okçular, süvariler ve ilk boss. Yeni başlayanların en çok takıldığı yerler ve çözümleri.','Shields, archers, cavalry and the first boss. Where new players get stuck and what to do about it.'),
   tr='''İlk ada İstanbul Surları. Oyunun bütün temel hareketlerini burada öğreniyorsun, o yüzden acele etmene gerek yok. Aşağıdakiler ilk on bölümde işini epey kolaylaştırır.
@@ -104,7 +104,7 @@ Hot oil pours down while you climb. Wait while it falls and move when it stops. 
 ## The first boss
 The boss makes a clear wind-up before each attack. Roll when you see it, land two or three hits and back off again. Don\'t drink your sherbet until you are below half health. Beating the boss also unlocks Red Apple mode.'''),
 
- dict(id='sledge-smash-ozel-bloklar', oyun='sledge-smash', img='sledge-smash-3',
+ dict(id='sledge-smash-ozel-bloklar', oyun='sledge-smash', img='r-sledge',
   ad=('Sledge Smash\'teki 9 özel blok ve ne işe yaradıkları','The 9 special blocks in Sledge Smash and what they do'),
   oz=('Gaz tüpü satır yıkar, havai fişek çapraz gider, kolon çevresini indirir. Hangisi hangi bölümde çıkıyor, nasıl kullanılır?','Gas clears lines, fireworks go diagonal, columns bring down their neighbours. When each appears and how to use it.'),
   tr='''Sledge Smash\'in ilk otuz bölümü yalnızca malzemelerle ilgili: cam, ahşap, tuğla, beton. Sonra binaların içine özel bloklar girmeye başlıyor ve asıl bulmaca orada açılıyor. Hamle sayın dar olduğu için bu blokları tanımak, daha sert vurmaktan önemli.
@@ -148,7 +148,7 @@ A normal hit won\'t break steel. It takes a mega hit, which means two moves ever
 ## When to break the gold blocks
 Safes, ingots and diamonds don\'t help you demolish anything, they only pay. They still have to come down to finish the level, though. If one sits within range of an explosive, save your move and let the blast handle it.'''),
 
- dict(id='block-core-kusatma', oyun='block-core', img='block-core-2',
+ dict(id='block-core-kusatma', oyun='block-core', img='r-block',
   ad=('Block Core\'da kuşatmayı yönetmek','Managing the siege in Block Core'),
   oz=('Sayaç nasıl işliyor, zor bölümler neden zor, hangi güç kartı ne zaman alınır? Rakamlarla anlattık.','How the counter works, why hard levels are hard and which booster to buy when, with the numbers.'),
   tr='''Block Core\'da kaybeden çoğu oyuncu yer kalmadığı için değil, sayacı izlemediği için kaybediyor. Kuşatmanın nasıl çalıştığını bilmek oyunu epey değiştiriyor.
@@ -188,7 +188,7 @@ In most situations a 100-gold Roll buys you more moves than a 600-gold Laser. Co
 ## Don\'t waste the core blast
 It is tempting to fire the moment the ring fills, but a full ring will wait. Hold it until the counter is down to one. Fired when the blocks are close, it clears the space around the core in one go.'''),
 
- dict(id='kizil-zambak-ekipman', oyun='kizil-zambak', img='kizil-zambak-4',
+ dict(id='kizil-zambak-ekipman', oyun='kizil-zambak', img='r-kz',
   ad=('Kızıl Zambak\'ta akçeni neye harcamalısın?','What to spend your coins on in Kızıl Zambak'),
   oz=('Bileme, zırh, sadak ve on kılıç. Hangi geliştirme erken alınmalı, hangisi bekleyebilir?','Sharpening, armour, quivers and ten blades. What to buy early and what can wait.'),
   tr='''Kızıl Zambak\'ın marketi ilk bakışta kalabalık. İyi haber şu: ilk on perdede doğru üç şeye para harcarsan Gendō\'nun karşısına hazır çıkarsın.
@@ -242,7 +242,7 @@ Enter the tenth act with a full quiver and unspent souls. Dash through the boss\
 ## Drop in daily
 The daily gift on the main screen is 400 coins, which already covers the first tier of Sharpening.'''),
 
- dict(id='oyuncak-atolyesi-ebeveyn', oyun='oyuncak-atolyesi', img='oyuncak-atolyesi-5',
+ dict(id='oyuncak-atolyesi-ebeveyn', oyun='oyuncak-atolyesi', img='r-oyuncak',
   ad=('Oyuncak Atölyesi: ebeveynler için kısa bir rehber','Toy Workshop: a short guide for parents'),
   oz=('Çocuğun oyunda ne yapıyor, nerede zorlanabilir, reklamlar ve veriler nasıl işliyor?','What your child does in the game, where they may struggle and how ads and data work.'),
   tr='''Oyuncak Atölyesi\'nde kaybetmek yok. Süre sayılmıyor, can bitmiyor, yanlış parça ceza getirmiyor. Çocuk deneyerek ilerliyor. Yine de telefonu eline vermeden önce bilmek isteyeceğin birkaç şey var.
