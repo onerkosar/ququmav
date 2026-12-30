@@ -177,4 +177,10 @@ open(S+'/sitemap.xml','w').write(sm);
 rb=open(S+'/robots.txt').read()
 if 'Sitemap:' not in rb: open(S+'/robots.txt','a').write(f'\nSitemap: {SITE}sitemap.xml\n')
 open(S+'/404.html','w').write(f'''<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sayfa bulunamadı | QUQUMAV</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/style.css"></head><body>{nav('/',0,'home')}<main id="icerik" class="wrap metin yazi"><h1>Bu sayfa yıkılmış.</h1><p class="slogan">Aradığın adres taşınmış ya da hiç var olmamış olabilir. This page does not exist.</p><div class="btns"><a class="btn dolu" href="/">Ana sayfa</a><a class="btn" href="/en/">English</a></div></main>{foot('/',0)}</body></html>''')
+# tarayıcı eski style.css'i kullanmasın diye adrese içerik özeti eklenir
+import hashlib,glob
+v=hashlib.md5(open(S+'/style.css','rb').read()).hexdigest()[:8]
+for f in glob.glob(S+'/*.html')+[x for d in ('en','oyunlar','rehber','gizlilik','yeniceri','sledge-smash') for x in glob.glob(f'{S}/{d}/**/*.html',recursive=True)]:
+    t=open(f).read(); n=re.sub(r'style\.css(\?v=\w+)?"',f'style.css?v={v}"',t)
+    if n!=t: open(f,'w').write(n)
 print(len(urls),'sayfa')
