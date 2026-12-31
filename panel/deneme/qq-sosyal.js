@@ -147,8 +147,8 @@
       }
       if (BANNED) return;
       var st = stats(); if (!st) return;
-      var row = { n: ME.n, kz: st.kz | 0, lv: st.lv | 0, wv: st.wv | 0, wn: String(st.wn || '').slice(0, 30), gd: st.gd | 0, du: st.du | 0, rk: st.rk | 0, t: SV };
-      var sig = JSON.stringify([row.kz, row.lv, row.wv, row.gd, row.du, row.n, row.rk]);
+      var row = { n: ME.n, kz: st.kz | 0, lv: st.lv | 0, wv: st.wv | 0, wn: String(st.wn || '').slice(0, 30), gd: st.gd | 0, du: st.du | 0, rk: st.rk | 0, dm: st.dm | 0, dmk: String(st.dmk || ''), pm: st.pm | 0, pmk: String(st.pmk || ''), t: SV };
+      var sig = JSON.stringify([row.kz, row.lv, row.wv, row.gd, row.du, row.n, row.rk, row.dm, row.dmk, row.pm, row.pmk]);
       if (force || sig !== lastLb) req('PUT', R + '/lb/' + ME.k, row).then(function (r) { if (r.ok) lastLb = sig; });
     } catch (e) {}
   }
@@ -621,6 +621,15 @@
   // oyun her kaydettiğinde (bölüm sonu, satın alma, hediye…) birkaç saniye içinde buluta da gider
   var dT = 0, lastS = 0;
   function dirty() { if (!ME) return; clearTimeout(dT); var w = Math.max(3000, 10000 - (Date.now() - lastS)); dT = setTimeout(function () { lastS = Date.now(); sync(false); }, w); }
+  // ---------- Er Meydanı aylık sıralama (ana sayfa tablosu ve ay sonu ödülü) ----------
+  // Satırda bu ayın galibiyeti dm/dmk (ay anahtarı 'YYYY-MM', UTC), geçen ayınki pm/pmk. Sıralama: bu ay en çok kazanan.
+  function mbList(key, cb) { var mk = key, out = {}, n = 0;
+    function add(r, f, fk) { if (r.ok && r.j) for (var id in r.j) { var x = r.j[id]; if (!x || x[fk] !== mk) continue; var w = x[f] | 0; if (w <= 0) continue; if (!out[id] || out[id].w < w) out[id] = { k: id, n: String(x.n || '?'), w: w, rk: x.rk | 0 }; } }
+    var okAny = false;
+    function done() { if (++n < 2) return; var L = Object.keys(out).map(function (k) { return out[k]; }); L.sort(function (a, b) { return b.w - a.w || (a.n < b.n ? -1 : 1); }); cb({ ok: okAny, L: L }); }
+    ['dm', 'pm'].forEach(function (f) { req('GET', R + '/lb', undefined, '?orderBy=' + encodeURIComponent('"' + f + '"') + '&limitToLast=60').then(function (r) { if (r.ok) okAny = true; add(r, f, f + 'k'); done(); }); });
+  }
+  window.QQS_MB = { list: mbList, me: function () { return ME ? ME.k : null; } };
   window.QQS = { bar: function () { try { updBar(); } catch (e) {} }, dirty: dirty, open: { lb: openLb, board: openBoard, gifts: openGifts, acct: openAcct, inv: openInv }, _iv: { sync: ivLvSync, check: ivCheck, code: myCode }, me: function () { return ME; }, badName: badName, nameErr: nameErr, nkey: nkey, sync: sync, rk: function () { try { refreshAcct(); } catch (e) {} lbCache = {}; try { if (ME) sync(true); } catch (e) {} }, _gifts: function () { return GIFTS; } };
   var go = function () { try { mkBar(); updBar(); } catch (e) {} setTimeout(start, 2600); }; // düğmeler hemen, ağ işleri biraz sonra
   if (document.readyState === 'complete') go(); else window.addEventListener('load', go);

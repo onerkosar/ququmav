@@ -296,13 +296,19 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <div id="ek-list" class="hint">Yükleniyor…</div>
     <div class="btns"><button class="btn p" id="ek-kay" type="button">Kaydet</button><span class="saved" id="ek-ok"></span></div>
   </div>
-  <div class="box ycx"><h2>Giriş takvimi (7 gün)</h2><p class="d">Oyuncu her gün bir kez ödül alır. Gün kaçırırsa sıfırlanmaz, kaldığı günden devam eder; 7. günden sonra yeniden 1. güne döner. 7. gün haftanın kıyafeti verilir. Kıyafet oyuncuda zaten varsa, onun yerine aşağıdaki ek altın verilir. Takvim kıyafetleri çarşıda satılmaz, yalnız buradan gelir; oyuncunun Sandık'ında durur. Değişiklik oyunculara en geç 15 dakikada ulaşır.</p>
+  <div class="box ycx"><h2>Giriş takvimi (7 gün)</h2><p class="d">Oyuncu her gün bir kez ödül alır. Gün kaçırırsa sıfırlanmaz, kaldığı günden devam eder; 7. günden sonra yeniden 1. güne döner. 7. gün haftanın ödülü (kıyafet, kılıç ya da yay) verilir. Oyuncuda zaten varsa, onun yerine aşağıdaki ek altın verilir. Takvim kıyafetleri çarşıda satılmaz, yalnız buradan gelir; oyuncunun Sandık'ında durur. Değişiklik oyunculara en geç 15 dakikada ulaşır.</p>
     <label class="tg"><input type="checkbox" id="tk-on"> Takvim açık</label>
     <div class="form"><div class="f2"><label>1. gün altın<input id="tk-g0" type="number" min="0" max="100000" inputmode="numeric"></label><label>1. gün şerbet<input id="tk-s0" type="number" min="0" max="10" inputmode="numeric"></label><label>2. gün altın<input id="tk-g1" type="number" min="0" max="100000" inputmode="numeric"></label><label>2. gün şerbet<input id="tk-s1" type="number" min="0" max="10" inputmode="numeric"></label><label>3. gün altın<input id="tk-g2" type="number" min="0" max="100000" inputmode="numeric"></label><label>3. gün şerbet<input id="tk-s2" type="number" min="0" max="10" inputmode="numeric"></label><label>4. gün altın<input id="tk-g3" type="number" min="0" max="100000" inputmode="numeric"></label><label>4. gün şerbet<input id="tk-s3" type="number" min="0" max="10" inputmode="numeric"></label><label>5. gün altın<input id="tk-g4" type="number" min="0" max="100000" inputmode="numeric"></label><label>5. gün şerbet<input id="tk-s4" type="number" min="0" max="10" inputmode="numeric"></label><label>6. gün altın<input id="tk-g5" type="number" min="0" max="100000" inputmode="numeric"></label><label>6. gün şerbet<input id="tk-s5" type="number" min="0" max="10" inputmode="numeric"></label><label>7. gün altın<input id="tk-g6" type="number" min="0" max="100000" inputmode="numeric"></label><label>7. gün şerbet<input id="tk-s6" type="number" min="0" max="10" inputmode="numeric"></label></div>
       <div class="f2"><label>Kıyafet zaten varsa 7. gün ek altın<input id="tk-x" type="number" min="0" max="100000" inputmode="numeric"></label>
-      <label>Haftanın kıyafeti<select id="tk-it"></select><span class="hint" id="tk-ith"></span></label></div>
+      <label>Haftanın ödülü<select id="tk-it"></select><span class="hint" id="tk-ith"></span></label></div>
       <div id="tk-sw" style="display:flex;gap:6px;align-items:center;margin:2px 0 6px"></div>
       <div class="btns"><button class="btn p" id="tk-kay" type="button">Kaydet</button><span class="saved" id="tk-ok"></span></div>
+    </div>
+  </div>
+  <div class="box ycx"><h2>Aylık Er Meydanı ödülü</h2><p class="d">Ana menüdeki "Ayın Er Meydanı Enleri" tablosu, o ay rastgele maçta en çok kazanan ilk 10 oyuncuyu gösterir. Ay bitince (Türkiye saatiyle her ayın 1'i sabah 3'ten sonra) ilk 10, oyunu açtığında kendi sırasının ödülünü kendiliğinden alır. Hiçbir şey seçmediğin sırada tabloda "?" kutusu görünür; o sıraya ödül verilmez. Ödülü ayın sonuna kadar istediğin zaman değiştirebilirsin; oyunculara en geç 15 dakikada ulaşır.</p>
+    <label class="tg"><input type="checkbox" id="mr-on"> Aylık ödül açık</label>
+    <div class="form"><div class="mrt"><h3 class="sub">1. sıra</h3><div class="f2"><label>Altın<input id="mr-g0" type="number" min="0" max="1000000" inputmode="numeric"></label><label>Şerbet<input id="mr-s0" type="number" min="0" max="10" inputmode="numeric"></label><label>Mehter<input id="mr-m0" type="number" min="0" max="10" inputmode="numeric"></label></div><div class="f2"><label>1. eşya<select id="mr-a0"><option value="">Yok</option></select></label><label>2. eşya<select id="mr-b0"><option value="">Yok</option></select></label></div></div><div class="mrt"><h3 class="sub">2. sıra</h3><div class="f2"><label>Altın<input id="mr-g1" type="number" min="0" max="1000000" inputmode="numeric"></label><label>Şerbet<input id="mr-s1" type="number" min="0" max="10" inputmode="numeric"></label><label>Mehter<input id="mr-m1" type="number" min="0" max="10" inputmode="numeric"></label></div><div class="f2"><label>1. eşya<select id="mr-a1"><option value="">Yok</option></select></label><label>2. eşya<select id="mr-b1"><option value="">Yok</option></select></label></div></div><div class="mrt"><h3 class="sub">3. sıra</h3><div class="f2"><label>Altın<input id="mr-g2" type="number" min="0" max="1000000" inputmode="numeric"></label><label>Şerbet<input id="mr-s2" type="number" min="0" max="10" inputmode="numeric"></label><label>Mehter<input id="mr-m2" type="number" min="0" max="10" inputmode="numeric"></label></div><div class="f2"><label>1. eşya<select id="mr-a2"><option value="">Yok</option></select></label><label>2. eşya<select id="mr-b2"><option value="">Yok</option></select></label></div></div><div class="mrt"><h3 class="sub">4–10. sıra</h3><div class="f2"><label>Altın<input id="mr-g3" type="number" min="0" max="1000000" inputmode="numeric"></label><label>Şerbet<input id="mr-s3" type="number" min="0" max="10" inputmode="numeric"></label><label>Mehter<input id="mr-m3" type="number" min="0" max="10" inputmode="numeric"></label></div><div class="f2"><label>1. eşya<select id="mr-a3"><option value="">Yok</option></select></label><label>2. eşya<select id="mr-b3"><option value="">Yok</option></select></label></div></div>
+      <div class="btns"><button class="btn p" id="mr-kay" type="button">Kaydet</button><span class="saved" id="mr-ok"></span></div>
     </div>
   </div>
   <div class="box ycx"><h2>Duyuru panosu</h2><p class="d">Ana menüdeki pano düğmesinde açılan büyük duyuru sayfası. Yeni duyuru, oyuncu panoyu açıp kapatana kadar düğmede sayı olarak görünür; sonra "Okundu" yazar ama tekrar okunabilir.</p>
@@ -883,6 +889,19 @@ $('tk-kay').addEventListener('click',async()=>{const val={on:$('tk-on').checked,
  if(!confirm('Giriş takvimi ayarları kaydedilsin mi? Bütün oyuncuları etkiler.'))return;
  try{await set(ref(db,'g/yeniceri/cfg/tk'),val);ok('tk-ok',val.on?'Kaydedildi ✓':'Kaydedildi ✓ (takvim kapalı)');}catch(e){alert('Kaydedilemedi: '+(e.message||e));}});
 
+// ---- aylık Er Meydanı ödülü: cfg/mr = {on, t:[{g,s,m,it:['weapons:id',...]} ×4], t} ----
+(()=>{const C=(window.YC_VERI&&YC_VERI.cat)||[];const tc=id=>/^tw/.test(id)?'weapons':/^tb/.test(id)?'bows':'outfits';
+ const fill=s=>{for(const c of Object.keys(KATN)){const g=document.createElement('optgroup');g.label=KATN[c];for(const x of C.filter(i=>i.c===c)){const o=document.createElement('option');o.value=c+':'+x.k.slice(2);o.textContent=(x.i>=0?(x.i+1)+'. ada · ':'')+x.n+(x.p?' · '+nf(x.p)+' altın':'');g.appendChild(o);}s.appendChild(g);}
+  for(const [lab,re] of [['Takvim kıyafeti',/^tk/],['Takvim kılıcı',/^tw/],['Takvim yayı',/^tb/]]){const g=document.createElement('optgroup');g.label=lab;for(const o of TKL.filter(o=>re.test(o[0]))){const op=document.createElement('option');op.value=tc(o[0])+':'+o[0];op.textContent=o[1];g.appendChild(op);}s.appendChild(g);}};
+ for(let i=0;i<4;i++){fill($('mr-a'+i));fill($('mr-b'+i));}})();
+(async()=>{let v=null;try{v=(await get(ref(db,'g/yeniceri/cfg/mr'))).val();}catch(e){}v=v&&typeof v==='object'?v:{};$('mr-on').checked=v.on!==false;const T=Array.isArray(v.t)?v.t:[];
+ for(let i=0;i<4;i++){const x=T[i]||{};$('mr-g'+i).value=x.g||'';$('mr-s'+i).value=x.s||'';$('mr-m'+i).value=x.m||'';const it=Array.isArray(x.it)?x.it:[];
+  for(const [j,k] of [[0,'a'],[1,'b']]){const sel=$('mr-'+k+i);sel.value=it[j]&&[...sel.options].some(o=>o.value===it[j])?it[j]:'';}}})();
+$('mr-kay').addEventListener('click',async()=>{const val={on:$('mr-on').checked,t:[],t0:Date.now()};
+ for(let i=0;i<4;i++){const x={g:tkNum($('mr-g'+i).value,0,1000000)||0,s:tkNum($('mr-s'+i).value,0,10)||0,m:tkNum($('mr-m'+i).value,0,10)||0,it:[$('mr-a'+i).value,$('mr-b'+i).value].filter(Boolean)};val.t.push(x);}
+ if(!confirm('Aylık Er Meydanı ödülü kaydedilsin mi? Ay sonunda ilk 10 oyuncu bunu alır.'))return;
+ try{await set(ref(db,'g/yeniceri/cfg/mr'),val);ok('mr-ok','Kaydedildi ✓');}catch(e){alert('Kaydedilemedi: '+(e.message||e));}});
+
 // ---- hata ekranı ----
 const ERK='qq_err_ok';const erOk=()=>{try{return JSON.parse(localStorage.getItem(ERK)||'{}');}catch(e){return{};}};
 const vcmp=(a,b)=>{const x=String(a||'0').split('.').map(Number),y=String(b||'0').split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d;}return 0;};
@@ -1147,14 +1166,16 @@ table{font-size:13px}th,td{padding:7px 6px}th{font-size:11px}
 (function(){
  const E='yeniceri/esya/',img=(c,id)=>E+c+'/'+String(id).replace(/~/g,'_')+'.webp';
  const SRC={'gf-it':v=>{if(!v)return null;const i=v.indexOf(':');return img(v.slice(0,i),v.slice(i+1));},
+  'mr':v=>{if(!v)return null;const i=v.indexOf(':');return img(v.slice(0,i),v.slice(i+1));},
   'tk-it':(v,sel)=>{let id=v;if(!id){const m=/bu hafta: (.+)$/.exec(sel.options[0]?sel.options[0].textContent:'');if(m){const o=[...sel.options].find(x=>x.value&&x.textContent.replace(/^\d+\.\s*/,'')===m[1]);id=o&&o.value;}}return id?img(/^tw/.test(id)?'weapons':/^tb/.test(id)?'bows':'outfits',id):null;}};
  const ph='<span class="ph"></span>',ie=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  let cur=null;
- function face(sel,b){const o=sel.options[sel.selectedIndex],u=SRC[sel.id](sel.value,sel);const t=o?o.textContent:'';const g=o&&o.parentNode&&o.parentNode.label?o.parentNode.label:'';
+ const SF=id=>SRC[id]||(/^mr-[ab]\d$/.test(id)?SRC.mr:null);
+ function face(sel,b){const o=sel.options[sel.selectedIndex],u=SF(sel.id)(sel.value,sel);const t=o?o.textContent:'';const g=o&&o.parentNode&&o.parentNode.label?o.parentNode.label:'';
   b.innerHTML=(u?'<img loading="lazy" src="'+u+'" alt="">':ph)+'<span><b>'+ie(t)+'</b>'+(g?'<small>'+ie(g)+'</small>':'')+'<small>Değiştirmek için dokun</small></span><span class="ar">›</span>';b.dataset.v=sel.value;}
  function grid(){const sel=cur.sel,q=document.getElementById('ipQ').value.trim().toLocaleLowerCase('tr'),gr=document.getElementById('ipGr');let h='',lastG=null;
   for(const o of sel.options){const g=o.parentNode&&o.parentNode.label||'';const t=o.textContent;if(q&&!t.toLocaleLowerCase('tr').includes(q))continue;
-   if(g!==lastG){if(g)h+='<h4>'+ie(g)+'</h4>';lastG=g;}const u=SRC[sel.id](o.value,sel);
+   if(g!==lastG){if(g)h+='<h4>'+ie(g)+'</h4>';lastG=g;}const u=SF(sel.id)(o.value,sel);
    h+='<button type="button" class="ipt'+(o.value===sel.value?' on':'')+'" data-v="'+ie(o.value)+'">'+(u?'<img loading="lazy" src="'+u+'" alt="">':ph)+'<span>'+ie(t)+'</span></button>';}
   gr.innerHTML=h||'<p class="hint" style="grid-column:1/-1">Bulunamadı</p>';}
  function open(sel,b){cur={sel,b};document.getElementById('ipQ').value='';grid();document.getElementById('ipOv').classList.add('on');document.getElementById('ipGr').scrollTop=0;}
@@ -1162,10 +1183,10 @@ table{font-size:13px}th,td{padding:7px 6px}th{font-size:11px}
  document.getElementById('ipX').onclick=close;document.getElementById('ipOv').addEventListener('click',e=>{if(e.target.id==='ipOv')close();});
  document.getElementById('ipQ').addEventListener('input',()=>cur&&grid());
  document.getElementById('ipGr').addEventListener('click',e=>{const t=e.target.closest('.ipt');if(!t||!cur)return;const {sel,b}=cur;sel.value=t.dataset.v;sel.dispatchEvent(new Event('change',{bubbles:true}));face(sel,b);close();});
- function init(){for(const id of Object.keys(SRC)){const sel=document.getElementById(id);if(!sel||sel.dataset.ipk||!sel.options.length)continue;sel.dataset.ipk=1;sel.style.display='none';
+ function init(){for(const id of [...Object.keys(SRC).filter(k=>k!=='mr'),...[0,1,2,3].flatMap(i=>['mr-a'+i,'mr-b'+i])]){const sel=document.getElementById(id);if(!sel||sel.dataset.ipk||!sel.options.length)continue;sel.dataset.ipk=1;sel.style.display='none';
    const b=document.createElement('button');b.type='button';b.className='ipk';sel.insertAdjacentElement('afterend',b);face(sel,b);b.onclick=()=>open(sel,b);
    setInterval(()=>{if(b.dataset.v!==sel.value)face(sel,b);},600);}}
- window.addEventListener('load',()=>{init();let k=0;const iv=setInterval(()=>{init();if(++k>60||document.querySelectorAll('.ipk').length>=2)clearInterval(iv);},1000);});
+ window.addEventListener('load',()=>{init();let k=0;const iv=setInterval(()=>{init();if(++k>60||document.querySelectorAll('.ipk').length>=10)clearInterval(iv);},1000);});
 })();
 </script>
 
