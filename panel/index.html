@@ -231,7 +231,30 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 <section id="t-bl" class="hidden"><div id="ycayar"></div></section>
 <section id="t-dh" class="hidden">
-  <p class="note">Buradaki her şey oyunlara güncelleme atmadan gider. Oyun ayarları açılışta ve 15 dakikada bir alır; hediyeler ana menü açıkken yarım dakikada bir kontrol edilir.</p>
+  <p class="note">Buradaki her şey oyunlara güncelleme atmadan gider. Oyun ayarları açılışta ve yarım saatte bir alır; hediyeler ana menü açıkken yarım dakikada bir kontrol edilir.</p>
+  <div class="box ycx" id="pm-box"><h2>Kişisel mesaj ve ceza</h2><p class="d">Yazdığın kişinin ana sayfasında kendiliğinden açılır, "Anladım" diyene kadar durur. Ceza kısmını boş bırakırsan yalnız mesaj gider. Ana sayfada açılma ve cezalar yeni sürümde çalışır; eski sürümde mesaj yalnız hediye kutusuna düşer, ceza oyuncu güncelleyince işler.</p>
+    <div class="form">
+      <div class="f2">
+        <label>Kime<select id="pm-kim"><option value="n">Kullanıcı adına</option><option value="d">Telefon kimliğine</option></select></label>
+        <label>Kullanıcı adı / kimlik<input id="pm-hedef" placeholder="virgülle ayır: ali_kilic, emre"><span class="hint" id="pm-hh"></span></label>
+        <label>Tür<select id="pm-tur"><option value="mesaj">Mesaj</option><option value="uyari">Uyarı (kırmızı)</option></select></label>
+      </div>
+      <div class="f2"><label>Başlık (Türkçe, isteğe bağlı)<input id="pm-bt" maxlength="40" placeholder="Ocaktan sana mesaj var"></label><label>Başlık (İngilizce)<input id="pm-be" maxlength="40"></label></div>
+      <label>Mesaj (Türkçe)<textarea id="pm-nt" maxlength="500"></textarea></label>
+      <label>Mesaj (İngilizce, boşsa Türkçesi görünür)<textarea id="pm-ne" maxlength="500"></textarea></label>
+      <h3 class="sub">Ceza (isteğe bağlı)</h3>
+      <div class="f2">
+        <label>Silinecek altın<input id="pm-gold" type="number" min="0" max="10000000" inputmode="numeric" placeholder="0"><span class="hint">Altını yetmezse bakiyesi sıfırlanır, eksiye düşmez.</span></label>
+        <label>Silinecek galibiyet (toplam)<input id="pm-du" type="number" min="0" max="10000" inputmode="numeric" placeholder="0"></label>
+        <label>Bunun bu aya ait olanı<input id="pm-ay" type="number" min="0" max="10000" inputmode="numeric" placeholder="0"><span class="hint">Aylık sıralamadan düşer.</span></label>
+        <label>Geçen aya ait olanı<input id="pm-ga" type="number" min="0" max="10000" inputmode="numeric" placeholder="0"></label>
+        <label>Er Meydanı’nı kapat<select id="pm-ka"><option value="0">Kapatma</option><option value="1">1 gün</option><option value="3">3 gün</option><option value="7">7 gün</option><option value="30">30 gün</option><option value="3650">Süresiz</option></select></label>
+      </div>
+      <label class="tg"><input type="checkbox" id="pm-rk"> Er Meydanı rütbesini sıfırla</label>
+      <div class="btns"><button class="btn p" id="pm-gon" type="button">Gönder</button><button class="btn" id="pm-hile" type="button">Hile uyarısı metnini koy</button><button class="btn" id="pm-tem" type="button">Temizle</button><span class="saved" id="pm-ok"></span></div>
+    </div>
+    <h3 class="sub">Gönderilenler</h3><p class="hint">Okundu ve işlendi bilgisi, üstte seçili tarihlerdeki oyuncu kayıtlarından okunur; birkaç dakika gecikebilir.</p><div id="pm-list" class="hint">Yükleniyor…</div>
+  </div>
   <div class="box ycx"><h2>Hediye gönder</h2><p class="d">Oyuncunun ana menüsündeki hediye kutusuna düşer; okunana/alınana kadar kutu üstünde sayı görünür. Her hediyeyi her oyuncu sadece bir kez alabilir.</p>
     <div class="form">
       <div class="f2">
@@ -517,6 +540,22 @@ $('interval').onsubmit=e=>{
   if(from>to){alert('Başlangıç, bitiş tarihinden sonra olamaz.');return;}
   custom={from,to};period='custom';load();
 };
+// ---- az veri: biten günler tarayıcıda saklanır, bir daha indirilmez; bugün canlı dinleyiciden gelir ----
+const ON_={db:null,bel:{}};
+const onAc=()=>ON_.db||(ON_.db=new Promise(r=>{try{const q=indexedDB.open('qqpanel',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);}catch(e){r(null);}}));
+const onAl=async k=>{const d=await onAc();return d?new Promise(r=>{try{const q=d.transaction('k').objectStore('k').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r();}catch(e){r();}}):undefined;};
+const onKoy=async(k,v)=>{const d=await onAc();if(d)try{d.transaction('k','readwrite').objectStore('k').put(v,k);}catch(e){}};
+// gün bitip 14 saat geçince (başka saat dilimleri de kapanınca) kayıt kesinleşir
+const gunBitti=d=>Date.now()>new Date(d+'T00:00:00').getTime()+(24+14)*36e5;
+async function gunOku(game,yol,from,end){const O={},today=dstr(new Date()),eks=[];
+  for(let d=from;d<=end;d=shift(d,1)){const k=game+'/'+yol+'/'+d;
+    if(yol==='day'&&d===today&&GT.g===game&&GT.T){O[d]=JSON.parse(JSON.stringify(GT.T));continue;}
+    const m=ON_.bel[k];if(m&&Date.now()-m.t<(d===today?6e4:6e5)){if(m.v)O[d]=JSON.parse(JSON.stringify(m.v));continue;}
+    if(gunBitti(d)){const v=await onAl(k);if(v!==undefined){if(v)O[d]=v;continue;}}eks.push(d);}
+  await Promise.all(eks.map(async d=>{const k=game+'/'+yol+'/'+d,v=(await get(ref(db,'g/'+k))).val();if(gunBitti(d))await onKoy(k,v||null);else ON_.bel[k]={t:Date.now(),v:v&&JSON.parse(JSON.stringify(v))};if(v)O[d]=v;}));
+  return Object.fromEntries(Object.entries(O).sort((a,b)=>a[0]<b[0]?-1:1));}
+// cihaz listesi büyük ve yavaş değişir: yarım saatte bir
+async function devOku(game){const k=game+'/dev';let c=ON_.bel[k]||await onAl(k);if(!c||Date.now()-c.t>18e5){c={t:Date.now(),v:(await get(ref(db,'g/'+game+'/dev'))).val()||{}};await onKoy(k,c);}ON_.bel[k]=c;return Object.assign({},c.v);}
 async function load(){
   const id=++requestId,game=G,days=selectedDays(),from=days[0],to=days.at(-1),today=dstr(new Date());
   const label=period==='custom'?'Özel aralık':period==='y'?'Dün':period==='1'?'Bugün':'Son '+days.length+' gün';
@@ -531,15 +570,14 @@ async function load(){
   try{
     const read=(path,end)=>get(query(ref(db,'g/'+game+'/'+path),orderByKey(),startAt(from),endAt(end)));
     // Follow-up days are used only for retention.
-    const [dayS,devS,errS,adxS,cfgS]=await Promise.all([
-      read('day',shift(to,7)<today?shift(to,7):today),
-      get(ref(db,'g/'+game+'/dev')),read('err',to),read('adx',to),
+    const [day,dev,errS,adx,cfgS]=await Promise.all([
+      gunOku(game,'day',from,shift(to,7)<today?shift(to,7):today),
+      devOku(game),read('err',to),gunOku(game,'adx',from,to),
       changeGame?get(ref(db,'g/'+game+'/cfg')):null]);
     if(id!==requestId)return;
-    const day=dayS.val()||{},dev=devS.val()||{};
     for(const d in day)for(const key in day[d])if(isTest(key))delete day[d][key];
     for(const key in dev)if(isTest(key))delete dev[key];
-    DATA={game,days,day,dev,label,err:errS.val()||{},adx:adxS.val()||{},cfg:changeGame?cfgS.val()||{}:DATA.cfg};
+    DATA={game,days,day,dev,label,err:errS.val()||{},adx,cfg:changeGame?cfgS.val()||{}:DATA.cfg};
     document.querySelector('main').classList.remove('busy');
     render();
     if(changeGame)fillCfg();
@@ -607,16 +645,17 @@ function blmIzle(ids){if(BLM.g!==G||BLM.d!==dstr(new Date())||!BLM.bek)blmTemizl
       if(c.cur==null&&DATA&&DATA.game===B.g)for(const g of Object.keys(DATA.day).sort().reverse()){const r=DATA.day[g][id];if(r&&r.lv&&(c.cur=blmIleri(blmOku(r.lv)))!=null)break;}
       canliYaz();},e=>console.error('bölüm',e));}
   for(const k in B.c)if(B.c[k].un&&!ids.includes(k)&&simdi()-B.c[k].sig>300000){B.c[k].un();B.c[k].un=null;}}
+const kimAd=(id,n)=>{const a=typeof EM!=='undefined'&&EM.ad[id];return a?'<b title="'+esc(id)+'">'+esc(a)+'</b>':'<span title="'+esc(id)+'">'+esc(String(id).slice(0,n||6))+'…</span>';};
 const canliId=()=>Object.entries(RK.on[G]||{}).filter(([k,o])=>!isTest(k)&&o&&o.t>simdi()-150000).map(x=>x[0]);
 const rekAd=k=>k.startsWith('it_')?'Geçiş':(ADN[k.slice(3)]||k.slice(3));
 const rekOzet=c=>{if(!c||!c.sonAd)return'—';const a=c.sonAd,it=Object.keys(a).filter(k=>k.startsWith('it_')).reduce((t,k)=>t+a[k],0),rw=Object.entries(a).filter(([k])=>k.startsWith('rw_')).sort((x,y)=>y[1]-x[1]);
   const p=rw.map(([k,n])=>esc(rekAd(k))+(n>1?' ×'+n:''));if(it)p.push('Geçiş'+(it>1?' ×'+it:''));return p.length?(c.rek?'<b>son: '+esc(rekAd(c.rek))+'</b><br>':'')+p.join(', '):'<span style="color:var(--mut)">izlemedi</span>';};
 let ONSIRA='az';
-const onSure=id=>{const x=GT.T&&GT.T[id];return x?(+x.sec||0):0;};
+const onSure=id=>{const x=GT.T&&GT.T[id];if(!x)return 0;const o=(RK.on[G]||{})[id];return(+x.sec||0)+(o&&o.t>x.t?Math.min(330,(o.t-x.t)/1000):0);};
 function canliYaz(){const now=Date.now(),L=CANLI.slice();
   if(ONSIRA==='az')L.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);else{const k=ONSIRA==='cok'?-1:1;L.sort((a,b)=>k*(onSure(a[0])-onSure(b[0]))||(a[0]<b[0]?-1:1));}
-  $('tb-on').innerHTML=L.length?'<tr><th>Cihaz</th><th>Platform</th><th>Sürüm</th><th>Ekran</th><th>Bölüm</th><th class="n">Bugün oynadığı süre</th><th>Bugün izlediği reklam</th><th class="n">Son sinyal</th></tr>'+L.map(([id,o])=>{const c=BLM.c[id],ic=/^(play|null|win|lose|pausem|pause|result|revive|)$/.test(String(o.s??'')),a=esc(blmAd(c?c.cur:null));
-    return`<tr><td>${esc(id.slice(0,6))}…</td><td><span class="pill ${esc(o.p)}">${esc(o.p)}</span></td><td>${esc(o.v)}</td><td>${esc(scn(o.s))}</td><td>${!c||c.cur==null?'—':ic?'<b>'+a+'</b>':'<span style="color:var(--mut)">son: '+a+'</span>'}</td><td class="n"><b>${GT.T&&GT.T[id]?dur(onSure(id)):'—'}</b></td><td style="white-space:normal;min-width:130px">${rekOzet(c)}</td><td class="n">${Math.max(0,Math.round((now-o.t)/1000))} sn önce</td></tr>`;}).join(''):'<tr><td class="empty">Şu an oynayan yok.</td></tr>';}
+  $('tb-on').innerHTML=L.length?'<tr><th>Oyuncu</th><th>Platform</th><th>Sürüm</th><th>Ekran</th><th>Bölüm</th><th class="n">Bugün oynadığı süre</th><th>Bugün izlediği reklam</th><th class="n">Son sinyal</th></tr>'+L.map(([id,o])=>{const c=BLM.c[id],ic=/^(play|null|win|lose|pausem|pause|result|revive|)$/.test(String(o.s??'')),a=esc(blmAd(c?c.cur:null));
+    return`<tr><td>${kimAd(id)}</td><td><span class="pill ${esc(o.p)}">${esc(o.p)}</span></td><td>${esc(o.v)}</td><td>${esc(scn(o.s))}</td><td>${!c||c.cur==null?'—':ic?'<b>'+a+'</b>':'<span style="color:var(--mut)">son: '+a+'</span>'}</td><td class="n"><b>${GT.T&&GT.T[id]?dur(onSure(id)):'—'}</b></td><td style="white-space:normal;min-width:130px">${rekOzet(c)}</td><td class="n">${Math.max(0,Math.round((now-o.t)/1000))} sn önce</td></tr>`;}).join(''):'<tr><td class="empty">Şu an oynayan yok.</td></tr>';}
 let SVMIN={};
 function svCiz(D,days){const PN=p=>p==='ios'?'iPhone':p==='android'?'Android':p==='web'?'Tarayıcı':(p||'?');
    const VK=v=>String(v||'').split('.').map(x=>String((+x||0)+1e4)).join('.');
@@ -634,8 +673,8 @@ function svCiz(D,days){const PN=p=>p==='ios'?'iPhone':p==='android'?'Android':p=
 const GT={un:null,g:null,ilk:null,gor:{},bas:0};
 const vkx=v=>String(v||'').split('.').map(x=>String((+x||0)+1e4)).join('.');
 function gtIzle(){if(GT.g===G&&GT.un)return;if(GT.un){GT.un();GT.un=null;}const g=GT.g=G;GT.ilk=null;GT.gor={};GT.bas=Date.now();const today=dstr(new Date()),dd=new Date();dd.setDate(dd.getDate()-1);const dun=dstr(dd);
-  Promise.all([get(ref(db,'g/'+g+'/day/'+dun)),get(ref(db,'g/'+g+'/cfg/update'))]).then(([ys,cs])=>{if(GT.g!==g)return;const Y=ys.val()||{},C=cs.val()||{};
-    SVMIN=(C&&C.min)||{};GT.un=onValue(ref(db,'g/'+g+'/day/'+today),s=>{if(GT.g!==g)return;const T=s.val()||{};GT.T=T;gtYaz(T,Y,C);try{canliYaz();}catch(e){}try{if(DATA&&DATA.game===g&&DATA.days.includes(today)){const t2={};for(const k in T)if(!isTest(k))t2[k]=T[k];DATA.day[today]=t2;svCiz(DATA,DATA.days);}}catch(e){console.error('sv',e)}},e=>console.error('gt',e));}).catch(e=>console.error('gt',e));}
+  Promise.all([gunOku(g,'day',dun,dun),get(ref(db,'g/'+g+'/cfg/update'))]).then(([ys,cs])=>{if(GT.g!==g)return;const Y=ys[dun]||{},C=cs.val()||{};
+    SVMIN=(C&&C.min)||{};GT.un=onValue(ref(db,'g/'+g+'/day/'+today),s=>{if(GT.g!==g)return;const T=s.val()||{};GT.T=T;for(const k in T)if(T[k]&&T[k].u)EM.ad[k]=T[k].u;adYukle();gtYaz(T,Y,C);try{canliYaz();}catch(e){}try{if(DATA&&DATA.game===g&&DATA.days.includes(today)){const t2={};for(const k in T)if(!isTest(k))t2[k]=T[k];DATA.day[today]=t2;svCiz(DATA,DATA.days);}}catch(e){console.error('sv',e)}},e=>console.error('gt',e));}).catch(e=>console.error('gt',e));}
 function gtYaz(T,Y,C){const min=(C&&C.min)||{},PN=p=>p==='ios'?'iPhone':p==='android'?'Android':(p||'?'),R={},son=[];
   for(const [id,x] of Object.entries(T)){if(isTest(id)||!x||!x.v)continue;const p=x.p||'?',m=min[p]||'',o=R[p]||(R[p]={gor:0,gorUp:0,up:0,eski:0,yeni:0,top:0});o.top++;
     const gor=!!(x.ev&&x.ev.update_prompt),y=Y[id]&&Y[id].v,yeniMi=!m||vkx(x.v)>=vkx(m);
@@ -648,7 +687,7 @@ function gtYaz(T,Y,C){const min=(C&&C.min)||{},PN=p=>p==='ios'?'iPhone':p==='and
     kpi(PN(p)+' bugün güncelleyen',nf(o.up),'dünden beri sürüm atlayan',true)+kpi(PN(p)+' uyarıyı gören',nf(o.gor),o.gor?nf(o.gorUp)+' tanesi güncelledi ('+pct(o.gorUp,o.gor)+')':'bugün kimse görmedi')+
     kpi(PN(p)+' hâlâ eski sürümde',nf(o.eski),m?'bugün oynayan '+nf(o.top)+' kişiden':'—');}).join('')+kpi('Bu sayfayı açtığından beri',nf(simdi),'yeni güncelleyen ('+new Date(GT.bas).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+'’den beri)',true):'<div class="empty">Bugün henüz veri yok.</div>';
   son.sort((a,b)=>(b.yeni-a.yeni)||(b.t-a.t));
-  $('tb-gt').innerHTML=son.length?'<tr><th>Cihaz</th><th>Platform</th><th>Eski sürüm</th><th>Yeni sürüm</th><th>Uyarıyı gördü mü</th><th class="n">Ne zaman güncelledi</th><th class="n">Son oynama</th></tr>'+son.slice(0,30).map(o=>`<tr><td>${esc(o.id.slice(0,6))}…</td><td><span class="pill ${esc(o.p)}">${esc(o.p)}</span></td><td>${esc(o.eski)}</td><td><b>${esc(o.v)}</b></td><td>${o.gor?'evet':'hayır (kendisi güncelledi)'}</td><td class="n">${o.yeni?'<b>'+new Date(o.yeni).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+' (şimdi)</b>':'<span style="color:var(--mut)">bugün, sayfa açılmadan önce</span>'}</td><td class="n">${o.t?new Date(o.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'—'}</td></tr>`).join('')+(son.length>30?`<tr><td colspan="7" style="color:var(--mut)">… ve ${nf(son.length-30)} kişi daha</td></tr>`:''):'<tr><td class="empty">Bugün güncelleyen henüz yok.</td></tr>';}
+  $('tb-gt').innerHTML=son.length?'<tr><th>Cihaz</th><th>Platform</th><th>Eski sürüm</th><th>Yeni sürüm</th><th>Uyarıyı gördü mü</th><th class="n">Ne zaman güncelledi</th><th class="n">Son oynama</th></tr>'+son.slice(0,30).map(o=>`<tr><td>${kimAd(o.id)}</td><td><span class="pill ${esc(o.p)}">${esc(o.p)}</span></td><td>${esc(o.eski)}</td><td><b>${esc(o.v)}</b></td><td>${o.gor?'evet':'hayır (kendisi güncelledi)'}</td><td class="n">${o.yeni?'<b>'+new Date(o.yeni).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+' (şimdi)</b>':'<span style="color:var(--mut)">bugün, sayfa açılmadan önce</span>'}</td><td class="n">${o.t?new Date(o.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'—'}</td></tr>`).join('')+(son.length>30?`<tr><td colspan="7" style="color:var(--mut)">… ve ${nf(son.length-30)} kişi daha</td></tr>`:''):'<tr><td class="empty">Bugün güncelleyen henüz yok.</td></tr>';}
 function live(){gtIzle();const id=requestId;if(onRef)onRef();onRef=onValue(ref(db,'g/'+G+'/on'),s=>{if(id!==requestId)return;const v=s.val()||{},now=Date.now();
   CANLI=Object.entries(v).filter(([id,o])=>!isTest(id)&&o&&o.t>now-150000).sort((a,b)=>b[1].t-a[1].t);
   const k=$('kon');if(k)k.textContent=nf(CANLI.length);blmIzle(CANLI.map(x=>x[0]));canliYaz();});}
@@ -728,7 +767,7 @@ function render(){
      for(const k in o){const a=o[k]||{};if(k==='kizil'){if((a.s|0)+(a.w|0)+(a.l|0))u.kz=true;continue;}const n=num(k);if(n<0)continue;if((a.s|0)+(a.w|0)+(a.l|0)>0&&n>u.u)u.u=n;if((a.w|0)>0&&n>u.w)u.w=n;}
      u.p=x.p||u.p;u.v=x.v||u.v;u.t=Math.max(u.t,x.t||0);}
    const I=Object.entries(U).filter(([,o])=>o.u>=0).sort((a,b)=>b[1].u-a[1].u||b[1].w-a[1].w||b[1].t-a[1].t).slice(0,50);
-   $('tb-ileri').innerHTML=I.length?'<tr><th class="n">#</th><th>Kimlik</th><th>Cihaz</th><th>Ulaştığı en ileri bölüm</th><th>Kazandığı en ileri bölüm</th><th>Kızıl Elma</th><th class="n">Son görülme</th></tr>'+I.map(([id,o],i)=>`<tr><td class="n">${i+1}</td><td><button type="button" class="kopya" data-id="${esc(id)}" title="Kopyala" style="font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:3px 8px;cursor:pointer">${esc(id.slice(0,8))}…</button></td><td><span class="pill ${esc(o.p)}">${esc(o.p)}</span> ${esc(o.v||'')}</td><td><b>${esc(blmAd(String(o.u)))}</b></td><td>${o.w>=0?esc(blmAd(String(o.w))):'—'}</td><td>${o.kz?'Oynadı':'—'}</td><td class="n">${o.t?new Date(o.t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—'}</td></tr>`).join(''):'<tr><td class="empty">Henüz veri yok.</td></tr>';}
+   $('tb-ileri').innerHTML=I.length?'<tr><th class="n">#</th><th>Kimlik</th><th>Cihaz</th><th>Ulaştığı en ileri bölüm</th><th>Kazandığı en ileri bölüm</th><th>Kızıl Elma</th><th class="n">Son görülme</th></tr>'+I.map(([id,o],i)=>`<tr><td class="n">${i+1}</td><td><button type="button" class="kopya" data-id="${esc(id)}" title="Kopyala" style="font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:3px 8px;cursor:pointer">${kimAd(id,8)}</button></td><td><span class="pill ${esc(o.p)}">${esc(o.p)}</span> ${esc(o.v||'')}</td><td><b>${esc(blmAd(String(o.u)))}</b></td><td>${o.w>=0?esc(blmAd(String(o.w))):'—'}</td><td>${o.kz?'Oynadı':'—'}</td><td class="n">${o.t?new Date(o.t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—'}</td></tr>`).join(''):'<tr><td class="empty">Henüz veri yok.</td></tr>';}
   $('tb-hard').innerHTML=lt(L.filter(([k,o])=>k!=='kizil'&&k!=='endless'&&o.w+o.l>=5).sort((a,b)=>a[1].w/(a[1].w+a[1].l)-b[1].w/(b[1].w+b[1].l)).slice(0,15));
   const BB=BEST[G];$('b-kizil').classList.toggle('hidden',!BB);if(BB){$('b-kizil').querySelector('h2').textContent=BB.title;$('b-kizil').querySelector('.d').textContent=BB.d;}
   best.sort((a,b)=>b-a);{const md=best[Math.floor(best.length/2)]||0;$('r-kizil').innerHTML=best.length?row(BB?BB.top:'En yüksek',100,nf(best[0]))+row(BB?BB.mid:'Ortanca',best[0]?md/best[0]*100:0,nf(md))+row('Kaç kez oynandı',100,nf(best.length)+' (kişi × gün)'):'<div class="empty">Henüz veri yok.</div>';}
@@ -799,7 +838,7 @@ const sansKat=n=>Math.round((1+4*Math.min(30,Math.max(0,+n||0))/30)*100)/100;
 function tpYukle(){if(TP&&TP.g===G)return;const b=(DATA&&DATA.game===G&&DATA.cfg&&DATA.cfg.boost)||{};TP={g:G,on:!!(b.on&&b.auto)};}
 function tpCiz(){if(G!=='yeniceri'||!$('tb-tp'))return;tpYukle();$('tp-on').checked=TP.on;
  const L=TOPAD,kat=o=>{if(o.an==null)return '<span class="hint">eski sürüm</span>';if(!TP.on)return '<span class="hint">kapalı</span>';const k=sansKat(o.an);return '<b>'+String(k).replace('.',',')+'×</b> <span class="hint">(~%'+String(Math.round(4*k*10)/10).replace('.',',')+')</span>';};
- $('tb-tp').innerHTML=L.length?'<tr><th class="n">#</th><th>Kimlik</th><th>Cihaz</th><th class="n">Reklam (dönem)</th><th class="n">Ödüllü</th><th class="n">Geçiş</th><th class="n">Toplam reklam</th><th class="n">Gün</th><th class="n">Süre</th><th class="n">Son görülme</th><th class="n">Kişisel şans</th><th></th></tr>'+L.map(([id,o],i)=>`<tr><td class="n">${i+1}</td><td><button type="button" class="kopya" data-id="${esc(id)}" style="font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:3px 8px;cursor:pointer">${esc(id.slice(0,8))}…</button></td><td><span class="pill ${esc(o.p)}">${esc(o.p)}</span></td><td class="n"><b>${nf(o.rw+o.it)}</b></td><td class="n">${nf(o.rw)}</td><td class="n">${nf(o.it)}</td><td class="n">${o.an==null?'—':nf(o.an)}</td><td class="n">${nf(o.gun)}</td><td class="n">${dur(o.sec)}</td><td class="n">${o.t?new Date(o.t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—'}</td><td class="n">${kat(o)}</td><td><button type="button" class="btn" data-hd="${esc(id)}">Hediye</button></td></tr>`).join(''):'<tr><td class="empty">Bu dönemde reklam izleyen yok.</td></tr>';}
+ $('tb-tp').innerHTML=L.length?'<tr><th class="n">#</th><th>Kimlik</th><th>Cihaz</th><th class="n">Reklam (dönem)</th><th class="n">Ödüllü</th><th class="n">Geçiş</th><th class="n">Toplam reklam</th><th class="n">Gün</th><th class="n">Süre</th><th class="n">Son görülme</th><th class="n">Kişisel şans</th><th></th></tr>'+L.map(([id,o],i)=>`<tr><td class="n">${i+1}</td><td><button type="button" class="kopya" data-id="${esc(id)}" style="font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:3px 8px;cursor:pointer">${kimAd(id,8)}</button></td><td><span class="pill ${esc(o.p)}">${esc(o.p)}</span></td><td class="n"><b>${nf(o.rw+o.it)}</b></td><td class="n">${nf(o.rw)}</td><td class="n">${nf(o.it)}</td><td class="n">${o.an==null?'—':nf(o.an)}</td><td class="n">${nf(o.gun)}</td><td class="n">${dur(o.sec)}</td><td class="n">${o.t?new Date(o.t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—'}</td><td class="n">${kat(o)}</td><td><button type="button" class="btn" data-hd="${esc(id)}">Hediye</button></td></tr>`).join(''):'<tr><td class="empty">Bu dönemde reklam izleyen yok.</td></tr>';}
 $('tb-tp').addEventListener('click',e=>{const b=e.target.closest('[data-hd]');if(b)hedefSec(b.dataset.hd);});
 $('tp-on').addEventListener('change',e=>{tpYukle();TP.on=e.target.checked;tpCiz();});
 $('tp-kay').addEventListener('click',async()=>{tpYukle();const v={on:TP.on,auto:true,t:Date.now()};try{await set(ref(db,'g/'+G+'/cfg/boost'),v);if(DATA&&DATA.game===G){DATA.cfg=DATA.cfg||{};DATA.cfg.boost=v;}ok('tp-ok',TP.on?'Kaydedildi ✓ (kişisel şans açık)':'Kaydedildi ✓ (kişisel şans kapalı)');}catch(e){alert('Kaydedilemedi: '+(e.message||e));}});
@@ -831,6 +870,35 @@ $('gf-gon').addEventListener('click',async()=>{const kim=$('gf-kim').value,g={t:
   for(const h of hedef)u['gift/'+h+'/'+id]=g;u['giftlog/'+id]=Object.assign({hedef},g);}
  if(!confirm((kim==='all'?'HERKESE':hedef.length+' kişiye')+' gönderilsin mi?\n'+hediyeYaz(g)))return;
  try{await update(ref(db,'g/yeniceri'),u);ok('gf-ok','Gönderildi ✓');['gf-gold','gf-serbet','gf-mehter','gf-nt','gf-ne','gf-to'].forEach(i=>$(i).value='');$('gf-it').value='';gfCiz();}catch(e){alert('Gönderilemedi: '+(e.message||e));}});
+// ---- kişisel mesaj ve ceza: gift/<hedef>/<id> altına {pop,tur,bas,note,cz,ka}; oyun ana sayfada açar, cezayı bir kez işler ----
+const pmSay=(i,m)=>Math.max(0,Math.min(m,Math.round(+$(i).value||0))),pmAy=k=>{const d=new Date();return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+k,1)).toISOString().slice(0,7);};
+const pmCeza=g=>{const c=g.cz||{},p=[];if(c.gold)p.push('−'+nf(c.gold)+' altın');if(c.du)p.push('−'+nf(c.du)+' galibiyet');for(const a in c.ay||{})if(c.ay[a])p.push(a+' sıralamasından −'+nf(c.ay[a]));if(c.rk)p.push('rütbe sıfırlama');if(g.ka)p.push(g.ka>g.t+3e10?'Er Meydanı süresiz kapalı':'Er Meydanı '+tarih(g.ka)+' tarihine kadar kapalı');return p.join(' · ');};
+const pmIp=()=>{$('pm-hh').textContent=$('pm-kim').value==='n'?'Hesabın açık olduğu her telefona gider. Ceza her telefonda ayrı ayrı işler.':'Yalnız o telefona gider. Er Meydanı sayfasındaki oyuncu listesinden seçebilirsin.';};
+$('pm-kim').addEventListener('change',pmIp);pmIp();
+function pmTemiz(){['pm-hedef','pm-bt','pm-be','pm-nt','pm-ne','pm-gold','pm-du','pm-ay','pm-ga'].forEach(i=>$(i).value='');$('pm-tur').value='mesaj';$('pm-ka').value='0';$('pm-rk').checked=false;}
+$('pm-tem').addEventListener('click',pmTemiz);
+$('pm-hile').addEventListener('click',()=>{$('pm-tur').value='uyari';$('pm-bt').value='Ocaktan uyarı';$('pm-be').value='A warning from the Corps';
+ $('pm-nt').value='Yiğidim, er meydanı mertlik meydanıdır! İki telefonla kendi kendine güreş tuttuğunu gördük. Bu yolla aldığın galibiyetler ve altınlar geri alındı. Bir daha olursa er meydanının kapısı sana kapanır. Haydi, şimdi karşına gerçek bir yiğit al da bileğinin hakkıyla kazan!';
+ $('pm-ne').value='Brave one, the arena is a place of honour! We saw you fighting yourself with two phones. The wins and gold you got this way have been taken back. If it happens again, the arena will be closed to you. Now face a real rival and win fair and square!';});
+function pmSec(id){sekme('dh');$('pm-kim').value='d';pmIp();$('pm-hedef').value=id;$('pm-box').scrollIntoView({block:'start'});}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pmsec]');if(b)pmSec(b.dataset.pmsec);});
+// kimler okudu / kimde işlendi: yüklü günlerin kayıtlarındaki pm_<id> ve cz_<id>
+function pmDurum(id){const o=new Set(),c=new Set(),K=[];if(DATA&&DATA.game==='yeniceri')for(const d of DATA.days)K.push(DATA.day[d]);if(GT.g==='yeniceri'&&GT.T)K.push(GT.T);for(const D of K)for(const [k,r] of Object.entries(D||{})){const v=r&&r.ev;if(!v)continue;if(v['pm_'+id])o.add(k);if(v['cz_'+id])c.add(k);}return{o:o.size,c:c.size};}
+async function pmCiz(){const L=$('pm-list');if(!L)return;try{const v=(await get(yR('pmlog'))).val()||{};const R=Object.entries(v).sort((a,b)=>(b[1].t||0)-(a[1].t||0));
+ L.innerHTML=R.length?R.map(([id,g])=>{const z=pmCeza(g),d=pmDurum(id),h=g.hedef||[];return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)"><div style="flex:1;min-width:200px"><b>${esc((g.ad||h).join(', '))}</b> ${g.tur==='uyari'?emt('','Uyarı'):''}<br><span class="hint">${tarih(g.t)}${g.note&&g.note.tr?' · “'+esc(g.note.tr)+'”':''}</span>${z?'<br><span class="hint"><b>Ceza:</b> '+esc(z)+'</span>':''}<br><span class="hint">${d.o?'Okundu ✓ ('+d.o+' telefon)':'Okuma kaydı henüz yok'}${g.cz?' · '+(d.c?'Ceza işlendi ✓ ('+d.c+' telefon)':'Ceza henüz işlenmedi'):''}</span></div><button type="button" class="btn d" data-pmsil="${esc(id)}" data-hedef="${esc(h.join(','))}">Geri çek</button></div>`;}).join(''):'Henüz kişisel mesaj gönderilmedi.';}catch(e){L.textContent='Okunamadı: '+(e.message||e);}}
+$('pm-list').addEventListener('click',async e=>{const b=e.target.closest('[data-pmsil]');if(!b)return;if(!confirm('Geri çekilsin mi?\nOkunmamış mesaj kalkar, işlenmemiş ceza iptal olur, Er Meydanı yeniden açılır.\nİşlenmiş altın ve galibiyet silme geri gelmez; gerekirse hediye olarak altın gönder.'))return;
+ const id=b.dataset.pmsil,u={};u['pmlog/'+id]=null;for(const h of b.dataset.hedef.split(',').filter(Boolean))u['gift/'+h+'/'+id]=null;try{await update(ref(db,'g/yeniceri'),u);pmCiz();}catch(er){alert('Olmadı: '+(er.message||er));}});
+$('pm-gon').addEventListener('click',async()=>{const kim=$('pm-kim').value,t=Date.now(),g={t,pop:1,tur:$('pm-tur').value};
+ const nt=$('pm-nt').value.trim(),ne=$('pm-ne').value.trim(),bt=$('pm-bt').value.trim(),be=$('pm-be').value.trim();if(!nt&&!ne)return alert('Mesajı yaz.');g.note={tr:nt||ne,en:ne||nt};if(bt||be)g.bas={tr:bt||be,en:be||bt};
+ const gold=pmSay('pm-gold',1e7),du=pmSay('pm-du',1e4),a0=pmSay('pm-ay',1e4),a1=pmSay('pm-ga',1e4),rk=$('pm-rk').checked,gun=+$('pm-ka').value||0;
+ if(a0+a1>du)return alert('Bu ay ve geçen ayın galibiyetleri, silinecek toplam galibiyetten fazla olamaz.');
+ if(gold||du||rk){g.cz={gold,du,rk:rk?1:0};const ay={};if(a0)ay[pmAy(0)]=a0;if(a1)ay[pmAy(-1)]=a1;if(a0||a1)g.cz.ay=ay;}if(gun)g.ka=t+gun*864e5;
+ const ham=$('pm-hedef').value.split(/[,\n]/).map(x=>x.trim()).filter(Boolean),hedef=ham.map(x=>kim==='d'?'d_'+x.replace(/^d_/,'').toLowerCase():nkey(x));if(!hedef.length)return alert('Kime gideceğini yaz.');
+ if(kim==='d'){const k=hedef.find(h=>!/^d_[a-z0-9]{24}$/.test(h));if(k)return alert('Telefon kimliği 24 karakter olmalı: '+k.slice(2));}
+ else{const yok=[];for(const h of hedef)if(!h||!(await get(yR('names/'+h))).exists())yok.push(h||'(boş)');if(yok.length)return alert('Bu kullanıcı adları bulunamadı: '+yok.join(', '));}
+ const z=pmCeza(g);if(!confirm(ham.join(', ')+' için gönderilsin mi?\n\n'+g.note.tr+(z?'\n\nCEZA: '+z:'\n\nCeza yok, yalnız mesaj.')))return;
+ const id=yeniId(),u={},ad=ham.map(x=>kim==='d'&&EM.ad[x]?EM.ad[x]+' (telefon)':x);for(const h of hedef)u['gift/'+h+'/'+id]=g;u['pmlog/'+id]=Object.assign({hedef,ad},g);
+ try{await update(ref(db,'g/yeniceri'),u);ok('pm-ok','Gönderildi ✓');pmTemiz();pmCiz();}catch(e){alert('Gönderilemedi: '+(e.message||e));}});
 let BD={},BDE=null;const BDF=['bd-tt','bd-te','bd-xt','bd-xe','bd-img','bd-link','bd-lt'];
 function bdTemiz(){BDE=null;BDF.forEach(i=>$(i).value='');$('bd-gon').textContent='Panoya ekle';$('bd-vaz').style.display='none';}
 $('bd-vaz').addEventListener('click',bdTemiz);
@@ -931,7 +999,7 @@ function bdrCiz(D,days){if(!D)return;const all=[];for(const d of days){const o=D
  const GL=Object.values(G).sort((a,b)=>b.n-a.n);
  $('tb-bdl').innerHTML=GL.length?'<tr><th>Bölüm</th><th class="n">Bildirim</th><th class="n">Oyuncu</th><th>Türler</th><th>Son açıklama</th><th>Son</th></tr>'+GL.slice(0,100).map(o=>`<tr><td style="white-space:normal;min-width:150px">${esc(o.yer)}</td><td class="n">${nf(o.n)}</td><td class="n">${nf(o.u.size)}</td><td style="white-space:normal;min-width:140px">${Object.entries(o.ty).sort((a,b)=>b[1]-a[1]).map(([k,n])=>esc(k)+' ('+nf(n)+')').join('<br>')}</td><td style="white-space:normal;max-width:320px">${esc(o.son||'—')}</td><td>${o.t?new Date(o.t).toLocaleString('tr-TR'):''}</td></tr>`).join(''):'<tr><td class="empty">Seçilen dönemde bildirim yok.</td></tr>';
  const OK=bdOk(),goster=$('bd-rok').checked;let L=all.filter(e=>(!tv||(e.ty||'—')===tv)&&(!gv||(e.g||'')===gv));const okN=L.filter(e=>OK[e.id]).length;if(!goster)L=L.filter(e=>!OK[e.id]);
- $('tb-bd').innerHTML=L.length?'<tr><th>Zaman</th><th>Bölüm</th><th>Tür</th><th>Açıklama</th><th>Sürüm</th><th>Cihaz</th><th></th></tr>'+L.slice(0,300).map(e=>`<tr${OK[e.id]?' style="opacity:.5"':''}><td>${e.t?new Date(e.t).toLocaleString('tr-TR'):''}</td><td style="white-space:normal;min-width:140px">${esc(yerAd(e))}</td><td>${esc(e.ty||'—')}</td><td style="white-space:normal;max-width:380px">${esc(e.tx||'—')}</td><td>${esc(e.v||'')}<br><small class="hint">${esc(e.p||'')}</small></td><td><small class="hint">${esc(e.k||'')}<br>${esc(String(e.d||'').slice(0,8))}</small></td><td><button type="button" class="btn sm" data-bdk="${esc(e.id)}">${OK[e.id]?'Geri al':'Okundu'}</button></td></tr>`).join(''):`<tr><td class="empty">${okN?'Gösterilecek bildirim yok ('+nf(okN)+' okundu olarak gizli).':'Seçilen dönemde bildirim yok.'}</td></tr>`;
+ $('tb-bd').innerHTML=L.length?'<tr><th>Zaman</th><th>Bölüm</th><th>Tür</th><th>Açıklama</th><th>Sürüm</th><th>Cihaz</th><th></th></tr>'+L.slice(0,300).map(e=>`<tr${OK[e.id]?' style="opacity:.5"':''}><td>${e.t?new Date(e.t).toLocaleString('tr-TR'):''}</td><td style="white-space:normal;min-width:140px">${esc(yerAd(e))}</td><td>${esc(e.ty||'—')}</td><td style="white-space:normal;max-width:380px">${esc(e.tx||'—')}</td><td>${esc(e.v||'')}<br><small class="hint">${esc(e.p||'')}</small></td><td><small class="hint">${esc(e.k||'')}<br>${e.d?kimAd(e.d,8):''}</small></td><td><button type="button" class="btn sm" data-bdk="${esc(e.id)}">${OK[e.id]?'Geri al':'Okundu'}</button></td></tr>`).join(''):`<tr><td class="empty">${okN?'Gösterilecek bildirim yok ('+nf(okN)+' okundu olarak gizli).':'Seçilen dönemde bildirim yok.'}</td></tr>`;
  const yeni=all.filter(e=>!OK[e.id]).length;
  $('k-bd').innerHTML=kpi('Bildirim',nf(all.length),D.label,yeni>0)+kpi('Okunmamış',nf(yeni),'bu telefonda')+kpi('Bildiren oyuncu',nf(new Set(all.map(e=>e.d).filter(Boolean)).size),D.label)+kpi('Bildirilen bölüm',nf(GL.length),D.label);
  try{const tb=$('tab-bd');if(tb)tb.querySelector('.ts').textContent=yeni?'Bildirim ('+yeni+')':'Bildirim';}catch(_){}}
@@ -1009,14 +1077,16 @@ function emCiz(){if(tab!=='em'||!DATA||DATA.game!=='yeniceri')return;const days=
   rows('r-ems',[['2 kişi',oy[0]],['3 kişi',oy[1]],['4 kişi',oy[2]]].filter(x=>x[1]));
   const LG=days.flatMap(d=>Object.values(EM.log[d]||{})).filter(x=>x&&x.b).sort((a,b)=>b.b-a.b),yk=m=>['rnd','ark','otag'].filter(y=>m==='em'||y!=='rnd').map(y=>[EMY[y],LG.filter(x=>x.m===m&&x.y===y).length]).filter(x=>x[1]);
   rows('r-eme2',yk('em'));rows('r-ems2',yk('co'));
-  $('tb-eml').innerHTML=LG.length?'<tr><th>Saat</th><th>Oyun</th><th>Nasıl</th><th>Oyuncular</th><th>Harita / bölüm</th><th class="n">Süre</th></tr>'+LG.slice(0,40).map(x=>`<tr><td>${days.length>1?new Date(x.b).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})+' ':''}${emSaat(x.b)}</td><td>${emt(x.m==='co'?'co':'em',EMM[x.m]||'')}</td><td>${emt(EMY[x.y]?x.y:'',EMY[x.y]||'')}</td><td class="w">${Object.values(x.p||{}).map(p=>esc(p.n)).join(', ')}</td><td>${esc(x.a)}</td><td class="n">${dur(Math.max(0,(x.s-x.b)/1000))}</td></tr>`).join(''):'<tr><td class="empty">Panel açıkken görülen oyun henüz yok.</td></tr>';
+  $('tb-eml').innerHTML=LG.length?'<tr><th>Saat</th><th>Oyun</th><th>Nasıl</th><th>Oyuncular</th><th>Harita / bölüm</th><th class="n">Süre</th></tr>'+LG.slice(0,40).map(x=>`<tr><td>${days.length>1?new Date(x.b).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})+' ':''}${emSaat(x.b)}</td><td>${emt(x.m==='co'?'co':'em',EMM[x.m]||'')}</td><td>${emt(EMY[x.y]?x.y:'',EMY[x.y]||'')}</td><td class="w">${Object.values(x.p||{}).map(p=>esc(p.n)).join(', ')}${x.m!=='co'&&new Set(Object.values(x.p||{}).map(p=>p.n)).size<Object.values(x.p||{}).length?' <b style="color:var(--bad)">aynı hesap, iki telefon</b>':''}</td><td>${esc(x.a)}</td><td class="n">${dur(Math.max(0,(x.s-x.b)/1000))}</td></tr>`).join(''):'<tr><td class="empty">Panel açıkken görülen oyun henüz yok.</td></tr>';
   const K={};for(const s of S)for(const id in s.K){const a=s.K[id],o=K[id]||(K[id]={b:0,t:0,ag:0,w:0,l:0,s:0,son:0});for(const f of ['b','t','ag','w','l','s'])o[f]+=a[f];o.son=Math.max(o.son,a.son);}
   const KL=Object.entries(K).sort((a,b)=>(b[1].b+b[1].t+b[1].ag+b[1].s)-(a[1].b+a[1].t+a[1].ag+a[1].s)||b[1].son-a[1].son);
-  $('tb-emo').innerHTML=KL.length?'<tr><th>Oyuncu</th><th class="n">Bire bir</th><th class="n">Takım</th><th class="n">Talim Ağası</th><th class="n">Kazandı / kaybetti</th><th class="n">Yoldaşla Sefer</th><th class="n">Oyunda son görülme</th></tr>'+KL.slice(0,60).map(([id,o])=>`<tr><td>${emAd(id)}</td><td class="n">${nf(o.b)}</td><td class="n">${nf(o.t)}</td><td class="n">${nf(o.ag)}</td><td class="n">${nf(o.w)} / ${nf(o.l)}</td><td class="n">${nf(o.s)}</td><td class="n">${o.son?rkZaman(o.son):'—'}</td></tr>`).join('')+(KL.length>60?'<tr><td colspan="7" class="hint">… ve '+nf(KL.length-60)+' kişi daha</td></tr>':''):'<tr><td class="empty">Bu dönemde oynayan yok.</td></tr>';
+  $('tb-emo').innerHTML=KL.length?'<tr><th>Oyuncu</th><th class="n">Bire bir</th><th class="n">Takım</th><th class="n">Talim Ağası</th><th class="n">Kazandı / kaybetti</th><th class="n">Yoldaşla Sefer</th><th class="n">Oyunda son görülme</th><th></th></tr>'+KL.slice(0,60).map(([id,o])=>`<tr><td>${emAd(id)}</td><td class="n">${nf(o.b)}</td><td class="n">${nf(o.t)}</td><td class="n">${nf(o.ag)}</td><td class="n">${nf(o.w)} / ${nf(o.l)}</td><td class="n">${nf(o.s)}</td><td class="n">${o.son?rkZaman(o.son):'—'}</td><td><button type="button" class="btn" style="min-height:34px;padding:6px 10px;font-size:13px;white-space:nowrap" data-pmsec="${esc(id)}">Mesaj / ceza</button></td></tr>`).join('')+(KL.length>60?'<tr><td colspan="8" class="hint">… ve '+nf(KL.length-60)+' kişi daha</td></tr>':''):'<tr><td class="empty">Bu dönemde oynayan yok.</td></tr>';
   const LB=Object.values(EM.lb||{}).filter(x=>x&&(x.du|0)>0).sort((a,b)=>b.du-a.du).slice(0,20);
   $('tb-emr').innerHTML=LB.length?'<tr><th class="n">Sıra</th><th>Oyuncu</th><th class="n">Galibiyet</th><th>Rütbe</th></tr>'+LB.map((x,i)=>`<tr><td class="n">${i+1}</td><td><b>${esc(x.n)}</b></td><td class="n">${nf(x.du)}</td><td>${(x.rk|0)>0?esc(EMR[(x.rk|0)-1]||'—'):'<span class="hint">henüz yok</span>'}</td></tr>`).join(''):'<tr><td class="empty">Henüz galibiyet yok.</td></tr>';}
+// kullanıcı adları: çevrimiçi listede ve tablolarda telefon kodu yerine ad görünür
+async function adYukle(){if(EM.adB||Date.now()-(EM.adN||0)<18e5||!auth.currentUser)return;EM.adB=true;try{for(const x of Object.values((await get(yR('names'))).val()||{}))if(x&&x.d&&!EM.ad[x.d])EM.ad[x.d]=x.n;EM.adN=Date.now();canliYaz();}catch(e){console.error('adlar',e);}finally{EM.adB=false;}}
 async function emYan(){if(G!=='yeniceri'||!auth.currentUser||!DATA)return;gtIzle();const a=DATA.days[0]+DATA.days.at(-1);
-  try{if(Date.now()-EM.adT>300000){const [n,l]=await Promise.all([get(yR('names')),get(yR('lb'))]);EM.ad={};for(const x of Object.values(n.val()||{}))if(x&&x.d)EM.ad[x.d]=x.n;EM.lb=l.val()||{};EM.adT=Date.now();}
+  try{if(Date.now()-EM.adT>900000){await adYukle();const l=await get(yR('lb'));EM.lb=l.val()||{};EM.adT=Date.now();}
     if(EM.logA!==a){EM.logA=a;EM.log=(await get(query(yR('erlog'),orderByKey(),startAt(DATA.days[0]),endAt(DATA.days.at(-1))))).val()||{};EM.sig='';}}catch(e){console.error('er meydanı',e);EM.logA='';}}
 function emAc(){EM.son=0;EM.sig='';emCanli();emTik();emYan().then(emCiz);}
 setInterval(()=>{emTik();if(tab==='em')emYan().then(emCiz).catch(e=>console.error(e));},3000);
@@ -1047,7 +1117,7 @@ $('bd-gon').addEventListener('click',async()=>{const tt=$('bd-tt').value.trim(),
  const p={t:BDE&&BD[BDE]&&BD[BDE].t||Date.now(),title:{tr:tt||te,en:te||tt},text:{tr:xt||xe,en:xe||xt}};const img=$('bd-img').value.trim(),ln=$('bd-link').value.trim(),lt=$('bd-lt').value.trim();
  if(img){if(!/^https:\/\//.test(img))return alert('Resim bağlantısı https ile başlamalı.');p.img=img;}if(ln){if(!/^https:\/\//.test(ln))return alert('Buton bağlantısı https ile başlamalı.');p.link=ln;if(lt)p.linkText={tr:lt,en:lt};}
  try{const duz=!!BDE;await set(ref(db,'g/yeniceri/cfg/board/'+(BDE||yeniId())),p);ok('bd-ok',duz?'Duyuru güncellendi ✓':'Panoya eklendi ✓');bdTemiz();bdCiz();}catch(e){alert('Eklenemedi: '+(e.message||e));}});
-function dhAc(){if(G==='yeniceri'){gfCiz();bdCiz();}}
+function dhAc(){if(G==='yeniceri'){pmCiz();gfCiz();bdCiz();}}
 
 // ---------- kullanıcı adları ----------
 let KA=null;
@@ -1089,9 +1159,9 @@ $('s-ann').onclick=()=>{const t=$('n-tt').value.trim(),x=$('n-xt').value.trim();
 async function annStats(){const box=$('ann-sx');if(!box)return;const n=(DATA&&DATA.cfg&&DATA.cfg.ann)||{};
   const st=n.from||(n.id&&+String(n.id).slice(1))||0;if(!n.id){box.textContent='Henüz yayınlanmış duyuru yok.';return;}
   const g=G,from=dstr(new Date(st)),to=dstr(new Date());box.textContent='Yükleniyor…';
-  try{const s=await get(query(ref(db,'g/'+g+'/day'),orderByKey(),startAt(from),endAt(to)));if(g!==G)return;
+  try{const s=await gunOku(g,'day',from,to);if(g!==G)return;
     let gv=0,gk=0;const V=new Set(),K=new Set();
-    s.forEach(d=>{d.forEach(c=>{if(isTest(c.key))return;const e=(c.val()||{}).ev||{},v=(e.ann_view||{}).n|0,k=(e.ann_click||{}).n|0;if(v){gv+=v;V.add(c.key);}if(k){gk+=k;K.add(c.key);}});});
+    Object.values(s).forEach(d=>{Object.entries(d||{}).forEach(([ck,cv])=>{const c={key:ck};if(isTest(ck))return;const e=(cv||{}).ev||{},v=(e.ann_view||{}).n|0,k=(e.ann_click||{}).n|0;if(v){gv+=v;V.add(c.key);}if(k){gk+=k;K.add(c.key);}});});
     box.innerHTML='Gösterilen: <b>'+nf(V.size)+'</b> kişi ('+nf(gv)+' kez)<br>Linke tıklayan: <b>'+nf(K.size)+'</b> kişi ('+nf(gk)+' kez)<br>Tıklama oranı: <b>'+pct(K.size,V.size)+'</b><br><span style="opacity:.75">'+esc(from)+' – bugün arası'+(n.link?'':' · bu duyuruda link yok')+'</span>';
   }catch(e){box.textContent='Okunamadı: '+(e.message||e);}}
 $('ann-rf').onclick=annStats;
