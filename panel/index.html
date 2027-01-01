@@ -255,12 +255,13 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     </div>
     <h3 class="sub">Gönderilenler</h3><p class="hint">Okundu ve işlendi bilgisi, üstte seçili tarihlerdeki oyuncu kayıtlarından okunur; birkaç dakika gecikebilir.</p><div id="pm-list" class="hint">Yükleniyor…</div>
   </div>
-  <div class="box ycx" id="fl-box"><h2>Falaka Meydanı</h2><p class="d">Seçtiğin oyuncu herkesin ana sayfasında falakaya yatar. Adı gizli görünür (hasan yerine h...n). Kendi telefonunda önce uyarı açılır, sonra falakada kendi karakterini görür. Süre dolunca kendiliğinden kalkar. Yeni sürümde çalışır, oyunlara en geç yarım saatte ulaşır.</p>
+  <div class="box ycx" id="fl-box"><h2>Falaka Meydanı</h2><p class="d">Seçtiğin oyuncu herkesin ana sayfasında falakaya yatar. Adının yalnız başı görünür (hasan yerine has...), görünecek yazıyı değiştirebilirsin. Kendi telefonunda önce uyarı açılır, sonra falakada kendi karakterini görür. Süre dolunca kendiliğinden kalkar. Yeni sürümde çalışır, oyunlara en geç yarım saatte ulaşır.</p>
     <div class="form">
       <div class="f2">
         <label>Kimi<select id="fl-kim"><option value="n">Kullanıcı adına göre</option><option value="d">Telefon kimliğine göre</option></select></label>
         <label>Kullanıcı adı / kimlik<input id="fl-hedef" placeholder="ali_kilic"></label>
-        <label>Oyundaki adı (telefon kimliğinde, bulunamazsa yaz)<input id="fl-ad" maxlength="14"><span class="hint">Herkese görünecek: <b id="fl-giz">-</b></span></label>
+        <label>Oyundaki adı (telefon kimliğinde, bulunamazsa yaz)<input id="fl-ad" maxlength="14"></label>
+        <label>Herkese görünecek yazı<input id="fl-gor" maxlength="14"><span class="hint">İstersen değiştir, en fazla 11 harf. Sonuna üç nokta kendiliğinden gelir.</span></label>
       </div>
       <div class="f2">
         <label>Sebep<select id="fl-s"><option value="kendi">İki telefonla kendi kendine güreş tuttu</option><option value="hile">Hile yaparken yakalandı</option><option value="kufur">Ağzını bozdu</option><option value="kacak">Er meydanından kaçtı</option><option value="">Kendim yazacağım</option></select></label>
@@ -918,23 +919,26 @@ $('pm-gon').addEventListener('click',async()=>{const kim=$('pm-kim').value,t=Dat
  const id=yeniId(),u={},ad=ham.map(x=>kim==='d'&&EM.ad[x]?EM.ad[x]+' (telefon)':x);for(const h of hedef)u['gift/'+h+'/'+id]=g;u['pmlog/'+id]=Object.assign({hedef,ad},g);
  try{await update(ref(db,'g/yeniceri'),u);ok('pm-ok','Gönderildi ✓');pmTemiz();pmCiz();}catch(e){alert('Gönderilemedi: '+(e.message||e));}});
 // ---- Falaka Meydanı: cfg/falaka/<id> = {n:gizli ad, s:sebep, m, t, to} (herkes okur; kimlik yazılmaz), uyarı gift/<hedef>/<id> {pop, fal} ----
-const flGizle=n=>{const a=[...String(n).trim()];return a.length<3?(a[0]||'')+'.':a[0]+'.'.repeat(Math.min(4,a.length-2))+a[a.length-1];};
+// oyundaki (#123) denetim sonu '...' ile biten yazıyı olduğu gibi gösterir; başka biçimi kendisi kısaltır
+const flSon=t=>{const q=[...String(t).trim().replace(/[.…\s]+$/,'')].slice(0,11).join('').trim();return q?q+'...':'';};
+const flGizle=n=>{const a=[...String(n).trim()];return flSon(a.slice(0,Math.max(2,Math.min(5,Math.ceil(a.length/2)))).join(''));};let flEl=false;
 const FL_NT='Yiğidim, Paşa seni falakaya yatırdı, bütün ocak seyrediyor! Bir daha yaparsan ocak dışı kalırsın!',FL_NE='Brave one, the Pasha has punished you and the whole Corps is watching! Do it again and you’re out of the Corps!';
 $('fl-nt').value=FL_NT;$('fl-ne').value=FL_NE;
 const flAd=()=>{const x=$('fl-hedef').value.trim(),el=$('fl-ad').value.trim();return el||($('fl-kim').value==='d'?EM.ad[x.replace(/^d_/,'').toLowerCase()]||'':x);};
-const flOn=()=>{const a=flAd();$('fl-giz').textContent=a?flGizle(a):'-';$('fl-oz').classList.toggle('hidden',$('fl-s').value!=='');};
-['fl-hedef','fl-ad'].forEach(i=>$(i).addEventListener('input',flOn));['fl-kim','fl-s'].forEach(i=>$(i).addEventListener('change',flOn));
+const flOn=()=>{const a=flAd();if(!flEl)$('fl-gor').value=a?flGizle(a):'';$('fl-oz').classList.toggle('hidden',$('fl-s').value!=='');};
+['fl-hedef','fl-ad'].forEach(i=>$(i).addEventListener('input',flOn));$('fl-gor').addEventListener('input',()=>{flEl=!!$('fl-gor').value.trim();});['fl-kim','fl-s'].forEach(i=>$(i).addEventListener('change',flOn));
 async function flCiz(){const L=$('fl-list');if(!L)return;try{const [v,lg]=await Promise.all([get(yR('cfg/falaka')),get(yR('pmlog'))]).then(a=>a.map(x=>x.val()||{}));const R=Object.entries(v).sort((a,b)=>(b[1].t||0)-(a[1].t||0));
- L.innerHTML=R.length?R.map(([id,f])=>{const g=lg[id]||{},o=document.querySelector('#fl-s option[value="'+(f.s||'')+'"]'),s=f.s&&o?o.textContent:(f.m&&f.m.tr)||'';return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)"><div style="flex:1;min-width:200px"><b>${esc((g.ad||[]).join(', ')||f.n)}</b> <span class="hint">(oyunda ${esc(f.n)})</span><br><span class="hint">${esc(s)} · ${f.to>Date.now()?tarih(f.to)+' tarihinde biter':'Süresi doldu'}</span></div><button type="button" class="btn d" data-flsil="${esc(id)}" data-hedef="${esc((g.hedef||[]).join(','))}">${f.to>Date.now()?'Affet':'Sil'}</button></div>`;}).join(''):'Falakada kimse yok.';}catch(e){L.textContent='Okunamadı: '+(e.message||e);}}
+ L.innerHTML=R.length?R.map(([id,f])=>{const g=lg[id]||{},o=document.querySelector('#fl-s option[value="'+(f.s||'')+'"]'),s=f.s&&o?o.textContent:(f.m&&f.m.tr)||'';return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)"><div style="flex:1;min-width:200px"><b>${esc((g.ad||[]).join(', ')||f.n)}</b> <span class="hint">(oyunda ${esc(f.n)})</span><br><span class="hint">${esc(s)} · ${f.to>Date.now()?tarih(f.to)+' tarihinde biter':'Süresi doldu'}</span></div><button type="button" class="btn" data-flyaz="${esc(id)}" data-n="${esc(f.n)}">Yazıyı değiştir</button><button type="button" class="btn d" data-flsil="${esc(id)}" data-hedef="${esc((g.hedef||[]).join(','))}">${f.to>Date.now()?'Affet':'Sil'}</button></div>`;}).join(''):'Falakada kimse yok.';}catch(e){L.textContent='Okunamadı: '+(e.message||e);}}
 $('fl-list').addEventListener('click',async e=>{const b=e.target.closest('[data-flsil]');if(!b||!confirm('Falakadan kalksın mı?'))return;const id=b.dataset.flsil,u={};u['cfg/falaka/'+id]=null;u['pmlog/'+id]=null;for(const h of b.dataset.hedef.split(',').filter(Boolean))u['gift/'+h+'/'+id]=null;try{await update(ref(db,'g/yeniceri'),u);flCiz();pmCiz();}catch(er){alert('Olmadı: '+(er.message||er));}});
+$('fl-list').addEventListener('click',async e=>{const b=e.target.closest('[data-flyaz]');if(!b)return;const v=prompt('Herkese görünecek yazı (en fazla 11 harf, sonuna üç nokta gelir):',b.dataset.n);if(v==null)return;const n=flSon(v);if(!n)return alert('Yazı boş olamaz.');try{await set(yR('cfg/falaka/'+b.dataset.flyaz+'/n'),n);flCiz();}catch(er){alert('Olmadı: '+(er.message||er));}});
 $('fl-gon').addEventListener('click',async()=>{const kim=$('fl-kim').value,x=$('fl-hedef').value.trim(),ad=flAd(),s=$('fl-s').value,t=Date.now(),to=t+(+$('fl-g').value||3)*864e5;if(!x)return alert('Kimi yatıracağını yaz.');
  const h=kim==='d'?'d_'+x.replace(/^d_/,'').toLowerCase():nkey(x);if(kim==='d'){if(!/^d_[a-z0-9]{24}$/.test(h))return alert('Telefon kimliği 24 karakter olmalı.');if(!ad)return alert('Bu telefonun adı bulunamadı, oyundaki adını yaz.');}
  else if(!h||!(await get(yR('names/'+h))).exists())return alert('Bu kullanıcı adı bulunamadı: '+x);
  const mt=$('fl-mt').value.trim(),me=$('fl-me').value.trim(),nt=$('fl-nt').value.trim()||FL_NT,ne=$('fl-ne').value.trim()||FL_NE;if(!s&&!mt&&!me)return alert('Sebebi yaz.');
- const id=yeniId(),f={n:flGizle(ad),s,t,to},g={t,to,pop:1,tur:'uyari',bas:{tr:'Falakaya yattın!',en:'The Pasha has punished you!'},note:{tr:nt,en:ne},fal:id},u={};if(!s)f.m={tr:mt||me,en:me||mt};
+ const id=yeniId(),f={n:flSon($('fl-gor').value)||flGizle(ad),s,t,to},g={t,to,pop:1,tur:'uyari',bas:{tr:'Falakaya yattın!',en:'The Pasha has punished you!'},note:{tr:nt,en:ne},fal:id},u={};if(!s)f.m={tr:mt||me,en:me||mt};
  if(!confirm(ad+' falakaya yatsın mı?\n\nHerkes görecek: '+f.n+'\nBitiş: '+tarih(to)))return;
  u['cfg/falaka/'+id]=f;u['gift/'+h+'/'+id]=g;u['pmlog/'+id]=Object.assign({hedef:[h],ad:[ad+(kim==='d'?' (telefon)':'')]},g);
- try{await update(ref(db,'g/yeniceri'),u);ok('fl-ok','Falakaya yattı ✓');['fl-hedef','fl-ad','fl-mt','fl-me'].forEach(i=>$(i).value='');$('fl-nt').value=FL_NT;$('fl-ne').value=FL_NE;flOn();flCiz();pmCiz();}catch(e){alert('Olmadı: '+(e.message||e));}});
+ try{await update(ref(db,'g/yeniceri'),u);ok('fl-ok','Falakaya yattı ✓');['fl-hedef','fl-ad','fl-gor','fl-mt','fl-me'].forEach(i=>$(i).value='');flEl=false;$('fl-nt').value=FL_NT;$('fl-ne').value=FL_NE;flOn();flCiz();pmCiz();}catch(e){alert('Olmadı: '+(e.message||e));}});
 let BD={},BDE=null;const BDF=['bd-tt','bd-te','bd-xt','bd-xe','bd-img','bd-link','bd-lt'];
 function bdTemiz(){BDE=null;BDF.forEach(i=>$(i).value='');$('bd-gon').textContent='Panoya ekle';$('bd-vaz').style.display='none';}
 $('bd-vaz').addEventListener('click',bdTemiz);
